@@ -1,5 +1,7 @@
 from collections.abc import Iterator
+from typing import Annotated
 
+from fastapi import Depends
 from sqlalchemy import MetaData, create_engine, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -29,6 +31,11 @@ SessaoLocal = sessionmaker(bind=engine, expire_on_commit=False)
 def obter_sessao() -> Iterator[Session]:
     with SessaoLocal() as sessao, sessao.begin():
         yield sessao
+
+
+# Com o escopo padrão ("request"), o commit rodaria depois de a resposta sair, e
+# uma falha no commit chegaria ao cliente como sucesso.
+SessaoBanco = Annotated[Session, Depends(obter_sessao, scope="function")]
 
 
 def verificar_banco(sessao: Session) -> None:

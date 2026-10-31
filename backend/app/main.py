@@ -1,14 +1,13 @@
 import logging
-from typing import Annotated, Any
+from typing import Any
 
-from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.core.banco import obter_sessao, verificar_banco
+from app.core.banco import SessaoBanco, verificar_banco
 from app.core.config import obter_configuracao
 from app.core.erros import ErroDominio
 
@@ -97,9 +96,7 @@ api = APIRouter(prefix="/api")
 
 
 @api.get("/saude", tags=["saude"])
-def consultar_saude(
-    sessao: Annotated[Session, Depends(obter_sessao)],
-) -> dict[str, str]:
+def consultar_saude(sessao: SessaoBanco) -> dict[str, str]:
     verificar_banco(sessao)
     return {"status": "ok"}
 
