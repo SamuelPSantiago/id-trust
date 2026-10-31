@@ -6,7 +6,7 @@ React + Vite + TypeScript, em `frontend/`.
 
 ### Pré-requisito
 
-- Node 20.19 ou mais novo
+- Node 20.19+ ou 22.12+
 
 ### Rodar em desenvolvimento
 
