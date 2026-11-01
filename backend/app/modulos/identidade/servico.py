@@ -1,3 +1,4 @@
+import json
 import re
 import unicodedata
 from datetime import UTC, datetime
@@ -7,11 +8,17 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.documentos import cnpj_valido
 from app.core.erros import ErroDominio, NaoEncontrado, SemPermissao
 from app.modulos.autenticacao import servico as autenticacao
 from app.modulos.canal import servico as canal
 from app.modulos.conta import servico as conta
-from app.modulos.identidade.esquemas import IdentidadeEntrada
+from app.modulos.conta.modelos import ContaBancaria
+from app.modulos.identidade.esquemas import (
+    IdentidadeEntrada,
+    LinhaLoteEntrada,
+    LinhaLoteSaida,
+)
 from app.modulos.identidade.modelos import (
     CamadaVerificacao,
     Identidade,
@@ -476,3 +483,79 @@ def eh_aprovada(verificacao: Verificacao | None) -> bool:
         verificacao is not None
         and verificacao.resultado == ResultadoVerificacao.aprovada
     )
+
+
+def normalizar_pix(chave: str) -> str:
+    chave = chave.strip().lower()
+    # CPF, CNPJ e telefone chegam com ou sem máscara; e-mail e aleatória têm letras.
+    return chave if re.search(r"[a-z]", chave) else re.sub(r"[^0-9+]", "", chave)
+
+
+def normalizar_numero(valor: str | None) -> str:
+    return re.sub(r"[^0-9X]", "", (valor or "").upper()).lstrip("0")
+
+
+def conta_confere(linha: LinhaLoteEntrada, conta: ContaBancaria | None) -> bool:
+    if conta is None:
+        return False
+    dados = json.loads(conta.dados_cifrados)
+    if linha.chave_pix:
+        return "chave" in dados and normalizar_pix(linha.chave_pix) == normalizar_pix(
+            dados["chave"]
+        )
+    if "numero" not in dados:
+        return False
+    return (
+        normalizar_numero(linha.banco) == normalizar_numero(dados["banco"])
+        and normalizar_numero(linha.agencia) == normalizar_numero(dados["agencia"])
+        and normalizar_numero(linha.conta) == normalizar_numero(dados["numero"])
+    )
+
+
+def validar_lote(
+    sessao: Session, linhas: list[LinhaLoteEntrada]
+) -> list[LinhaLoteSaida]:
+    cnpjs = [re.sub(r"\D", "", linha.cnpj) for linha in linhas]
+    identidades = {
+        i.cnpj: i
+        for i in sessao.scalars(select(Identidade).where(Identidade.cnpj.in_(cnpjs)))
+    }
+    contas = {
+        c.id: c
+        for c in sessao.scalars(
+            select(ContaBancaria).where(
+                ContaBancaria.id.in_(i.conta_vigente_id for i in identidades.values())
+            )
+        )
+    }
+
+    saida = []
+    for linha, cnpj in zip(linhas, cnpjs, strict=True):
+        identidade = identidades.get(cnpj)
+        if not cnpj_valido(cnpj):
+            situacao = "cnpj_invalido"
+        elif identidade is None:
+            situacao = "nao_cadastrado"
+        elif identidade.status != StatusIdentidade.ativa:
+            # Quem consulta não vê em_revisao/suspensa, só que não está verificada.
+            situacao = "nao_verificada"
+        else:
+            situacao = "verificada"
+
+        conta = None
+        if linha.chave_pix or linha.banco or linha.agencia or linha.conta:
+            vigente = (
+                contas.get(identidade.conta_vigente_id)
+                if identidade is not None and situacao == "verificada"
+                else None
+            )
+            conta = "confere" if conta_confere(linha, vigente) else "diverge"
+        saida.append(
+            LinhaLoteSaida(
+                cnpj=cnpj or linha.cnpj,
+                situacao=situacao,
+                razao_social=identidade.razao_social if identidade else None,
+                conta=conta,
+            )
+        )
+    return saida

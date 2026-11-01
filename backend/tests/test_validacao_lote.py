@@ -1,0 +1,42 @@
+import pyotp
+from fastapi.testclient import TestClient
+
+from app import seed
+
+
+def test_validacao_lote_diz_por_linha_se_o_cnpj_esta_verificado_e_a_conta_confere(
+    cliente: TestClient,
+) -> None:
+    linhas = [{"cnpj": "11.222.333/0001-81", "chave_pix": "11.222.333/0001-81"}]
+    sem_login = cliente.post("/api/identidades/validacao-lote", json={"linhas": linhas})
+    assert sem_login.status_code in (401, 403)
+
+    seed.main(com_cenarios=True)
+    cliente.post(
+        "/api/autenticacao/login/totp",
+        json={
+            "cnpj": "11222333000181",
+            "codigo": pyotp.TOTP(seed.SEGREDO_TOTP_DEMO).now(),
+        },
+    )
+    linhas += [
+        {"cnpj": "11222333000181", "chave_pix": "outra@chave.com"},
+        {"cnpj": "11222333000181", "banco": "001", "agencia": "1234", "conta": "1"},
+        {"cnpj": "11222333000181"},
+        {"cnpj": "44555666000181", "banco": "341", "agencia": "4321", "conta": "98765-4"},
+        {"cnpj": "11444777000161"},
+        {"cnpj": "12345678000100"},
+    ]
+    resposta = cliente.post("/api/identidades/validacao-lote", json={"linhas": linhas})
+
+    assert resposta.status_code == 200
+    assert [(r["situacao"], r["conta"]) for r in resposta.json()] == [
+        ("verificada", "confere"),
+        ("verificada", "diverge"),
+        ("verificada", "diverge"),
+        ("verificada", None),
+        ("nao_verificada", "diverge"),
+        ("nao_cadastrado", None),
+        ("cnpj_invalido", None),
+    ]
+    assert resposta.json()[0]["razao_social"] == "METALURGICA HORIZONTE LTDA"

@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Button } from '../compartilhado/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '../compartilhado/ui/card';
 
@@ -22,6 +23,22 @@ export function IntegracoesPainel() {
     <div className="grid gap-6">
       <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">Integrações</h1>
       <div className="grid gap-4 md:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <span className="bg-primary/10 text-primary w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold">
+              Disponível
+            </span>
+            <CardTitle className="text-lg">Planilha</CardTitle>
+            <CardDescription>
+              Sem integração: suba um CSV com os CNPJs e as contas e valide tudo na hora.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="mt-auto">
+            <Button asChild>
+              <Link to="/painel/validar">Validar planilha</Link>
+            </Button>
+          </CardFooter>
+        </Card>
         {INTEGRACOES.map(({ titulo, texto }) => (
           <Card key={titulo}>
             <CardHeader>
