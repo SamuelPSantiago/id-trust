@@ -64,6 +64,25 @@ uv run python -m app.seed
 > **Atenção:** o seed apaga **todos os dados** do banco (todas as tabelas, menos a
 > `alembic_version`). Todo ensaio parte do mesmo banco vazio.
 
+Para ver a área logada com a validação já percorrida, use `--cenarios`. Ele cria os quatro
+cenários da tabela abaixo pelo fluxo real (canal, empresa e QSA, prova de vida, conta inicial),
+cada um parando onde o fluxo dele para:
+
+```bash
+uv run python -m app.seed --cenarios
+```
+
+| Cenário                      | Status ao fim do seed | Camadas                                                     |
+| ---------------------------- | --------------------- | ----------------------------------------------------------- |
+| 1. Passa em todas as camadas | `ativa`               | todas aprovadas                                             |
+| 2. Representante fora do QSA | `em_revisao`          | empresa aprovada · QSA reprovado                            |
+| 3. Prova de vida pendente    | `em_verificacao`      | empresa e QSA aprovados · prova de vida pendente            |
+| 4. Conta de outro titular    | `em_revisao`          | empresa, QSA e prova de vida aprovados · titularidade reprovada |
+
+As quatro contas entram em `/entrar` com o CNPJ e o código de um app autenticador cadastrado
+com o segredo `IDTRUSTDEMOSEED2` (o mesmo para todas). Como esses CNPJs já ficam com
+identidade, o cadastro ao vivo da demo pede o seed sem `--cenarios`.
+
 Existe um tipo de conta só: a identidade do CNPJ, que recebe como fornecedor e consulta como
 pagador. Ela é criada em `/cadastro` e acessada em `/entrar`; a área logada fica em
 `/painel`. Nenhuma conta entra no seed: na demo, o representante cria a identidade. Os
