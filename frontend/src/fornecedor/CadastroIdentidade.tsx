@@ -1,9 +1,13 @@
-import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { IconeAtualizar, IconeCelular, IconeEmail } from '../compartilhado/icones/icones';
 import { ErroApi } from '../compartilhado/api';
-import { Vitrine } from '../compartilhado/Vitrine';
-import { Logo } from '../compartilhado/Logo';
+import {
+  BOTAO_TELA_CHEIA as BOTAO,
+  CAMPO_TELA_CHEIA as CAMPO,
+  LINK_TELA_CHEIA,
+  TelaCheia,
+} from '../compartilhado/TelaCheia';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { SeloVerificado } from '../compartilhado/SeloVerificado';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
@@ -56,13 +60,8 @@ function mensagemDoMotivo(confirmacao: ConfirmacaoCanal): string {
   }
 }
 
-// Estilo dos campos e do botão principal das telas de acesso do mypockt.
-const CAMPO = 'h-11 rounded-xl';
-const BOTAO = 'h-11 w-full rounded-xl text-base';
 const OPCAO_CANAL =
   'ic-trigger has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-brand/5 has-[:focus-visible]:ring-ring/30 h-11 cursor-pointer justify-center rounded-xl border px-3 font-normal transition-colors has-[:focus-visible]:ring-[2px]';
-
-const escalonar = (i: number): CSSProperties => ({ animationDelay: `${0.07 * i}s` });
 
 function Campo({ id, rotulo, children }: { id: string; rotulo: string; children: ReactNode }) {
   return (
@@ -303,55 +302,30 @@ export function CadastroIdentidade() {
   else etapa = <EtapaCodigo cadastro={cadastro} />;
 
   return (
-    <div className="bg-background grid min-h-screen lg:grid-cols-2">
-      <main className="vt-painel flex flex-col items-center justify-center px-6 py-12">
-        <div className="w-full max-w-[480px]">
-          <div className="vt-anim vt-fade-up flex justify-center" style={escalonar(0)}>
-            <Link to="/" aria-label="Voltar ao início">
-              <Logo className="text-2xl" />
+    <TelaCheia
+      titulo="Criar a identidade da empresa"
+      subtitulo={
+        cadastro ? (
+          <span className="inline-flex flex-wrap items-center justify-center gap-2">
+            {cadastro.razao_social}
+            <SeloVerificado status={cadastro.status} />
+          </span>
+        ) : (
+          'Verifique uma vez e receba de qualquer pagador.'
+        )
+      }
+      rodape={
+        cadastro === null && (
+          <>
+            Já tem identidade?{' '}
+            <Link to="/fornecedor/entrar" className={LINK_TELA_CHEIA}>
+              Entrar
             </Link>
-          </div>
-          <div className="mt-10 text-center">
-            <h1
-              className="vt-anim vt-fade-up text-[32px] leading-tight font-semibold tracking-tight"
-              style={escalonar(1)}
-            >
-              Criar a identidade da empresa
-            </h1>
-            <p
-              className="vt-anim vt-fade-up text-muted-foreground mt-2 text-base"
-              style={escalonar(2)}
-            >
-              {cadastro ? (
-                <span className="inline-flex flex-wrap items-center justify-center gap-2">
-                  {cadastro.razao_social}
-                  <SeloVerificado status={cadastro.status} />
-                </span>
-              ) : (
-                'Verifique uma vez e receba de qualquer pagador.'
-              )}
-            </p>
-          </div>
-          <div className="vt-anim vt-fade-up mt-10" style={escalonar(3)}>
-            {etapa}
-          </div>
-          {cadastro === null && (
-            <p
-              className="vt-anim vt-fade-up text-foreground/80 mt-6 text-center text-[15px]"
-              style={escalonar(4)}
-            >
-              Já tem identidade?{' '}
-              <Link
-                to="/fornecedor/entrar"
-                className="text-primary hover:text-primary-hover font-medium underline underline-offset-4"
-              >
-                Entrar
-              </Link>
-            </p>
-          )}
-        </div>
-      </main>
-      <Vitrine />
-    </div>
+          </>
+        )
+      }
+    >
+      {etapa}
+    </TelaCheia>
   );
 }
