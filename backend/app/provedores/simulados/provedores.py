@@ -43,7 +43,7 @@ def montar_transacao_govbr(
         "solicitante": {
             "cnpj": "00.000.000/0000-00",
             "nome": "ID TRUST",
-            "servico": "Prova de vida do representante",
+            "servico": MOTIVO_PADRAO,
         },
         "cpf": cpf,
         "motivo": motivo,

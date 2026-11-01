@@ -77,26 +77,26 @@ dados abaixo.
 
 **CNPJs** (todos com situação `ATIVA`):
 
-| Cenário                        | CNPJ             | Razão social                | Representante (nome · CPF)  | QSA (nome · CPF mascarado)    | Prova de vida |
-| ------------------------------ | ---------------- | --------------------------- | --------------------------- | ----------------------------- | ------------- |
-| 1. Passa em todas as camadas   | `11222333000181` | METALURGICA HORIZONTE LTDA  | Ana Souza · `12345678909`   | ANA SOUZA · `***456789**`     | autorizada    |
-| 2. Representante fora do QSA   | `22333444000181` | TRANSPORTES VALE VERDE LTDA | Bruno Lima · `98765432100`  | EDUARDO RAMOS · `***222111**` | autorizada    |
-| 3. Prova de vida pendente      | `33444555000181` | EMBALAGENS PONTO CERTO LTDA | Carlos Pereira · `11144477735` | CARLOS PEREIRA · `***444777**` | pendente   |
-| 4. Conta de outro titular      | `44555666000181` | GRAFICA AURORA LTDA         | Daniela Costa · `22233344405` | DANIELA COSTA · `***333444**` | autorizada  |
+| Cenário                      | CNPJ             | Razão social                | Representante (nome · CPF)     | QSA (nome · CPF mascarado)     | Prova de vida |
+| ---------------------------- | ---------------- | --------------------------- | ------------------------------ | ------------------------------ | ------------- |
+| 1. Passa em todas as camadas | `11222333000181` | METALURGICA HORIZONTE LTDA  | Ana Souza · `12345678909`      | ANA SOUZA · `***456789**`      | autorizada    |
+| 2. Representante fora do QSA | `22333444000181` | TRANSPORTES VALE VERDE LTDA | Bruno Lima · `98765432100`     | EDUARDO RAMOS · `***222111**`  | autorizada    |
+| 3. Prova de vida pendente    | `33444555000181` | EMBALAGENS PONTO CERTO LTDA | Carlos Pereira · `11144477735` | CARLOS PEREIRA · `***444777**` | pendente      |
+| 4. Conta de outro titular    | `44555666000181` | GRAFICA AURORA LTDA         | Daniela Costa · `22233344405`  | DANIELA COSTA · `***333444**`  | autorizada    |
 
 Qualquer CPF fora da tabela fica com a prova de vida `pendente`. Um CNPJ fora da tabela não
 é encontrado.
 
 **Contas e chaves Pix** (titularidade):
 
-| Conta ou chave                                  | Titular                                       | Uso na demo                                       |
-| ----------------------------------------------- | --------------------------------------------- | ------------------------------------------------- |
-| Chave Pix `11222333000181`                      | `11222333000181` · METALURGICA HORIZONTE LTDA | Conta inicial do cenário 1                        |
-| Chave Pix `22333444000181`                      | `22333444000181` · TRANSPORTES VALE VERDE LTDA | Conta inicial do cenário 2                       |
-| Chave Pix `33444555000181`                      | `33444555000181` · EMBALAGENS PONTO CERTO LTDA | Conta inicial do cenário 3                       |
-| Chave Pix `44555666000181`                      | `44555666000181` · GRAFICA AURORA LTDA        | Disponível, não usada no roteiro                  |
-| Banco `001`, agência `1234`, conta `56789-0`    | `11222333000181` · METALURGICA HORIZONTE LTDA | Troca aplicada (critério 6)                       |
-| Banco `341`, agência `4321`, conta `98765-4`    | `55666777000181` · COMERCIAL SOMBRA LTDA      | Conta inicial do cenário 4 e troca barrada (passo 4 da demo e critério 5) |
+| Conta ou chave                               | Titular                                        | Uso na demo                                                               |
+| -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Chave Pix `11222333000181`                   | `11222333000181` · METALURGICA HORIZONTE LTDA  | Conta inicial do cenário 1                                                |
+| Chave Pix `22333444000181`                   | `22333444000181` · TRANSPORTES VALE VERDE LTDA | Conta inicial do cenário 2                                                |
+| Chave Pix `33444555000181`                   | `33444555000181` · EMBALAGENS PONTO CERTO LTDA | Conta inicial do cenário 3                                                |
+| Chave Pix `44555666000181`                   | `44555666000181` · GRAFICA AURORA LTDA         | Disponível, não usada no roteiro                                          |
+| Banco `001`, agência `1234`, conta `56789-0` | `11222333000181` · METALURGICA HORIZONTE LTDA  | Troca aplicada (critério 6)                                               |
+| Banco `341`, agência `4321`, conta `98765-4` | `55666777000181` · COMERCIAL SOMBRA LTDA       | Conta inicial do cenário 4 e troca barrada (passo 4 da demo e critério 5) |
 
 Uma conta ou chave fora da tabela não tem titular encontrado.
 
