@@ -1,31 +1,21 @@
 import { createBrowserRouter } from 'react-router';
 import { PaginaInicial } from './compartilhado/PaginaInicial';
 import { PaginaNaoEncontrada } from './compartilhado/PaginaNaoEncontrada';
-import { CadastroIdentidade } from './fornecedor/CadastroIdentidade';
-import { EntrarFornecedor } from './fornecedor/EntrarFornecedor';
-import { InicioFornecedor } from './fornecedor/InicioFornecedor';
-import { LayoutFornecedor } from './fornecedor/LayoutFornecedor';
-import { CadastroPagador } from './pagador/CadastroPagador';
-import { EntrarPagador } from './pagador/EntrarPagador';
-import { InicioPagador } from './pagador/InicioPagador';
-import { LayoutPagador } from './pagador/LayoutPagador';
+import { CadastroIdentidade } from './conta/CadastroIdentidade';
+import { Entrar } from './conta/Entrar';
+import { InicioPainel } from './conta/InicioPainel';
+import { LayoutPainel } from './conta/LayoutPainel';
 
+// Uma conta só: a identidade do CNPJ recebe como fornecedor e consulta como pagador.
 export const roteador = createBrowserRouter([
   { path: '/', element: <PaginaInicial /> },
-  // Tela cheia, sem o cabeçalho do portal: formulário à esquerda e vitrine à direita.
-  { path: '/fornecedor/cadastro', element: <CadastroIdentidade /> },
-  { path: '/fornecedor/entrar', element: <EntrarFornecedor /> },
-  { path: '/pagador/cadastro', element: <CadastroPagador /> },
-  { path: '/pagador/entrar', element: <EntrarPagador /> },
+  // Tela cheia, sem o cabeçalho do painel: formulário à esquerda e vitrine à direita.
+  { path: '/cadastro', element: <CadastroIdentidade /> },
+  { path: '/entrar', element: <Entrar /> },
   {
-    path: '/fornecedor',
-    element: <LayoutFornecedor />,
-    children: [{ index: true, element: <InicioFornecedor /> }],
-  },
-  {
-    path: '/pagador',
-    element: <LayoutPagador />,
-    children: [{ index: true, element: <InicioPagador /> }],
+    path: '/painel',
+    element: <LayoutPainel />,
+    children: [{ index: true, element: <InicioPainel /> }],
   },
   { path: '*', element: <PaginaNaoEncontrada /> },
 ]);

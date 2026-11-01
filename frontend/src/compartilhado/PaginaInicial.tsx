@@ -175,10 +175,10 @@ function Navbar() {
         </div>
         <div className="flex gap-2">
           <Button asChild variant="ghost" className={cn(PILL, 'px-4 max-sm:hidden sm:px-5')}>
-            <Link to="/fornecedor/entrar">Entrar</Link>
+            <Link to="/entrar">Entrar</Link>
           </Button>
           <Button asChild className="h-11 rounded-full px-4 shadow-sm sm:px-5">
-            <Link to="/fornecedor/cadastro">Criar identidade</Link>
+            <Link to="/cadastro">Criar identidade</Link>
           </Button>
         </div>
       </div>
@@ -226,7 +226,7 @@ function Hero() {
           className="landing-enter flex flex-col items-center justify-center gap-3 sm:flex-row"
           style={delay(550)}
         >
-          <BotaoPrincipal to="/fornecedor/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+          <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
           <Button
             asChild
             variant="ghost"
@@ -694,16 +694,16 @@ function TelaConfirmacao({ passo }: { passo: number }) {
 
 const PERFIS = [
   {
-    caminho: '/fornecedor',
-    titulo: 'Sou fornecedor',
+    caminho: '/cadastro',
+    titulo: 'Para receber',
     texto:
       'Crie e mantenha a identidade verificada da sua empresa e receba de todos os clientes com um único cadastro.',
     Icone: IconeEmpresa,
     escuro: false,
   },
   {
-    caminho: '/pagador',
-    titulo: 'Sou pagador',
+    caminho: '/cadastro',
+    titulo: 'Para pagar',
     texto:
       'Busque, vincule e acompanhe fornecedores verificados. Saiba na hora quando uma conta muda.',
     Icone: IconeBanco,
@@ -718,12 +718,14 @@ function ParaQuem() {
       <div ref={ref} className="mx-auto max-w-[1038px] px-6">
         <div className="landing-fade-up mb-12 max-w-2xl">
           <span className={EYEBROW}>Para quem</span>
-          <h2 className="text-4xl font-bold tracking-tight">Os dois lados do pagamento.</h2>
+          <h2 className="text-4xl font-bold tracking-tight">
+            Uma conta, os dois lados do pagamento.
+          </h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {PERFIS.map(({ caminho, titulo, texto, Icone, escuro }, i) => (
             <Link
-              key={caminho}
+              key={titulo}
               to={caminho}
               className={cn(
                 'landing-fade-up group ic-trigger flex min-h-[260px] flex-col rounded-3xl p-8 transition-transform duration-300 hover:-translate-y-1',
@@ -789,7 +791,7 @@ function Duvidas() {
           <span className={EYEBROW}>Dúvidas</span>
           <h2 className="mb-8 text-4xl font-bold tracking-tight">Perguntas frequentes</h2>
           <div>
-            <BotaoPrincipal to="/fornecedor/cadastro">Começar agora</BotaoPrincipal>
+            <BotaoPrincipal to="/cadastro">Começar agora</BotaoPrincipal>
           </div>
           <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
             <div className="relative size-24 shrink-0 sm:size-28">
@@ -861,7 +863,7 @@ function Chamada() {
         <p className="text-muted-foreground mx-auto mb-9 max-w-xl leading-relaxed">
           Crie a identidade verificada da sua empresa em minutos e use em todos os seus clientes.
         </p>
-        <BotaoPrincipal to="/fornecedor/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+        <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
       </div>
     </section>
   );

@@ -3,13 +3,13 @@ import { IconeEmpresa, IconeSetaDireita } from '../compartilhado/icones/icones';
 import { Button } from '../compartilhado/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '../compartilhado/ui/card';
 
-export function InicioFornecedor() {
+export function InicioPainel() {
   return (
     <div className="space-y-8">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Portal do fornecedor</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Painel</h1>
         <p className="text-muted-foreground">
-          Aqui você cria e mantém a identidade verificada da sua empresa.
+          Aqui você mantém a identidade verificada da sua empresa e acompanha os seus fornecedores.
         </p>
       </div>
       <Card className="max-w-lg">
@@ -24,7 +24,7 @@ export function InicioFornecedor() {
         </CardHeader>
         <CardFooter>
           <Button asChild>
-            <Link to="/fornecedor/cadastro">
+            <Link to="/cadastro">
               Criar a identidade da empresa
               <IconeSetaDireita />
             </Link>
@@ -33,7 +33,7 @@ export function InicioFornecedor() {
       </Card>
       <p className="text-muted-foreground text-sm">
         Já tem identidade?{' '}
-        <Link to="/fornecedor/entrar" className="text-foreground font-medium underline">
+        <Link to="/entrar" className="text-foreground font-medium underline">
           Entrar
         </Link>
       </p>
