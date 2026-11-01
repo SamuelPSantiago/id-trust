@@ -29,6 +29,7 @@ from app.modulos.identidade.modelos import (
 from app.modulos.integracao import servico as integracao
 from app.modulos.integracao.modelos import DestinoWebhook, Webhook
 from app.provedores.interfaces import Provedores
+from app.provedores.simulados.cenarios import CHAVE_ALEATORIA_HORIZONTE
 from app.provedores.simulados.provedores import criar_provedores_simulados
 
 # O TRUNCATE precisa de todas as tabelas no metadata, e não só das que o seed usa.
@@ -57,7 +58,7 @@ CENARIOS = (
         "Ana Souza",
         "12345678909",
         "ana@horizonte.exemplo.com.br",
-        ChavePixEntrada(tipo="chave_pix", chave="11222333000181"),
+        ChavePixEntrada(tipo="chave_pix", chave=CHAVE_ALEATORIA_HORIZONTE),
     ),
     Cenario(
         "22333444000181",

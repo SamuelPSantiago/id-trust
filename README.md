@@ -106,6 +106,7 @@ Qualquer CPF fora da tabela fica com a prova de vida `pendente`. Um CNPJ fora da
 | Conta ou chave                               | Titular                                        | Uso na demo                                                               |
 | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
 | Chave Pix `11222333000181`                   | `11222333000181` · METALURGICA HORIZONTE LTDA  | Conta inicial do cenário 1                                                |
+| Chave Pix aleatória `ed45202d-14de-4ada-932f-b738064e6595` | `11222333000181` · METALURGICA HORIZONTE LTDA | Conta inicial do cenário 1 no `seed --cenarios` |
 | Chave Pix `22333444000181`                   | `22333444000181` · TRANSPORTES VALE VERDE LTDA | Conta inicial do cenário 2                                                |
 | Chave Pix `33444555000181`                   | `33444555000181` · EMBALAGENS PONTO CERTO LTDA | Conta inicial do cenário 3                                                |
 | Chave Pix `44555666000181`                   | `44555666000181` · GRAFICA AURORA LTDA         | Disponível, não usada no roteiro                                          |
