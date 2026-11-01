@@ -59,7 +59,7 @@ function mensagemDoMotivo(confirmacao: ConfirmacaoCanal): string {
 const CAMPO = 'h-11 rounded-xl';
 const BOTAO = 'h-11 w-full rounded-xl text-base';
 const OPCAO_CANAL =
-  'has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-brand/5 h-11 cursor-pointer rounded-xl border px-3 font-normal transition-colors';
+  'has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-brand/5 has-[:focus-visible]:ring-ring/30 h-11 cursor-pointer justify-center rounded-xl border px-3 font-normal transition-colors has-[:focus-visible]:ring-[2px]';
 
 const escalonar = (i: number): CSSProperties => ({ animationDelay: `${0.07 * i}s` });
 
@@ -171,12 +171,12 @@ function FormularioCadastro() {
           className="grid-cols-2"
         >
           <Label htmlFor="canal-email" className={OPCAO_CANAL}>
-            <RadioGroupItem id="canal-email" value="email" />
+            <RadioGroupItem id="canal-email" value="email" className="sr-only" />
             <Mail className="size-4" />
             E-mail
           </Label>
           <Label htmlFor="canal-telefone" className={OPCAO_CANAL}>
-            <RadioGroupItem id="canal-telefone" value="telefone" />
+            <RadioGroupItem id="canal-telefone" value="telefone" className="sr-only" />
             <Smartphone className="size-4" />
             Celular
           </Label>
