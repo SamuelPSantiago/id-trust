@@ -28,6 +28,10 @@ def test_seed_deixa_cada_cenario_na_etapa_do_readme_e_com_login_por_totp(
     )
     assert resposta.json()["autenticado"] is True
 
+    # O start do container roda com --se-vazio: com dados no banco, não apaga nada.
+    seed.main(com_cenarios=True, se_vazio=True)
+    assert cliente.get("/api/autenticacao/sessao").status_code == 200
+
     integracoes = cliente.get("/api/integracoes").json()
     assert integracoes["chave_api"]["chave"].startswith("idt_")
     assert {(w["destino"], w["ultimo_status"]) for w in integracoes["webhooks"]} == {

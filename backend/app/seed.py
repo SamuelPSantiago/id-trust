@@ -209,10 +209,13 @@ def descrever(sessao: Session, identidade: Identidade) -> str:
     )
 
 
-def main(com_cenarios: bool) -> None:
+def main(com_cenarios: bool, se_vazio: bool = False) -> None:
     provedores = criar_provedores_simulados()
     try:
         with SessaoLocal() as sessao, sessao.begin():
+            if se_vazio and sessao.scalar(select(Identidade.id).limit(1)) is not None:
+                print("Banco já tem identidades: seed ignorado.")
+                return
             limpar_tabelas(sessao)
             identidades = (
                 [percorrer(sessao, c, provedores) for c in CENARIOS]
@@ -244,4 +247,8 @@ def main(com_cenarios: bool) -> None:
 
 if __name__ == "__main__":
     # Sem a flag o banco fica vazio: na demo, o representante cria a identidade.
-    main(com_cenarios="--cenarios" in sys.argv[1:])
+    # --se-vazio é o do start do container: o redeploy não apaga dados.
+    main(
+        com_cenarios="--cenarios" in sys.argv[1:],
+        se_vazio="--se-vazio" in sys.argv[1:],
+    )
