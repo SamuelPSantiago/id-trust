@@ -7,20 +7,16 @@ import {
   type ReactNode,
 } from 'react';
 import {
-  ArrowLeftRight,
-  Building2,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Factory,
-  Fingerprint,
-  Hospital,
-  Landmark,
-  ScanFace,
-  ShieldCheck,
-  Store,
-  Users,
-} from 'lucide-react';
+  IconeAprovado,
+  IconeBanco,
+  IconeDigital,
+  IconeEmpresa,
+  IconeEscudo,
+  IconeRosto,
+  IconeSetaDireita,
+  IconeSocios,
+  IconeTroca,
+} from './icones/icones';
 import { LogoIcone } from './Logo';
 import { cn } from './ui/utils';
 import './vitrine.css';
@@ -51,6 +47,23 @@ function usePaginaOculta() {
 }
 
 const atraso = (s: number): CSSProperties => ({ animationDelay: `${s}s` });
+
+// Tons dos ícones 2D: branco sobre os blocos coloridos (o tom 4 é a cor do bloco, para os
+// detalhes não sumirem) ou derivados da cor de cada linha de camada.
+const branco = (fundo: string) =>
+  ({
+    '--ic-1': '#fff',
+    '--ic-2': 'rgba(255, 255, 255, 0.75)',
+    '--ic-3': 'rgba(255, 255, 255, 0.5)',
+    '--ic-4': fundo,
+  }) as CSSProperties;
+const tons = (cor: string) =>
+  ({
+    '--ic-1': cor,
+    '--ic-2': `color-mix(in srgb, ${cor} 55%, white)`,
+    '--ic-3': `color-mix(in srgb, ${cor} 28%, white)`,
+    '--ic-4': `color-mix(in srgb, ${cor} 8%, white)`,
+  }) as CSSProperties;
 
 /** Sublinhado à mão que se desenha sob as palavras em destaque. */
 function Destaque({ children }: { children: ReactNode }) {
@@ -84,10 +97,10 @@ function Destaque({ children }: { children: ReactNode }) {
 
 const CENTRO = { x: 260, y: 200 };
 const PAGADORES = [
-  { nome: 'Rede de varejo', Icone: Store, de: '#38BDF8', ate: '#0284C7', x: 78, y: 62 },
-  { nome: 'Indústria', Icone: Factory, de: '#A78BFA', ate: '#7C3AED', x: 442, y: 62 },
-  { nome: 'Hospital', Icone: Hospital, de: '#34D399', ate: '#059669', x: 78, y: 318 },
-  { nome: 'Prefeitura', Icone: Landmark, de: '#FBBF24', ate: '#EA580C', x: 442, y: 318 },
+  { nome: 'Rede de varejo', Icone: IconeEmpresa, de: '#38BDF8', ate: '#0284C7', x: 78, y: 62 },
+  { nome: 'Indústria', Icone: IconeEmpresa, de: '#A78BFA', ate: '#7C3AED', x: 442, y: 62 },
+  { nome: 'Hospital', Icone: IconeEmpresa, de: '#34D399', ate: '#059669', x: 78, y: 318 },
+  { nome: 'Prefeitura', Icone: IconeBanco, de: '#FBBF24', ate: '#EA580C', x: 442, y: 318 },
 ].map((p) => {
   // A linha sai do centro e chega embaixo do rótulo (linha de cima) ou em cima do bloco (linha de baixo).
   const fimY = p.y < CENTRO.y ? p.y + 92 : p.y - 44;
@@ -146,7 +159,7 @@ function IlustracaoIdentidade() {
               ...atraso(0.15 + i * 0.1),
             }}
           >
-            <p.Icone className="size-8" strokeWidth={2.2} />
+            <p.Icone className="size-10" style={branco(p.ate)} />
           </div>
           <div className="vt-anim vt-fade-up mt-2 text-center" style={atraso(0.45 + i * 0.1)}>
             <p className="text-muted-foreground text-xs font-medium whitespace-nowrap">{p.nome}</p>
@@ -154,7 +167,7 @@ function IlustracaoIdentidade() {
               className="vt-anim vt-pop inline-flex items-center gap-1 text-sm font-semibold text-[#059669]"
               style={atraso(1.8 + i * 0.15)}
             >
-              <Check className="size-3.5" strokeWidth={3} />
+              <IconeAprovado className="icone-sucesso size-4" />
               Vinculado
             </p>
           </div>
@@ -194,18 +207,28 @@ function IlustracaoIdentidade() {
 /* ---------- Slide 2: verificação em camadas ---------- */
 
 const CAMADAS = [
-  { titulo: 'Empresa ativa', detalhe: 'CNPJ na Receita Federal', Icone: Building2, cor: '#0284C7' },
-  { titulo: 'CPF no quadro societário', detalhe: 'QSA da empresa', Icone: Users, cor: '#7C3AED' },
+  {
+    titulo: 'Empresa ativa',
+    detalhe: 'CNPJ na Receita Federal',
+    Icone: IconeEmpresa,
+    cor: '#0284C7',
+  },
+  {
+    titulo: 'CPF no quadro societário',
+    detalhe: 'QSA da empresa',
+    Icone: IconeSocios,
+    cor: '#7C3AED',
+  },
   {
     titulo: 'Prova de vida',
     detalhe: 'Validação facial no gov.br',
-    Icone: ScanFace,
+    Icone: IconeRosto,
     cor: '#059669',
   },
   {
     titulo: 'Titularidade da conta',
     detalhe: 'Conta no CNPJ da empresa',
-    Icone: Landmark,
+    Icone: IconeBanco,
     cor: '#EA580C',
   },
 ];
@@ -241,17 +264,17 @@ function IlustracaoCamadas() {
                     background: `color-mix(in srgb, ${c.cor} 14%, transparent)`,
                   }}
                 >
-                  <c.Icone className="size-5" strokeWidth={2.4} />
+                  <c.Icone className="size-7" style={tons(c.cor)} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] leading-tight font-medium">{c.titulo}</p>
                   <p className="text-muted-foreground mt-0.5 text-[13px]">{c.detalhe}</p>
                 </div>
                 <span
-                  className="vt-anim vt-pop grid size-7 place-items-center rounded-full bg-[#16A34A] text-white"
+                  className="vt-anim vt-pop grid size-7 place-items-center"
                   style={atraso(0.6 + i * 0.35)}
                 >
-                  <Check className="size-4" strokeWidth={3} />
+                  <IconeAprovado className="icone-sucesso size-7" />
                 </span>
               </div>
             ))}
@@ -269,7 +292,7 @@ function IlustracaoCamadas() {
           } as CSSProperties
         }
       >
-        <ShieldCheck className="size-10" strokeWidth={2.2} />
+        <IconeEscudo className="size-12" style={branco('#0A78A8')} />
       </div>
     </>
   );
@@ -288,7 +311,7 @@ function IlustracaoTroca() {
           style={atraso(0.15)}
         >
           <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-b from-[#FBBF24] to-[#EA580C] text-white shadow-md shadow-[#EA580C]/30">
-            <ArrowLeftRight className="size-7" strokeWidth={2.4} />
+            <IconeTroca className="size-8" style={branco('#EA580C')} />
           </div>
           <div>
             <p className="text-muted-foreground text-xs font-medium">Portal do fornecedor</p>
@@ -317,7 +340,7 @@ function IlustracaoTroca() {
                 ...atraso(0.6),
               }}
             >
-              <Fingerprint className="size-11" strokeWidth={2} />
+              <IconeDigital className="size-12" style={branco('#0A78A8')} />
             </div>
           </div>
           <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(0.8)}>
@@ -352,7 +375,7 @@ function IlustracaoTroca() {
           className="vt-anim vt-pop inline-flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-1.5 text-lg font-semibold tracking-tight text-white shadow-lg shadow-[#16A34A]/30"
           style={atraso(2.1)}
         >
-          <Check className="size-5" strokeWidth={3} />
+          <IconeAprovado className="size-5" style={branco('#16A34A')} />
           Troca confirmada
         </span>
       </div>
@@ -495,7 +518,7 @@ export function Vitrine() {
           aria-label="Slide anterior"
           className={botaoSeta}
         >
-          <ChevronLeft className="size-5" strokeWidth={2.5} />
+          <IconeSetaDireita className="icone-mono size-5 -scale-x-100" />
         </button>
         <div className="flex items-center gap-2">
           {SLIDES.map((slide, i) => (
@@ -533,7 +556,7 @@ export function Vitrine() {
           aria-label="Próximo slide"
           className={botaoSeta}
         >
-          <ChevronRight className="size-5" strokeWidth={2.5} />
+          <IconeSetaDireita className="icone-mono size-5" />
         </button>
       </div>
     </aside>
