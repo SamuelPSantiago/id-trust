@@ -2,8 +2,10 @@ import importlib
 import importlib.util
 import pkgutil
 import re
+import secrets
 import sys
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
 import pyotp
 from sqlalchemy import select, text
@@ -24,6 +26,8 @@ from app.modulos.identidade.modelos import (
     StatusIdentidade,
     TipoCanal,
 )
+from app.modulos.integracao import servico as integracao
+from app.modulos.integracao.modelos import DestinoWebhook, Webhook
 from app.provedores.interfaces import Provedores
 from app.provedores.simulados.provedores import criar_provedores_simulados
 
@@ -156,7 +160,40 @@ def percorrer(sessao: Session, cenario: Cenario, provedores: Provedores) -> Iden
         cenario.conta_inicial,
         provedores.titularidade,
     )
+    if identidade.status == StatusIdentidade.ativa:
+        mockar_integracoes(sessao, identidade)
     return identidade
+
+
+# Domínios fictícios: o botão "Testar" do painel vai registrar falha (status 0).
+WEBHOOKS_DEMO = (
+    (DestinoWebhook.erp, "https://erp.horizonte.exemplo.com.br/webhooks/idtrust", 200),
+    (DestinoWebhook.crm, "https://crm.horizonte.exemplo.com.br/api/idtrust", 503),
+)
+
+
+def mockar_integracoes(sessao: Session, identidade: Identidade) -> None:
+    """Chave pela regra real; webhooks direto no banco, porque salvar_webhook
+    resolve o DNS da URL e os domínios da demo não existem. Não sobrescreve o
+    que já existe."""
+    if integracao.chave_vigente(sessao, identidade.id) is None:
+        integracao.gerar_chave(sessao, identidade.id)
+    existentes = {w.destino for w in integracao.listar_webhooks(sessao, identidade.id)}
+    agora = datetime.now(UTC)
+    for indice, (destino, url, status) in enumerate(WEBHOOKS_DEMO):
+        if destino in existentes:
+            continue
+        sessao.add(
+            Webhook(
+                identidade_id=identidade.id,
+                destino=destino,
+                url=url,
+                segredo_cifrado="whsec_" + secrets.token_urlsafe(24),
+                ultimo_envio_em=agora - timedelta(hours=2 + 20 * indice),
+                ultimo_status=status,
+            )
+        )
+    sessao.flush()
 
 
 def descrever(sessao: Session, identidade: Identidade) -> str:
