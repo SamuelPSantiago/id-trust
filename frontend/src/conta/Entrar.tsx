@@ -31,7 +31,7 @@ function mensagemDoMotivo(motivo: MotivoLoginTotp, bloqueadoAte: string | null):
   return `Muitas tentativas. Tente de novo a partir das ${horario}.`;
 }
 
-export function EntrarFornecedor() {
+export function Entrar() {
   // 1. Hooks
   const navigate = useNavigate();
   const opcoesLogin = useOpcoesLogin();
@@ -44,7 +44,7 @@ export function EntrarFornecedor() {
 
   // 2. Handlers
   function irParaCadastro() {
-    void navigate('/fornecedor/cadastro');
+    void navigate('/cadastro');
   }
 
   function handleContinuar(evento: FormEvent<HTMLFormElement>) {
@@ -89,7 +89,7 @@ export function EntrarFornecedor() {
       rodape={
         <>
           Ainda não tem identidade?{' '}
-          <Link to="/fornecedor/cadastro" className={LINK_TELA_CHEIA}>
+          <Link to="/cadastro" className={LINK_TELA_CHEIA}>
             Criar a identidade
           </Link>
         </>

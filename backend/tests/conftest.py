@@ -1,10 +1,8 @@
 import os
 import re
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from uuid import UUID
 
 import pytest
 from sqlalchemy.engine import make_url
@@ -38,21 +36,6 @@ from app.core.banco import SessaoLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modulos.canal.modelos import MensagemCaixaSaida  # noqa: E402
 from tests.cenarios import Cenario  # noqa: E402
-
-
-@dataclass(frozen=True)
-class PagadorCenario:
-    id: UUID
-    cnpj: str
-    nome: str
-    email: str
-    senha: str
-
-
-@dataclass(frozen=True)
-class PagadoresCenario:
-    a: PagadorCenario
-    b: PagadorCenario
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -97,17 +80,6 @@ def cliente() -> Iterator[TestClient]:
 def sessao() -> Iterator[Session]:
     with SessaoLocal() as sessao:
         yield sessao
-
-
-@pytest.fixture
-def pagadores() -> PagadoresCenario:
-    with SessaoLocal() as sessao, sessao.begin():
-        ids = seed.recriar_cenarios(sessao)
-    a, b = (
-        PagadorCenario(id=id_, cnpj=cnpj, nome=nome, email=email, senha=seed.SENHA_DEMO)
-        for id_, (cnpj, nome, email) in zip(ids, seed.PAGADORES, strict=True)
-    )
-    return PagadoresCenario(a=a, b=b)
 
 
 @pytest.fixture

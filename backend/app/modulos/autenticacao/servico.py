@@ -6,7 +6,6 @@ from typing import Any, Literal
 from uuid import UUID
 
 import pyotp
-from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from webauthn import (
@@ -34,13 +33,9 @@ from app.modulos.autenticacao.modelos import (
     Elevacao,
     FatorAutenticacao,
     Representante,
-    UsuarioPagador,
 )
 from app.modulos.trilha import servico as trilha
-from app.modulos.vinculo import servico as vinculo
-from app.modulos.vinculo.modelos import Pagador
 
-HASH_SENHA = PasswordHash.recommended()
 TOTP_MAX_FALHAS = 5
 TOTP_BLOQUEIO = timedelta(minutes=15)
 TOTP_PERIODO_SEGUNDOS = 30
@@ -533,99 +528,3 @@ def consumir_elevacao(
     elevacao.usada_em = agora
     sessao.flush()
     return elevacao
-
-
-def criar_usuario_pagador(
-    sessao: Session, pagador_id: UUID, email: str, senha: str
-) -> UsuarioPagador:
-    usuario = UsuarioPagador(
-        pagador_id=pagador_id,
-        email=email.strip().lower(),
-        senha_hash=HASH_SENHA.hash(senha),
-    )
-    sessao.add(usuario)
-    sessao.flush()
-    return usuario
-
-
-class PagadorJaCadastrado(ErroDominio):
-    status_http = 409
-    codigo = "pagador_ja_cadastrado"
-
-    def __init__(self) -> None:
-        super().__init__(
-            "Este CNPJ já tem cadastro de pagador. Entre com o seu e-mail."
-        )
-
-
-class EmailJaCadastrado(ErroDominio):
-    status_http = 409
-    codigo = "email_ja_cadastrado"
-
-    def __init__(self) -> None:
-        super().__init__("Este e-mail já tem acesso. Entre com ele.")
-
-
-SENHA_MAX_FALHAS = 5
-SENHA_BLOQUEIO = timedelta(minutes=15)
-# Conferir um e-mail inexistente contra este hash iguala o tempo de resposta.
-HASH_SENHA_FICTICIO = HASH_SENHA.hash("senha-ficticia-para-tempo-constante")
-
-
-@dataclass(frozen=True)
-class ResultadoLoginPagador:
-    usuario: UsuarioPagador | None
-    motivo: Literal["credenciais_invalidas", "bloqueado"] | None
-    bloqueado_ate: datetime | None = None
-
-
-def cadastrar_pagador(
-    sessao: Session, cnpj: str, nome: str, email: str, senha: str
-) -> UsuarioPagador:
-    if sessao.scalar(select(Pagador.id).where(Pagador.cnpj == cnpj)) is not None:
-        raise PagadorJaCadastrado()
-    email = email.strip().lower()
-    if sessao.scalar(select(UsuarioPagador.id).where(UsuarioPagador.email == email)):
-        raise EmailJaCadastrado()
-    pagador = vinculo.criar_pagador(sessao, cnpj, nome)
-    return criar_usuario_pagador(sessao, pagador.id, email, senha)
-
-
-def entrar_pagador(sessao: Session, email: str, senha: str) -> ResultadoLoginPagador:
-    """Erro volta como resultado, não exceção, para a falha contada sobreviver
-    ao commit."""
-    usuario = sessao.scalar(
-        select(UsuarioPagador)
-        .where(UsuarioPagador.email == email.strip().lower())
-        .with_for_update()
-    )
-    if usuario is None:
-        HASH_SENHA.verify(senha, HASH_SENHA_FICTICIO)
-        return ResultadoLoginPagador(None, "credenciais_invalidas")
-    agora = datetime.now(UTC)
-    if usuario.senha_bloqueado_ate is not None and usuario.senha_bloqueado_ate > agora:
-        return ResultadoLoginPagador(None, "bloqueado", usuario.senha_bloqueado_ate)
-    if HASH_SENHA.verify(senha, usuario.senha_hash):
-        usuario.senha_falhas = 0
-        usuario.senha_bloqueado_ate = None
-        sessao.flush()
-        return ResultadoLoginPagador(usuario, None)
-    usuario.senha_falhas += 1
-    if usuario.senha_falhas >= SENHA_MAX_FALHAS:
-        usuario.senha_bloqueado_ate = agora + SENHA_BLOQUEIO
-        usuario.senha_falhas = 0
-        sessao.flush()
-        return ResultadoLoginPagador(None, "bloqueado", usuario.senha_bloqueado_ate)
-    sessao.flush()
-    return ResultadoLoginPagador(None, "credenciais_invalidas")
-
-
-def obter_usuario_pagador(
-    sessao: Session, usuario_id: UUID
-) -> tuple[UsuarioPagador, Pagador]:
-    usuario = sessao.get(UsuarioPagador, usuario_id)
-    if usuario is None:
-        raise NaoAutenticado("Sessão ausente ou expirada.")
-    pagador = sessao.get(Pagador, usuario.pagador_id)
-    assert pagador is not None
-    return usuario, pagador
