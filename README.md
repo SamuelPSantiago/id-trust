@@ -53,6 +53,53 @@ Dentro de `backend/`, depois de criar ou alterar os modelos em `app/modulos/<nom
 uv run alembic revision --autogenerate -m "cria_<tabela>"
 ```
 
+### Recriar os cenários da demo
+
+Dentro de `backend/`, com o Postgres no ar e depois de `uv run alembic upgrade head`:
+
+```bash
+uv run python -m app.seed
+```
+
+> **Atenção:** o seed apaga **todos os dados** do banco (todas as tabelas, menos a
+> `alembic_version`) e recria só os pagadores abaixo. Todo ensaio parte do mesmo banco.
+
+**Pagadores** (senha dos dois usuários: `idtrust-demo`):
+
+| Pagador | CNPJ             | Nome                | Usuário                     |
+| ------- | ---------------- | ------------------- | --------------------------- |
+| A       | `66777888000181` | INDÚSTRIA ALFA S.A. | `carla@alfa.exemplo.com.br` |
+| B       | `77888999000181` | COMÉRCIO BETA LTDA  | `paula@beta.exemplo.com.br` |
+
+As identidades dos fornecedores não entram no seed: na demo, o representante cria a
+identidade. Os provedores simulados (`PROVEDORES=simulado`) respondem de forma fixa para os
+dados abaixo.
+
+**CNPJs** (todos com situação `ATIVA`):
+
+| Cenário                        | CNPJ             | Razão social                | Representante (nome · CPF)  | QSA (nome · CPF mascarado)    | Prova de vida |
+| ------------------------------ | ---------------- | --------------------------- | --------------------------- | ----------------------------- | ------------- |
+| 1. Passa em todas as camadas   | `11222333000181` | METALURGICA HORIZONTE LTDA  | Ana Souza · `12345678909`   | ANA SOUZA · `***456789**`     | autorizada    |
+| 2. Representante fora do QSA   | `22333444000181` | TRANSPORTES VALE VERDE LTDA | Bruno Lima · `98765432100`  | EDUARDO RAMOS · `***222111**` | autorizada    |
+| 3. Prova de vida pendente      | `33444555000181` | EMBALAGENS PONTO CERTO LTDA | Carlos Pereira · `11144477735` | CARLOS PEREIRA · `***444777**` | pendente   |
+| 4. Conta de outro titular      | `44555666000181` | GRAFICA AURORA LTDA         | Daniela Costa · `22233344405` | DANIELA COSTA · `***333444**` | autorizada  |
+
+Qualquer CPF fora da tabela fica com a prova de vida `pendente`. Um CNPJ fora da tabela não
+é encontrado.
+
+**Contas e chaves Pix** (titularidade):
+
+| Conta ou chave                                  | Titular                                       | Uso na demo                                       |
+| ----------------------------------------------- | --------------------------------------------- | ------------------------------------------------- |
+| Chave Pix `11222333000181`                      | `11222333000181` · METALURGICA HORIZONTE LTDA | Conta inicial do cenário 1                        |
+| Chave Pix `22333444000181`                      | `22333444000181` · TRANSPORTES VALE VERDE LTDA | Conta inicial do cenário 2                       |
+| Chave Pix `33444555000181`                      | `33444555000181` · EMBALAGENS PONTO CERTO LTDA | Conta inicial do cenário 3                       |
+| Chave Pix `44555666000181`                      | `44555666000181` · GRAFICA AURORA LTDA        | Disponível, não usada no roteiro                  |
+| Banco `001`, agência `1234`, conta `56789-0`    | `11222333000181` · METALURGICA HORIZONTE LTDA | Troca aplicada (critério 6)                       |
+| Banco `341`, agência `4321`, conta `98765-4`    | `55666777000181` · COMERCIAL SOMBRA LTDA      | Conta inicial do cenário 4 e troca barrada (passo 4 da demo e critério 5) |
+
+Uma conta ou chave fora da tabela não tem titular encontrado.
+
 ## Frontend
 
 React + Vite + TypeScript, em `frontend/`.
