@@ -3,9 +3,20 @@ from uuid import UUID
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
 
-from app.modulos.autenticacao.modelos import UsuarioPagador
+from app.modulos.autenticacao.modelos import Representante, UsuarioPagador
 
 HASH_SENHA = PasswordHash.recommended()
+
+
+def criar_representante(
+    sessao: Session, identidade_id: UUID, nome: str, cpf: str, email: str
+) -> Representante:
+    representante = Representante(
+        identidade_id=identidade_id, nome=nome, cpf_cifrado=cpf, email=email
+    )
+    sessao.add(representante)
+    sessao.flush()
+    return representante
 
 
 def criar_usuario_pagador(

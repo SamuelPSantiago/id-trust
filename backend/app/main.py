@@ -10,6 +10,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.core.banco import SessaoBanco, verificar_banco
 from app.core.config import obter_configuracao
 from app.core.erros import ErroDominio
+from app.modulos.canal import rotas as canal_rotas
+from app.modulos.identidade import rotas as identidade_rotas
 from app.provedores.selecao import obter_provedores
 
 config = obter_configuracao()
@@ -103,4 +105,6 @@ def consultar_saude(sessao: SessaoBanco) -> dict[str, str]:
     return {"status": "ok"}
 
 
+api.include_router(identidade_rotas.router)
+api.include_router(canal_rotas.router)
 app.include_router(api)
