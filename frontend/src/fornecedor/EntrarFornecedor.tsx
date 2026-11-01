@@ -1,18 +1,16 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { IconeChave } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
-import { Button } from '../compartilhado/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '../compartilhado/ui/card';
+  BOTAO_TELA_CHEIA as BOTAO,
+  CAMPO_TELA_CHEIA as CAMPO,
+  LINK_TELA_CHEIA,
+  TelaCheia,
+} from '../compartilhado/TelaCheia';
+import { Button } from '../compartilhado/ui/button';
 import { Input } from '../compartilhado/ui/input';
 import { Label } from '../compartilhado/ui/label';
 import { mensagemErroPasskey, suportaPasskey } from '../compartilhado/webauthn';
@@ -81,113 +79,106 @@ export function EntrarFornecedor() {
 
   // 4. Render
   return (
-    <div className="mx-auto max-w-md space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Entrar no portal</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">
-            {opcoes ? 'Confirme que é você' : 'Identifique a empresa'}
-          </CardTitle>
-          <CardDescription>
-            {opcoes
-              ? `CNPJ ${somenteDigitos(cnpj)}`
-              : 'Informe o CNPJ da identidade que você representa.'}
-          </CardDescription>
-        </CardHeader>
-        {!opcoes && (
-          <form onSubmit={handleContinuar} className="flex flex-col gap-6">
-            <CardContent className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="cnpj-login">CNPJ da empresa</Label>
-                <Input
-                  id="cnpj-login"
-                  value={cnpj}
-                  onChange={(e) => setCnpj(e.target.value)}
-                  placeholder="00.000.000/0000-00"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  required
-                />
-              </div>
-              {opcoesLogin.error && <MensagemErro erro={opcoesLogin.error} />}
-            </CardContent>
-            <CardFooter className="border-t">
-              <Button type="submit" disabled={opcoesLogin.isPending}>
-                Continuar
-              </Button>
-            </CardFooter>
-          </form>
-        )}
-        {opcoes?.fator === 'passkey' && (
-          <>
-            <CardContent className="grid gap-4">
-              {suportaPasskey() ? (
-                entrarComPasskey.error && (
-                  <Alert variant="destructive">
-                    <AlertDescription>
-                      {mensagemErroPasskey(entrarComPasskey.error)}
-                    </AlertDescription>
-                  </Alert>
-                )
-              ) : (
-                <Alert>
-                  <AlertDescription>
-                    Este navegador não suporta passkey. Entre de um dispositivo com a sua passkey.
-                  </AlertDescription>
-                </Alert>
-              )}
-            </CardContent>
-            <CardFooter className="flex-wrap gap-2 border-t">
-              {suportaPasskey() && (
-                <Button onClick={handleEntrarComPasskey} disabled={entrarComPasskey.isPending}>
-                  <IconeChave />
-                  {entrarComPasskey.isPending ? 'Aguardando o navegador…' : 'Entrar com passkey'}
-                </Button>
-              )}
-              <Button variant="link" className="ml-auto" onClick={handleTrocarCnpj}>
-                Trocar CNPJ
-              </Button>
-            </CardFooter>
-          </>
-        )}
-        {opcoes?.fator === 'totp' && (
-          <form onSubmit={handleEntrarComTotp} className="flex flex-col gap-6">
-            <CardContent className="grid gap-4">
-              <div className="grid gap-2">
-                <Label htmlFor="codigo-login">Código de 6 dígitos do app autenticador</Label>
-                <Input
-                  id="codigo-login"
-                  value={codigo}
-                  onChange={(e) => setCodigo(e.target.value)}
-                  className="h-12 max-w-48 text-center font-mono text-xl tracking-[0.5em] md:text-xl"
-                  placeholder="000000"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  required
-                />
-              </div>
-              {motivo && (
-                <Alert variant="destructive">
-                  <AlertDescription>
-                    {mensagemDoMotivo(motivo, entrarComTotp.data?.bloqueado_ate ?? null)}
-                  </AlertDescription>
-                </Alert>
-              )}
-              {entrarComTotp.error && <MensagemErro erro={entrarComTotp.error} />}
-            </CardContent>
-            <CardFooter className="flex-wrap gap-2 border-t">
-              <Button type="submit" disabled={entrarComTotp.isPending}>
-                Entrar
-              </Button>
-              <Button type="button" variant="link" className="ml-auto" onClick={handleTrocarCnpj}>
-                Trocar CNPJ
-              </Button>
-            </CardFooter>
-          </form>
-        )}
-      </Card>
-    </div>
+    <TelaCheia
+      titulo="Entrar no portal"
+      subtitulo={
+        opcoes
+          ? `Confirme que é você · CNPJ ${somenteDigitos(cnpj)}`
+          : 'Informe o CNPJ da identidade que você representa.'
+      }
+      rodape={
+        <>
+          Ainda não tem identidade?{' '}
+          <Link to="/fornecedor/cadastro" className={LINK_TELA_CHEIA}>
+            Criar a identidade
+          </Link>
+        </>
+      }
+    >
+      {!opcoes && (
+        <form onSubmit={handleContinuar} className="grid gap-5">
+          <div className="grid gap-2">
+            <Label htmlFor="cnpj-login">CNPJ da empresa</Label>
+            <Input
+              id="cnpj-login"
+              className={CAMPO}
+              value={cnpj}
+              onChange={(e) => setCnpj(e.target.value)}
+              placeholder="00.000.000/0000-00"
+              inputMode="numeric"
+              autoComplete="off"
+              required
+            />
+          </div>
+          {opcoesLogin.error && <MensagemErro erro={opcoesLogin.error} />}
+          <Button type="submit" className={BOTAO} disabled={opcoesLogin.isPending}>
+            Continuar
+          </Button>
+        </form>
+      )}
+      {opcoes?.fator === 'passkey' && (
+        <div className="grid gap-5">
+          {suportaPasskey() ? (
+            entrarComPasskey.error && (
+              <Alert variant="destructive">
+                <AlertDescription>{mensagemErroPasskey(entrarComPasskey.error)}</AlertDescription>
+              </Alert>
+            )
+          ) : (
+            <Alert>
+              <AlertDescription>
+                Este navegador não suporta passkey. Entre de um dispositivo com a sua passkey.
+              </AlertDescription>
+            </Alert>
+          )}
+          {suportaPasskey() && (
+            <Button
+              className={BOTAO}
+              onClick={handleEntrarComPasskey}
+              disabled={entrarComPasskey.isPending}
+            >
+              <IconeChave />
+              {entrarComPasskey.isPending ? 'Aguardando o navegador…' : 'Entrar com passkey'}
+            </Button>
+          )}
+          <Button variant="link" onClick={handleTrocarCnpj}>
+            Trocar CNPJ
+          </Button>
+        </div>
+      )}
+      {opcoes?.fator === 'totp' && (
+        <form onSubmit={handleEntrarComTotp} className="grid gap-5">
+          <div className="grid justify-items-center gap-2">
+            <Label htmlFor="codigo-login">Código de 6 dígitos do app autenticador</Label>
+            <Input
+              id="codigo-login"
+              value={codigo}
+              onChange={(e) => setCodigo(e.target.value)}
+              className="h-12 max-w-48 rounded-xl text-center font-mono text-xl tracking-[0.5em] md:text-xl"
+              placeholder="000000"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              required
+            />
+          </div>
+          {motivo && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {mensagemDoMotivo(motivo, entrarComTotp.data?.bloqueado_ate ?? null)}
+              </AlertDescription>
+            </Alert>
+          )}
+          {entrarComTotp.error && <MensagemErro erro={entrarComTotp.error} />}
+          <Button type="submit" className={BOTAO} disabled={entrarComTotp.isPending}>
+            Entrar
+          </Button>
+          <Button type="button" variant="link" onClick={handleTrocarCnpj}>
+            Trocar CNPJ
+          </Button>
+        </form>
+      )}
+    </TelaCheia>
   );
 }
