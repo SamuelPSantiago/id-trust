@@ -30,6 +30,7 @@ import type { CadastroIdentidade } from './useCadastroIdentidade';
 import {
   useCadastrarContaInicial,
   useFazerProvaDeVida,
+  useRefazerEmpresa,
   useVerificacoes,
   type CamadaSaida,
   type CamadaVerificacao,
@@ -103,12 +104,13 @@ export function ListaCamadas({ camadas }: { camadas: CamadaSaida[] }) {
 
 interface PropsEtapaProvaDeVida {
   pendente: boolean;
+  reprovada: boolean;
   erro: Error | null;
   enviando: boolean;
   onFazer: () => void;
 }
 
-function EtapaProvaDeVida({ pendente, erro, enviando, onFazer }: PropsEtapaProvaDeVida) {
+function EtapaProvaDeVida({ pendente, reprovada, erro, enviando, onFazer }: PropsEtapaProvaDeVida) {
   return (
     <Card>
       <CardHeader>
@@ -131,9 +133,45 @@ function EtapaProvaDeVida({ pendente, erro, enviando, onFazer }: PropsEtapaProva
               <IconeAtualizar />
               Consultar de novo
             </>
+          ) : reprovada ? (
+            <>
+              <IconeAtualizar />
+              Fazer prova de vida de novo
+            </>
           ) : (
             'Fazer prova de vida'
           )}
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}
+
+interface PropsEtapaConsultaEmpresa {
+  erro: Error | null;
+  enviando: boolean;
+  onConsultar: () => void;
+}
+
+function EtapaConsultaEmpresa({ erro, enviando, onConsultar }: PropsEtapaConsultaEmpresa) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl">Consultar a Receita Federal de novo</CardTitle>
+        <CardDescription>
+          Se a situação da empresa ou o quadro de sócios foi atualizado na Receita Federal, faça uma
+          nova consulta.
+        </CardDescription>
+      </CardHeader>
+      {erro && (
+        <CardContent>
+          <MensagemErro erro={erro} />
+        </CardContent>
+      )}
+      <CardFooter className="border-t">
+        <Button onClick={onConsultar} disabled={enviando}>
+          <IconeAtualizar />
+          {enviando ? 'Consultando…' : 'Consultar de novo'}
         </Button>
       </CardFooter>
     </Card>
@@ -277,7 +315,7 @@ function FormularioConta({
         <CardFooter className="flex-col items-stretch gap-3 border-t">
           <p className="text-muted-foreground text-sm">
             A conta precisa estar em nome de {razaoSocial}. Se não estiver, a identidade vai para
-            revisão e não poderá ser ativada.
+            revisão até você cadastrar uma conta em nome do CNPJ.
           </p>
           <Button type="submit" disabled={enviando} className="self-end">
             {enviando ? 'Enviando…' : 'Cadastrar conta'}
@@ -320,8 +358,8 @@ function DesfechoEmRevisao({ camadas }: { camadas: CamadaSaida[] }) {
       <AlertTitle>Identidade em revisão</AlertTitle>
       <AlertDescription>
         <p>
-          A identidade ficou em revisão e não pode ser ativada pelo portal. Nenhum pagador a verá
-          como ativa.
+          A identidade ficou em revisão e nenhum pagador a verá como ativa. Refaça a etapa que
+          reprovou para seguir.
         </p>
         {reprovadas.length > 0 && (
           <>
@@ -344,15 +382,24 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
   // As ações ficam aqui, e não nas etapas, para o erro de um 409 sobreviver à troca de etapa.
   const provaDeVida = useFazerProvaDeVida(cadastro.id);
   const cadastrar = useCadastrarContaInicial(cadastro.id);
+  const refazerEmpresa = useRefazerEmpresa(cadastro.id);
 
   // 2. Handlers
+  function handleRefazerEmpresa() {
+    provaDeVida.reset();
+    cadastrar.reset();
+    refazerEmpresa.mutate();
+  }
+
   function handleFazerProvaDeVida() {
     cadastrar.reset();
+    refazerEmpresa.reset();
     provaDeVida.mutate();
   }
 
   function handleCadastrarConta(conta: ContaInicial) {
     provaDeVida.reset();
+    refazerEmpresa.reset();
     cadastrar.mutate(conta);
   }
 
@@ -367,13 +414,21 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
 
   // A ordem espelha os 409 da API; o status vem pronto do backend.
   let proximo: ReactNode = null;
-  let etapa: 'prova_de_vida' | 'conta' | null = null;
+  // Em revisão, a etapa reprovada volta a aparecer para uma nova tentativa.
+  let etapa: 'empresa' | 'prova_de_vida' | 'conta' | null = null;
   if (status === 'ativa') {
     proximo = <DesfechoAtiva ativadaEm={ativada_em} />;
-  } else if (status === 'em_revisao') {
-    proximo = <DesfechoEmRevisao camadas={camadas} />;
-  } else if (status === 'em_verificacao') {
-    if (resultadoDe('empresa') !== 'aprovada' || resultadoDe('cpf_no_qsa') !== 'aprovada') {
+  } else if (status === 'em_verificacao' || status === 'em_revisao') {
+    if (resultadoDe('empresa') === 'reprovada' || resultadoDe('cpf_no_qsa') === 'reprovada') {
+      etapa = 'empresa';
+      proximo = (
+        <EtapaConsultaEmpresa
+          erro={refazerEmpresa.error}
+          enviando={refazerEmpresa.isPending}
+          onConsultar={handleRefazerEmpresa}
+        />
+      );
+    } else if (resultadoDe('empresa') !== 'aprovada' || resultadoDe('cpf_no_qsa') !== 'aprovada') {
       proximo = (
         <p className="text-muted-foreground text-sm">Aguardando a verificação da empresa.</p>
       );
@@ -382,12 +437,13 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
       proximo = (
         <EtapaProvaDeVida
           pendente={resultadoDe('prova_de_vida') === 'pendente'}
+          reprovada={resultadoDe('prova_de_vida') === 'reprovada'}
           erro={provaDeVida.error}
           enviando={provaDeVida.isPending}
           onFazer={handleFazerProvaDeVida}
         />
       );
-    } else if (resultadoDe('titularidade') === null) {
+    } else if (resultadoDe('titularidade') !== 'aprovada') {
       etapa = 'conta';
       proximo = (
         <FormularioConta
@@ -401,7 +457,9 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
     }
   }
   const erroSemEtapa =
-    (etapa !== 'prova_de_vida' && provaDeVida.error) || (etapa !== 'conta' && cadastrar.error);
+    (etapa !== 'empresa' && refazerEmpresa.error) ||
+    (etapa !== 'prova_de_vida' && provaDeVida.error) ||
+    (etapa !== 'conta' && cadastrar.error);
 
   return (
     <div className="space-y-6">
@@ -414,6 +472,7 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
         </CardContent>
       </Card>
       {erroSemEtapa && <MensagemErro erro={erroSemEtapa} />}
+      {status === 'em_revisao' && <DesfechoEmRevisao camadas={camadas} />}
       {proximo}
     </div>
   );

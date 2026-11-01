@@ -102,4 +102,4 @@ def test_criterio_2_cpf_fora_do_qsa_fica_em_revisao(cliente, cadastrar_e_confirm
 
     prova = cliente.post(f"/api/identidades/{identidade_id}/prova-de-vida")
     assert prova.status_code == 409
-    assert prova.json()["erro"]["codigo"] == "identidade_em_revisao"
+    assert prova.json()["erro"]["codigo"] == "fator_nao_registrado"
