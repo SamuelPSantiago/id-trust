@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/compartilhado/estilos.css",
+    "baseColor": "neutral",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "aliases": {
+    "components": "@/compartilhado",
+    "utils": "@/compartilhado/ui/utils",
+    "ui": "@/compartilhado/ui",
+    "lib": "@/compartilhado",
+    "hooks": "@/compartilhado"
+  },
+  "iconLibrary": "lucide"
+}

@@ -18,6 +18,7 @@ class Configuracao(BaseSettings):
     webauthn_origin: str = "http://localhost:5173"
     provedores: str = "simulado"
     elevacao_ttl_segundos: int = 300
+    codigo_livre_demo: bool = False
 
     @field_validator("chave_criptografia")
     @classmethod
