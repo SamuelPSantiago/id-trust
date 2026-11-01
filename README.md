@@ -208,3 +208,46 @@ estiver ocupada, o `npm run dev` falha em vez de subir em outra porta.
 | `npm run format`       | Formata o código com Prettier                        |
 | `npm run format:check` | Confere a formatação sem alterar arquivos            |
 | `npm run build`        | Checa os tipos e gera o build de produção em `dist/` |
+
+## Integrações
+
+Em **Painel > Integrações**, a empresa gera a chave da API e conecta os webhooks do ERP e do
+CRM. As duas ações pedem reautenticação, e a chave e o segredo do webhook aparecem uma única vez.
+A chave só é gerada com a identidade `ativa`.
+
+### API
+
+A chave vai no cabeçalho `Authorization: Bearer idt_…`. O contrato completo está em `/api/docs`.
+
+| Endpoint                          | Para quê                                                              |
+| --------------------------------- | --------------------------------------------------------------------- |
+| `POST /api/v1/validacoes/boleto`  | Lê a linha digitável e confere beneficiário e banco com o fornecedor  |
+| `POST /api/v1/validacoes/conta`   | Diz se a conta ou chave Pix informada é a verificada, sem devolvê-la  |
+| `GET /api/v1/fornecedores/{cnpj}` | Status da identidade do fornecedor                                    |
+
+```bash
+curl -X POST http://localhost:8000/api/v1/validacoes/boleto \
+  -H "Authorization: Bearer $CHAVE" -H 'Content-Type: application/json' \
+  -d '{"cnpj_fornecedor": "11222333000181", "linha_digitavel": "…", "cnpj_beneficiario": "11222333000181"}'
+```
+
+O `resultado` do boleto é um destes:
+
+- `confere`
+- `atencao`: o banco emissor é diferente do banco da conta verificada.
+- `diverge`: o beneficiário é outro CNPJ (golpe do boleto adulterado).
+- `nao_verificado`: o fornecedor não tem identidade ativa.
+- `invalido`: dígito errado na linha digitável, ou boleto de arrecadação.
+
+### Webhooks (ERP e CRM)
+
+Cada validação feita pela API chega por `POST` à URL configurada (só `https` e endereço
+público), com o corpo `{"evento", "ocorrido_em", "dados"}`. Para conferir que veio do Id Trust,
+compare o cabeçalho `X-IdTrust-Assinatura` com o HMAC-SHA256 do corpo bruto:
+
+```python
+esperado = "sha256=" + hmac.new(segredo.encode(), corpo, hashlib.sha256).hexdigest()
+hmac.compare_digest(esperado, request.headers["X-IdTrust-Assinatura"])
+```
+
+Não há nova tentativa de entrega: o painel mostra o status da última.
