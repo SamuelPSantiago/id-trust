@@ -25,17 +25,6 @@ import fotoContato from '../assets/fotos/contato.webp';
 
 // Inspirada na LP do mypockt: pílulas, entrada palavra a palavra, cenas animadas e fade-up no scroll.
 
-// shortcut: a cor primária (#0062FF) e os tons dos ícones ficam presos à LP; quando o token global
-// --primary for #0062FF, dá para tirar este estilo e herdar o do tema.
-const PRIMARIA = '#0062ff';
-const TONS_MARCA = {
-  '--primary': PRIMARIA,
-  '--ic-1': PRIMARIA,
-  '--ic-2': `color-mix(in srgb, ${PRIMARIA} 60%, white)`,
-  '--ic-3': `color-mix(in srgb, ${PRIMARIA} 32%, white)`,
-  '--ic-4': `color-mix(in srgb, ${PRIMARIA} 8%, white)`,
-} as CSSProperties;
-
 // shortcut: e-mail de contato provisório; defina VITE_EMAIL_CONTATO quando houver o endereço real.
 const EMAIL_CONTATO =
   (import.meta.env.VITE_EMAIL_CONTATO as string | undefined) || 'contato@idtrust.com.br';
@@ -154,7 +143,7 @@ function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
     <Button
       asChild
       size="lg"
-      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_rgba(0,98,255,0.7)]"
+      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--primary)_70%,transparent)]"
     >
       <Link to={to}>
         {children}
@@ -804,7 +793,7 @@ function Duvidas() {
           </div>
           <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
             <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_rgba(0,98,255,0.8)]" />
+              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--primary)_80%,transparent)]" />
               {/* Recorta só os lados e a base, para a cabeça passar do quadro */}
               <div className="absolute inset-0 [clip-path:inset(-45%_0_0_0_round_0_0_1.5rem_1.5rem)]">
                 <img
@@ -891,7 +880,7 @@ function Rodape() {
 
 export function PaginaInicial() {
   return (
-    <div className="overflow-x-clip" style={TONS_MARCA}>
+    <div className="overflow-x-clip">
       <Navbar />
       <main>
         <Hero />
