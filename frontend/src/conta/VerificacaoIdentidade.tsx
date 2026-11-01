@@ -24,7 +24,6 @@ import {
 import { Input } from '../compartilhado/ui/input';
 import { Label } from '../compartilhado/ui/label';
 import { RadioGroup, RadioGroupItem } from '../compartilhado/ui/radio-group';
-import { cn } from '../compartilhado/ui/utils';
 import type { CadastroIdentidade } from './useCadastroIdentidade';
 import {
   useCadastrarContaInicial,
@@ -35,20 +34,6 @@ import {
   type ContaInicial,
   type ResultadoVerificacao,
 } from './useVerificacaoIdentidade';
-
-const ROTULOS_STATUS: Record<CadastroIdentidade['status'], string> = {
-  em_verificacao: 'Em verificação',
-  ativa: 'Ativa',
-  em_revisao: 'Em revisão',
-  suspensa: 'Suspensa',
-};
-
-const CORES_STATUS: Record<CadastroIdentidade['status'], string> = {
-  em_verificacao: 'bg-amber-50 text-amber-800 border-amber-200',
-  ativa: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  em_revisao: 'bg-red-50 text-destructive border-red-200',
-  suspensa: 'bg-muted text-muted-foreground',
-};
 
 const ROTULOS_CAMADA: Record<CamadaVerificacao, string> = {
   empresa: 'Empresa ativa na Receita Federal',
@@ -99,8 +84,8 @@ function ListaCamadas({ camadas }: { camadas: CamadaSaida[] }) {
           <div className="grid gap-0.5">
             <p className="text-sm">
               <span className="font-medium">{ROTULOS_CAMADA[camada]}</span>
-              {' — '}
-              {ROTULOS_RESULTADO[resultado ?? 'null']}
+              {/* O ícone é aria-hidden; o resultado segue para leitores de tela. */}
+              <span className="sr-only">: {ROTULOS_RESULTADO[resultado ?? 'null']}</span>
             </p>
             {fonte && verificada_em && (
               <p className="text-muted-foreground text-xs">
@@ -413,18 +398,8 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">Verificação da identidade</CardTitle>
-          <CardDescription>Canal de confirmação: {cadastro.canal_destino}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-5">
-          <p
-            role="status"
-            className={cn(
-              'w-fit rounded-full border px-3 py-1 text-sm font-semibold',
-              CORES_STATUS[status],
-            )}
-          >
-            {ROTULOS_STATUS[status]}
-          </p>
           <ListaCamadas camadas={camadas} />
         </CardContent>
       </Card>
