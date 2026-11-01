@@ -2,7 +2,6 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
-from sqlalchemy.orm import Session
 
 from app.core.banco import SessaoBanco
 from app.core.erros import NaoEncontrado
@@ -95,8 +94,11 @@ def verificar_prova_de_vida(
     cadastro_id: CadastroDesteNavegador,
     prova_de_vida: Annotated[ProvaDeVida, Depends(obter_prova_de_vida)],
 ) -> VerificacoesSaida:
-    servico.verificar_prova_de_vida(sessao, identidade_id, cadastro_id, prova_de_vida)
-    return montar_verificacoes(sessao, identidade_id, cadastro_id)
+    identidade = servico.verificar_prova_de_vida(
+        sessao, identidade_id, cadastro_id, prova_de_vida
+    )
+    ultimas = servico.ultimas_verificacoes(sessao, identidade.id)
+    return VerificacoesSaida.de_identidade(identidade, ultimas)
 
 
 @router.post("/{identidade_id}/conta-inicial", response_model=VerificacoesSaida)
@@ -107,21 +109,16 @@ def verificar_conta_inicial(
     cadastro_id: CadastroDesteNavegador,
     titularidade: Annotated[TitularidadeConta, Depends(obter_titularidade)],
 ) -> VerificacoesSaida:
-    servico.verificar_conta_inicial(
+    identidade = servico.verificar_conta_inicial(
         sessao, identidade_id, cadastro_id, dados, titularidade
     )
-    return montar_verificacoes(sessao, identidade_id, cadastro_id)
+    ultimas = servico.ultimas_verificacoes(sessao, identidade.id)
+    return VerificacoesSaida.de_identidade(identidade, ultimas)
 
 
 @router.get("/{identidade_id}/verificacoes", response_model=VerificacoesSaida)
 def obter_verificacoes(
     identidade_id: UUID, sessao: SessaoBanco, cadastro_id: CadastroDesteNavegador
-) -> VerificacoesSaida:
-    return montar_verificacoes(sessao, identidade_id, cadastro_id)
-
-
-def montar_verificacoes(
-    sessao: Session, identidade_id: UUID, cadastro_id: UUID
 ) -> VerificacoesSaida:
     identidade, ultimas = servico.obter_verificacoes(sessao, identidade_id, cadastro_id)
     return VerificacoesSaida.de_identidade(identidade, ultimas)

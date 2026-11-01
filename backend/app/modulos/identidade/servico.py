@@ -11,7 +11,6 @@ from app.core.erros import ErroDominio, NaoEncontrado, SemPermissao
 from app.modulos.autenticacao import servico as autenticacao
 from app.modulos.canal import servico as canal
 from app.modulos.conta import servico as conta
-from app.modulos.conta.esquemas import ContaEntrada
 from app.modulos.identidade.esquemas import IdentidadeEntrada
 from app.modulos.identidade.modelos import (
     CamadaVerificacao,
@@ -408,7 +407,7 @@ def verificar_conta_inicial(
     sessao: Session,
     identidade_id: UUID,
     cadastro_id: UUID,
-    dados: ContaEntrada,
+    dados: conta.ContaEntrada,
     titularidade: TitularidadeConta,
 ) -> Identidade:
     """Exige a prova de vida aprovada. A conta é gravada mesmo reprovada, como
