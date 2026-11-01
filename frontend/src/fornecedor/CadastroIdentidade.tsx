@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { CircleCheck, ExternalLink, Mail, RotateCw, Smartphone } from 'lucide-react';
+import { ExternalLink, Mail, RotateCw, Smartphone } from 'lucide-react';
 import { ErroApi } from '../compartilhado/api';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
@@ -26,6 +26,7 @@ import {
   type ConfirmacaoCanal,
   type TipoCanal,
 } from './useCadastroIdentidade';
+import { VerificacaoIdentidade } from './VerificacaoIdentidade';
 
 const ROTULOS_CAMPOS: Record<string, string> = {
   cnpj: 'CNPJ',
@@ -311,20 +312,6 @@ function EtapaCodigo({ cadastro }: { cadastro: Cadastro }) {
   );
 }
 
-function CanalConfirmado() {
-  return (
-    <Card>
-      <CardHeader className="grid-cols-[auto_1fr] items-center gap-x-4">
-        <CircleCheck className="row-span-2 size-10 text-emerald-600" />
-        <CardTitle className="text-xl">Canal confirmado</CardTitle>
-        <CardDescription role="status">
-          Ele será o único usado para confirmar trocas de conta.
-        </CardDescription>
-      </CardHeader>
-    </Card>
-  );
-}
-
 export function CadastroIdentidade() {
   // 1. Hooks
   const { data: cadastro, isPending, error } = useCadastroEmAndamento();
@@ -342,7 +329,7 @@ export function CadastroIdentidade() {
       {cadastro === null ? (
         <FormularioCadastro />
       ) : cadastro.canal_confirmado ? (
-        <CanalConfirmado />
+        <VerificacaoIdentidade cadastro={cadastro} />
       ) : (
         <EtapaCodigo cadastro={cadastro} />
       )}
