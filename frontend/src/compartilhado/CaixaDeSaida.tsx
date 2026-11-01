@@ -1,4 +1,4 @@
-import { Inbox, Mail } from 'lucide-react';
+import { IconeCaixaEntrada, IconeEmail } from './icones/icones';
 import { Cabecalho } from './Cabecalho';
 import { MensagemErro } from './MensagemErro';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
@@ -23,7 +23,7 @@ export function CaixaDeSaida() {
           <MensagemErro erro={error} />
         ) : data.itens.length === 0 ? (
           <Card className="items-center py-12 text-center">
-            <Inbox className="text-muted-foreground size-8" />
+            <IconeCaixaEntrada className="icone-mono size-10" />
             <p className="text-muted-foreground">Nenhuma mensagem ainda.</p>
           </Card>
         ) : (
@@ -33,7 +33,7 @@ export function CaixaDeSaida() {
                 <Card className="gap-3 py-5">
                   <CardHeader className="grid-cols-[auto_1fr_auto] items-center gap-x-3">
                     <div className="bg-muted row-span-2 flex size-9 items-center justify-center rounded-full">
-                      <Mail className="size-4" />
+                      <IconeEmail className="size-4" />
                     </div>
                     <CardTitle>{mensagem.assunto}</CardTitle>
                     <span className="text-muted-foreground row-span-2 text-xs">

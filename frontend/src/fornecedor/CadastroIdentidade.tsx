@@ -1,8 +1,14 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ExternalLink, Mail, RotateCw, Smartphone } from 'lucide-react';
+import {
+  IconeAtualizar,
+  IconeCelular,
+  IconeEmail,
+  IconeLinkExterno,
+} from '../compartilhado/icones/icones';
 import { ErroApi } from '../compartilhado/api';
 import { MensagemErro } from '../compartilhado/MensagemErro';
+import { SeloVerificado } from '../compartilhado/SeloVerificado';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
 import { Button } from '../compartilhado/ui/button';
@@ -177,7 +183,7 @@ function FormularioCadastro() {
                 className="has-[[data-state=checked]]:border-primary rounded-md border p-3 font-normal"
               >
                 <RadioGroupItem id="canal-email" value="email" />
-                <Mail className="size-4" />
+                <IconeEmail className="size-4" />
                 E-mail
               </Label>
               <Label
@@ -185,7 +191,7 @@ function FormularioCadastro() {
                 className="has-[[data-state=checked]]:border-primary rounded-md border p-3 font-normal"
               >
                 <RadioGroupItem id="canal-telefone" value="telefone" />
-                <Smartphone className="size-4" />
+                <IconeCelular className="size-4" />
                 Celular
               </Label>
             </RadioGroup>
@@ -298,13 +304,13 @@ function EtapaCodigo({ cadastro }: { cadastro: Cadastro }) {
             onClick={handleReenviar}
             disabled={reenviar.isPending}
           >
-            <RotateCw />
+            <IconeAtualizar />
             Reenviar código
           </Button>
           <Button asChild variant="link" className="ml-auto">
             <Link to="/caixa-de-saida" target="_blank">
               Abrir a caixa de saída
-              <ExternalLink />
+              <IconeLinkExterno />
             </Link>
           </Button>
         </CardFooter>
@@ -325,7 +331,12 @@ export function CadastroIdentidade() {
     <div className="mx-auto max-w-xl space-y-6">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">Criar a identidade da empresa</h1>
-        {cadastro && <p className="text-muted-foreground font-medium">{cadastro.razao_social}</p>}
+        {cadastro && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-muted-foreground font-medium">{cadastro.razao_social}</p>
+            <SeloVerificado status={cadastro.status} />
+          </div>
+        )}
       </div>
       {cadastro === null ? (
         <FormularioCadastro />

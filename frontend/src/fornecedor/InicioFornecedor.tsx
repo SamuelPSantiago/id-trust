@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight, Building2 } from 'lucide-react';
+import { IconeEmpresa, IconeSetaDireita } from '../compartilhado/icones/icones';
 import { Button } from '../compartilhado/ui/button';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '../compartilhado/ui/card';
 
@@ -15,7 +15,7 @@ export function InicioFornecedor() {
       <Card className="max-w-lg">
         <CardHeader>
           <div className="bg-brand/10 text-primary mb-2 flex size-10 items-center justify-center rounded-xl">
-            <Building2 className="size-5" />
+            <IconeEmpresa className="size-5" />
           </div>
           <CardTitle>Identidade da empresa</CardTitle>
           <CardDescription>
@@ -26,7 +26,7 @@ export function InicioFornecedor() {
           <Button asChild>
             <Link to="/fornecedor/cadastro">
               Criar a identidade da empresa
-              <ArrowRight />
+              <IconeSetaDireita />
             </Link>
           </Button>
         </CardFooter>
