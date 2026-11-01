@@ -379,7 +379,7 @@ function ComoFunciona() {
   const cabeca = useVisivel();
   const grade = useVisivel();
   return (
-    <section id="como-funciona" className="border-border/50 border-t py-20">
+    <section id="como-funciona" className="border-border/50 scroll-mt-16 border-t py-20">
       <div className="mx-auto max-w-[1038px] px-6">
         <div ref={cabeca} className="landing-fade-up mb-12 max-w-2xl">
           <span className={EYEBROW}>Como funciona</span>
