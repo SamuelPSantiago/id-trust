@@ -11,7 +11,6 @@ from app.core.banco import SessaoBanco, verificar_banco
 from app.core.config import obter_configuracao
 from app.core.erros import ErroDominio
 from app.modulos.autenticacao import rotas as autenticacao_rotas
-from app.modulos.canal import rotas as canal_rotas
 from app.modulos.identidade import rotas as identidade_rotas
 from app.provedores.selecao import obter_provedores
 
@@ -107,6 +106,5 @@ def consultar_saude(sessao: SessaoBanco) -> dict[str, str]:
 
 
 api.include_router(identidade_rotas.router)
-api.include_router(canal_rotas.router)
 api.include_router(autenticacao_rotas.router)
 app.include_router(api)

@@ -94,9 +94,6 @@
 .ic-trigger:hover .a-rise {
   animation: ic-rise 0.5s var(--d, 0s) ease-in-out both;
 }
-.ic-trigger:hover .a-sink {
-  animation: ic-sink 0.5s var(--d, 0s) ease-in-out both;
-}
 .ic-trigger:hover .a-squash {
   animation: ic-squash 0.5s var(--d, 0s) ease-in-out both;
 }
@@ -158,15 +155,6 @@
   }
   45% {
     transform: translateY(-5px);
-  }
-}
-@keyframes ic-sink {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  45% {
-    transform: translateY(5px);
   }
 }
 @keyframes ic-squash {

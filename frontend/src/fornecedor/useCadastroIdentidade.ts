@@ -34,7 +34,6 @@ export interface NovaIdentidade {
 }
 
 const CHAVE_CADASTRO = ['cadastro-identidade'];
-const CHAVE_CAIXA = ['caixa-de-saida'];
 
 export function useCadastroEmAndamento() {
   return useQuery({
@@ -57,7 +56,6 @@ export function useCriarIdentidade() {
     mutationFn: (dados: NovaIdentidade) => api.post<CadastroIdentidade>('/identidades', dados),
     onSuccess: (cadastro) => {
       clienteConsultas.setQueryData(CHAVE_CADASTRO, cadastro);
-      void clienteConsultas.invalidateQueries({ queryKey: CHAVE_CAIXA });
     },
   });
 }
@@ -69,17 +67,12 @@ export function useConfirmarCanal(id: string) {
       api.post<ConfirmacaoCanal>(`/identidades/${id}/canal/confirmacao`, { codigo }),
     onSuccess: (confirmacao) => {
       clienteConsultas.setQueryData(CHAVE_CADASTRO, confirmacao.identidade);
-      void clienteConsultas.invalidateQueries({ queryKey: CHAVE_CAIXA });
     },
   });
 }
 
 export function useReenviarCodigo(id: string) {
-  const clienteConsultas = useQueryClient();
   return useMutation({
     mutationFn: () => api.post<void>(`/identidades/${id}/canal/codigo`),
-    onSuccess: () => {
-      void clienteConsultas.invalidateQueries({ queryKey: CHAVE_CAIXA });
-    },
   });
 }
