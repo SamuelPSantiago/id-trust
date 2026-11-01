@@ -26,6 +26,7 @@ import {
   type ConfirmacaoCanal,
   type TipoCanal,
 } from './useCadastroIdentidade';
+import { ProtecaoAcesso } from './ProtecaoAcesso';
 import { VerificacaoIdentidade } from './VerificacaoIdentidade';
 
 const ROTULOS_CAMPOS: Record<string, string> = {
@@ -328,6 +329,8 @@ export function CadastroIdentidade() {
       </div>
       {cadastro === null ? (
         <FormularioCadastro />
+      ) : cadastro.canal_confirmado && cadastro.status !== 'em_revisao' && !cadastro.tem_fator ? (
+        <ProtecaoAcesso cadastro={cadastro} />
       ) : cadastro.canal_confirmado ? (
         <VerificacaoIdentidade cadastro={cadastro} />
       ) : (

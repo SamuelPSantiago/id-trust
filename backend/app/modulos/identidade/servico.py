@@ -91,6 +91,17 @@ class EtapaAnteriorPendente(ErroDominio):
         super().__init__("Conclua a etapa anterior da verificação antes desta.")
 
 
+class FatorNaoRegistrado(ErroDominio):
+    status_http = 409
+    codigo = "fator_nao_registrado"
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Proteja o acesso com uma passkey ou um app autenticador antes da "
+            "prova de vida."
+        )
+
+
 class CamadaJaAprovada(ErroDominio):
     status_http = 409
     codigo = "camada_ja_aprovada"
@@ -139,6 +150,14 @@ def obter_cadastro(sessao: Session, identidade_id: UUID) -> Identidade:
     if identidade is None:
         raise NaoEncontrado("Nenhum cadastro em andamento neste navegador.")
     return identidade
+
+
+def buscar_identidade_por_cnpj(sessao: Session, cnpj: str) -> Identidade | None:
+    return sessao.scalar(select(Identidade).where(Identidade.cnpj == cnpj))
+
+
+def fator_registrado(sessao: Session, identidade_id: UUID) -> bool:
+    return autenticacao.tem_fator(sessao, identidade_id)
 
 
 def obter_cadastro_pendente(
@@ -367,6 +386,8 @@ def verificar_prova_de_vida(
     """Exige empresa e QSA aprovadas. Pendente não reprova: o representante
     ainda pode concluir no gov.br, e a próxima chamada consulta a mesma transação."""
     identidade = obter_identidade_em_verificacao(sessao, identidade_id, cadastro_id)
+    if not autenticacao.tem_fator(sessao, identidade.id):
+        raise FatorNaoRegistrado()
     ultimas = ultimas_verificacoes(sessao, identidade.id)
     ultima_prova = ultimas[CamadaVerificacao.prova_de_vida]
     if eh_aprovada(ultima_prova):

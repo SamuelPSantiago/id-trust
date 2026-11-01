@@ -11,6 +11,7 @@ export interface CadastroIdentidade {
   canal_tipo: TipoCanal;
   canal_destino: string;
   canal_confirmado: boolean;
+  tem_fator: boolean;
 }
 
 export type MotivoCodigo =
