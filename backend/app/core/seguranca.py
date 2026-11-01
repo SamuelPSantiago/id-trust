@@ -37,7 +37,6 @@ class CampoCifrado(TypeDecorator[str]):
 
 class PapelSessao(StrEnum):
     representante = "representante"
-    usuario_pagador = "usuario_pagador"
 
 
 @dataclass(frozen=True)

@@ -318,7 +318,7 @@ export function CadastroIdentidade() {
         cadastro === null && (
           <>
             Já tem identidade?{' '}
-            <Link to="/fornecedor/entrar" className={LINK_TELA_CHEIA}>
+            <Link to="/entrar" className={LINK_TELA_CHEIA}>
               Entrar
             </Link>
           </>
