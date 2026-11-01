@@ -114,16 +114,14 @@ function ListaCamadas({ camadas }: { camadas: CamadaSaida[] }) {
   );
 }
 
-function EtapaProvaDeVida({ identidadeId, pendente }: { identidadeId: string; pendente: boolean }) {
-  // 1. Hooks
-  const provaDeVida = useFazerProvaDeVida(identidadeId);
+interface PropsEtapaProvaDeVida {
+  pendente: boolean;
+  erro: Error | null;
+  enviando: boolean;
+  onFazer: () => void;
+}
 
-  // 2. Handlers
-  function handleFazer() {
-    provaDeVida.mutate();
-  }
-
-  // 4. Render
+function EtapaProvaDeVida({ pendente, erro, enviando, onFazer }: PropsEtapaProvaDeVida) {
   return (
     <Card>
       <CardHeader>
@@ -134,13 +132,13 @@ function EtapaProvaDeVida({ identidadeId, pendente }: { identidadeId: string; pe
             : 'Vamos pedir ao gov.br a validação facial do representante. O Id Trust guarda só o resultado, nunca a imagem.'}
         </CardDescription>
       </CardHeader>
-      {provaDeVida.error && (
+      {erro && (
         <CardContent>
-          <MensagemErro erro={provaDeVida.error} />
+          <MensagemErro erro={erro} />
         </CardContent>
       )}
       <CardFooter className="border-t">
-        <Button onClick={handleFazer} disabled={provaDeVida.isPending}>
+        <Button onClick={onFazer} disabled={enviando}>
           {pendente ? (
             <>
               <RotateCw />
@@ -164,15 +162,22 @@ function Campo({ id, rotulo, children }: { id: string; rotulo: string; children:
   );
 }
 
-function FormularioConta({
-  identidadeId,
-  razaoSocial,
-}: {
-  identidadeId: string;
+interface PropsFormularioConta {
   razaoSocial: string;
-}) {
+  erro: Error | null;
+  enviando: boolean;
+  onTrocarTipo: () => void;
+  onEnviar: (conta: ContaInicial) => void;
+}
+
+function FormularioConta({
+  razaoSocial,
+  erro,
+  enviando,
+  onTrocarTipo,
+  onEnviar,
+}: PropsFormularioConta) {
   // 1. Hooks
-  const cadastrar = useCadastrarContaInicial(identidadeId);
   const [tipo, setTipo] = useState<TipoConta>('chave_pix');
   const [chave, setChave] = useState('');
   const [banco, setBanco] = useState('');
@@ -182,12 +187,12 @@ function FormularioConta({
   // 2. Handlers
   function handleTipo(novo: TipoConta) {
     setTipo(novo);
-    cadastrar.reset();
+    onTrocarTipo();
   }
 
   function handleEnviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    cadastrar.mutate(
+    onEnviar(
       tipo === 'chave_pix'
         ? { tipo, chave: chave.trim() }
         : {
@@ -280,15 +285,15 @@ function FormularioConta({
               </Campo>
             </div>
           )}
-          {cadastrar.error && <MensagemErro erro={cadastrar.error} />}
+          {erro && <MensagemErro erro={erro} />}
         </CardContent>
         <CardFooter className="flex-col items-stretch gap-3 border-t">
           <p className="text-muted-foreground text-sm">
             A conta precisa estar em nome de {razaoSocial}. Se não estiver, a identidade vai para
             revisão e não poderá ser ativada.
           </p>
-          <Button type="submit" disabled={cadastrar.isPending} className="self-end">
-            {cadastrar.isPending ? 'Enviando…' : 'Cadastrar conta'}
+          <Button type="submit" disabled={enviando} className="self-end">
+            {enviando ? 'Enviando…' : 'Cadastrar conta'}
           </Button>
         </CardFooter>
       </form>
@@ -341,6 +346,20 @@ function DesfechoEmRevisao({ camadas }: { camadas: CamadaSaida[] }) {
 export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentidade }) {
   // 1. Hooks
   const { data: verificacoes, isPending, error } = useVerificacoes(cadastro.id);
+  // As ações ficam aqui, e não nas etapas, para o erro de um 409 sobreviver à troca de etapa.
+  const provaDeVida = useFazerProvaDeVida(cadastro.id);
+  const cadastrar = useCadastrarContaInicial(cadastro.id);
+
+  // 2. Handlers
+  function handleFazerProvaDeVida() {
+    cadastrar.reset();
+    provaDeVida.mutate();
+  }
+
+  function handleCadastrarConta(conta: ContaInicial) {
+    provaDeVida.reset();
+    cadastrar.mutate(conta);
+  }
 
   // 4. Render
   if (isPending) return <p className="text-muted-foreground">Carregando a verificação…</p>;
@@ -353,6 +372,7 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
 
   // A ordem espelha os 409 da API; o status vem pronto do backend.
   let proximo: ReactNode = null;
+  let etapa: 'prova_de_vida' | 'conta' | null = null;
   if (status === 'ativa') {
     proximo = <DesfechoAtiva ativadaEm={ativada_em} />;
   } else if (status === 'em_revisao') {
@@ -363,16 +383,30 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
         <p className="text-muted-foreground text-sm">Aguardando a verificação da empresa.</p>
       );
     } else if (resultadoDe('prova_de_vida') !== 'aprovada') {
+      etapa = 'prova_de_vida';
       proximo = (
         <EtapaProvaDeVida
-          identidadeId={cadastro.id}
           pendente={resultadoDe('prova_de_vida') === 'pendente'}
+          erro={provaDeVida.error}
+          enviando={provaDeVida.isPending}
+          onFazer={handleFazerProvaDeVida}
         />
       );
     } else if (resultadoDe('titularidade') === null) {
-      proximo = <FormularioConta identidadeId={cadastro.id} razaoSocial={cadastro.razao_social} />;
+      etapa = 'conta';
+      proximo = (
+        <FormularioConta
+          razaoSocial={cadastro.razao_social}
+          erro={cadastrar.error}
+          enviando={cadastrar.isPending}
+          onTrocarTipo={cadastrar.reset}
+          onEnviar={handleCadastrarConta}
+        />
+      );
     }
   }
+  const erroSemEtapa =
+    (etapa !== 'prova_de_vida' && provaDeVida.error) || (etapa !== 'conta' && cadastrar.error);
 
   return (
     <div className="space-y-6">
@@ -394,6 +428,7 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
           <ListaCamadas camadas={camadas} />
         </CardContent>
       </Card>
+      {erroSemEtapa && <MensagemErro erro={erroSemEtapa} />}
       {proximo}
     </div>
   );
