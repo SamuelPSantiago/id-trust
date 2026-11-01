@@ -9,7 +9,6 @@ import {
   TelaCheia,
 } from '../compartilhado/TelaCheia';
 import { MensagemErro } from '../compartilhado/MensagemErro';
-import { SeloVerificado } from '../compartilhado/SeloVerificado';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
 import { Button } from '../compartilhado/ui/button';
@@ -305,14 +304,7 @@ export function CadastroIdentidade() {
     <TelaCheia
       titulo="Criar a identidade da empresa"
       subtitulo={
-        cadastro ? (
-          <span className="inline-flex flex-wrap items-center justify-center gap-2">
-            {cadastro.razao_social}
-            <SeloVerificado status={cadastro.status} />
-          </span>
-        ) : (
-          'Verifique uma vez e receba de qualquer pagador.'
-        )
+        cadastro ? cadastro.razao_social : 'Verifique uma vez e receba de qualquer pagador.'
       }
       rodape={
         cadastro === null && (
