@@ -93,9 +93,14 @@ def validar_codigo(
     ).first()
     if confirmacao is None:
         return ValidacaoCodigo(ResultadoCodigo.sem_codigo_ativo, None)
+    agora = datetime.now(UTC)
+    # Atalho da demo: desliga a prova do canal, nunca ligar em produção.
+    if obter_configuracao().codigo_livre_demo:
+        confirmacao.usada_em = agora
+        sessao.flush()
+        return ValidacaoCodigo(ResultadoCodigo.confirmado, None)
     if confirmacao.tentativas >= MAX_TENTATIVAS:
         return ValidacaoCodigo(ResultadoCodigo.tentativas_esgotadas, 0)
-    agora = datetime.now(UTC)
     if agora > confirmacao.expira_em:
         return ValidacaoCodigo(ResultadoCodigo.codigo_expirado, None)
     if hmac.compare_digest(

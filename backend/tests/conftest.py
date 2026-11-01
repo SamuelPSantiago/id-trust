@@ -20,6 +20,8 @@ os.environ["DATABASE_URL"] = URL_TESTE
 os.environ["PROVEDORES"] = "simulado"
 # O TestClient fala com http://testserver, e um cookie Secure não voltaria nele.
 os.environ["COOKIE_SECURE"] = "false"
+# O .env de desenvolvimento liga o atalho, e os testes precisam da validação real.
+os.environ["CODIGO_LIVRE_DEMO"] = "false"
 
 # banco.py cria o engine na importação, a partir da configuração lida acima.
 from alembic.config import Config  # noqa: E402
