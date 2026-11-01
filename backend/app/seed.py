@@ -2,8 +2,10 @@ import importlib
 import importlib.util
 import pkgutil
 import re
+import secrets
 import sys
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 
 import pyotp
 from sqlalchemy import select, text
@@ -24,7 +26,10 @@ from app.modulos.identidade.modelos import (
     StatusIdentidade,
     TipoCanal,
 )
+from app.modulos.integracao import servico as integracao
+from app.modulos.integracao.modelos import DestinoWebhook, Webhook
 from app.provedores.interfaces import Provedores
+from app.provedores.simulados.cenarios import CHAVE_ALEATORIA_HORIZONTE
 from app.provedores.simulados.provedores import criar_provedores_simulados
 
 # O TRUNCATE precisa de todas as tabelas no metadata, e não só das que o seed usa.
@@ -53,7 +58,7 @@ CENARIOS = (
         "Ana Souza",
         "12345678909",
         "ana@horizonte.exemplo.com.br",
-        ChavePixEntrada(tipo="chave_pix", chave="11222333000181"),
+        ChavePixEntrada(tipo="chave_pix", chave=CHAVE_ALEATORIA_HORIZONTE),
     ),
     Cenario(
         "22333444000181",
@@ -156,7 +161,40 @@ def percorrer(sessao: Session, cenario: Cenario, provedores: Provedores) -> Iden
         cenario.conta_inicial,
         provedores.titularidade,
     )
+    if identidade.status == StatusIdentidade.ativa:
+        mockar_integracoes(sessao, identidade)
     return identidade
+
+
+# Domínios fictícios: o botão "Testar" do painel vai registrar falha (status 0).
+WEBHOOKS_DEMO = (
+    (DestinoWebhook.erp, "https://erp.horizonte.exemplo.com.br/webhooks/idtrust", 200),
+    (DestinoWebhook.crm, "https://crm.horizonte.exemplo.com.br/api/idtrust", 503),
+)
+
+
+def mockar_integracoes(sessao: Session, identidade: Identidade) -> None:
+    """Chave pela regra real; webhooks direto no banco, porque salvar_webhook
+    resolve o DNS da URL e os domínios da demo não existem. Não sobrescreve o
+    que já existe."""
+    if integracao.chave_vigente(sessao, identidade.id) is None:
+        integracao.gerar_chave(sessao, identidade.id)
+    existentes = {w.destino for w in integracao.listar_webhooks(sessao, identidade.id)}
+    agora = datetime.now(UTC)
+    for indice, (destino, url, status) in enumerate(WEBHOOKS_DEMO):
+        if destino in existentes:
+            continue
+        sessao.add(
+            Webhook(
+                identidade_id=identidade.id,
+                destino=destino,
+                url=url,
+                segredo_cifrado="whsec_" + secrets.token_urlsafe(24),
+                ultimo_envio_em=agora - timedelta(hours=2 + 20 * indice),
+                ultimo_status=status,
+            )
+        )
+    sessao.flush()
 
 
 def descrever(sessao: Session, identidade: Identidade) -> str:
@@ -171,10 +209,13 @@ def descrever(sessao: Session, identidade: Identidade) -> str:
     )
 
 
-def main(com_cenarios: bool) -> None:
+def main(com_cenarios: bool, se_vazio: bool = False) -> None:
     provedores = criar_provedores_simulados()
     try:
         with SessaoLocal() as sessao, sessao.begin():
+            if se_vazio and sessao.scalar(select(Identidade.id).limit(1)) is not None:
+                print("Banco já tem identidades: seed ignorado.")
+                return
             limpar_tabelas(sessao)
             identidades = (
                 [percorrer(sessao, c, provedores) for c in CENARIOS]
@@ -206,4 +247,8 @@ def main(com_cenarios: bool) -> None:
 
 if __name__ == "__main__":
     # Sem a flag o banco fica vazio: na demo, o representante cria a identidade.
-    main(com_cenarios="--cenarios" in sys.argv[1:])
+    # --se-vazio é o do start do container: o redeploy não apaga dados.
+    main(
+        com_cenarios="--cenarios" in sys.argv[1:],
+        se_vazio="--se-vazio" in sys.argv[1:],
+    )

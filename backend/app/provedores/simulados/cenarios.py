@@ -74,6 +74,9 @@ def montar_chave_cnpj(numero_conta: str, cnpj: str, nome: str) -> dict[str, Any]
     }
 
 
+# Chave aleatória (EVP) da conta inicial do cenário 1 no seed.
+CHAVE_ALEATORIA_HORIZONTE = "ed45202d-14de-4ada-932f-b738064e6595"
+
 CHAVES_PIX: dict[str, dict[str, Any]] = {
     chave["Key"]: chave
     for chave in (
@@ -81,6 +84,13 @@ CHAVES_PIX: dict[str, dict[str, Any]] = {
         montar_chave_cnpj("100002", "22333444000181", "TRANSPORTES VALE VERDE LTDA"),
         montar_chave_cnpj("100003", "33444555000181", "EMBALAGENS PONTO CERTO LTDA"),
         montar_chave_cnpj("100004", "44555666000181", "GRAFICA AURORA LTDA"),
+        {
+            **montar_chave_cnpj(
+                "100005", "11222333000181", "METALURGICA HORIZONTE LTDA"
+            ),
+            "Key": CHAVE_ALEATORIA_HORIZONTE,
+            "KeyType": "EVP",
+        },
     )
 }
 

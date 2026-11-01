@@ -1,0 +1,49 @@
+# Deploy (Dokploy ou qualquer host com Docker). As variáveis vêm do .env ao lado
+# (no Dokploy, a aba Environment). Só o front é público: aponte o domínio para a
+# porta 80 do serviço front; o nginx dele repassa /api para a api.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: idtrust
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+      POSTGRES_DB: idtrust
+    volumes:
+      - dados_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U idtrust"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://idtrust:${POSTGRES_PASSWORD}@db:5432/idtrust
+      SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY}
+      CHAVE_CRIPTOGRAFIA: ${CHAVE_CRIPTOGRAFIA:?defina CHAVE_CRIPTOGRAFIA}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      SESSAO_TTL_SEGUNDOS: ${SESSAO_TTL_SEGUNDOS:-28800}
+      WEBAUTHN_RP_ID: ${WEBAUTHN_RP_ID:?defina WEBAUTHN_RP_ID}
+      WEBAUTHN_RP_NAME: ${WEBAUTHN_RP_NAME:-Id Trust}
+      WEBAUTHN_ORIGIN: ${WEBAUTHN_ORIGIN:?defina WEBAUTHN_ORIGIN}
+      PROVEDORES: ${PROVEDORES:-simulado}
+      ELEVACAO_TTL_SEGUNDOS: ${ELEVACAO_TTL_SEGUNDOS:-300}
+      CODIGO_LIVRE_DEMO: ${CODIGO_LIVRE_DEMO:-false}
+      SEED_CENARIOS: ${SEED_CENARIOS:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  front:
+    build: ./frontend
+    expose:
+      - "80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  dados_postgres:
