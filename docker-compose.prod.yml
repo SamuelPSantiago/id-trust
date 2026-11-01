@@ -1,8 +1,10 @@
 # Deploy (Dokploy ou qualquer host com Docker). As variáveis vêm do .env ao lado
 # (no Dokploy, a aba Environment). Só o front é público: aponte o domínio para a
-# porta 80 do serviço front; o nginx dele repassa /api para a api.
+# porta 80 do serviço front; o nginx dele repassa /api para a idtrust-api.
+# Nomes com prefixo: no Dokploy, a rede dokploy-network é compartilhada entre
+# projetos, e um "db" ou "api" genérico pode resolver para o container de outro.
 services:
-  db:
+  idtrust-db:
     image: postgres:16
     environment:
       POSTGRES_USER: idtrust
@@ -17,10 +19,10 @@ services:
       retries: 10
     restart: unless-stopped
 
-  api:
+  idtrust-api:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg://idtrust:${POSTGRES_PASSWORD}@db:5432/idtrust
+      DATABASE_URL: postgresql+psycopg://idtrust:${POSTGRES_PASSWORD}@idtrust-db:5432/idtrust
       SECRET_KEY: ${SECRET_KEY:?defina SECRET_KEY}
       CHAVE_CRIPTOGRAFIA: ${CHAVE_CRIPTOGRAFIA:?defina CHAVE_CRIPTOGRAFIA}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
@@ -33,7 +35,7 @@ services:
       CODIGO_LIVRE_DEMO: ${CODIGO_LIVRE_DEMO:-false}
       SEED_CENARIOS: ${SEED_CENARIOS:-false}
     depends_on:
-      db:
+      idtrust-db:
         condition: service_healthy
     restart: unless-stopped
 
@@ -42,7 +44,7 @@ services:
     expose:
       - "80"
     depends_on:
-      - api
+      - idtrust-api
     restart: unless-stopped
 
 volumes:
