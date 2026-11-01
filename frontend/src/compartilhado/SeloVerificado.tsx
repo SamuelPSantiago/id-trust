@@ -21,7 +21,7 @@ export function SeloVerificado({ status, className }: Props) {
       )}
     >
       <ShieldCheck className="size-3.5" aria-hidden />
-      Verificado pelo Id Trust
+      Verificado pelo ID trust
     </span>
   );
 }
