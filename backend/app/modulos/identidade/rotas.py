@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy.orm import Session
 
 from app.core.banco import SessaoBanco
 from app.core.erros import NaoEncontrado
@@ -11,15 +12,21 @@ from app.core.seguranca import (
     obter_cadastro_em_andamento,
 )
 from app.modulos.canal.servico import ResultadoCodigo
+from app.modulos.conta.esquemas import ContaEntrada
 from app.modulos.identidade import servico
 from app.modulos.identidade.esquemas import (
     CadastroIdentidadeSaida,
     CodigoEntrada,
     ConfirmacaoCanalSaida,
     IdentidadeEntrada,
+    VerificacoesSaida,
 )
-from app.provedores.interfaces import ConsultaCnpj
-from app.provedores.selecao import obter_consulta_cnpj
+from app.provedores.interfaces import ConsultaCnpj, ProvaDeVida, TitularidadeConta
+from app.provedores.selecao import (
+    obter_consulta_cnpj,
+    obter_prova_de_vida,
+    obter_titularidade,
+)
 
 router = APIRouter(prefix="/identidades", tags=["identidade"])
 
@@ -59,9 +66,10 @@ def confirmar_canal(
     dados: CodigoEntrada,
     sessao: SessaoBanco,
     cadastro_id: CadastroDesteNavegador,
+    consulta_cnpj: Annotated[ConsultaCnpj, Depends(obter_consulta_cnpj)],
 ) -> ConfirmacaoCanalSaida:
     identidade, validacao = servico.confirmar_canal(
-        sessao, identidade_id, cadastro_id, dados.codigo
+        sessao, identidade_id, cadastro_id, dados.codigo, consulta_cnpj
     )
     confirmado = validacao.resultado == ResultadoCodigo.confirmado
     return ConfirmacaoCanalSaida(
@@ -78,3 +86,42 @@ def reenviar_codigo(
 ) -> Response:
     servico.reenviar_codigo(sessao, identidade_id, cadastro_id)
     return Response(status_code=204)
+
+
+@router.post("/{identidade_id}/prova-de-vida", response_model=VerificacoesSaida)
+def verificar_prova_de_vida(
+    identidade_id: UUID,
+    sessao: SessaoBanco,
+    cadastro_id: CadastroDesteNavegador,
+    prova_de_vida: Annotated[ProvaDeVida, Depends(obter_prova_de_vida)],
+) -> VerificacoesSaida:
+    servico.verificar_prova_de_vida(sessao, identidade_id, cadastro_id, prova_de_vida)
+    return montar_verificacoes(sessao, identidade_id, cadastro_id)
+
+
+@router.post("/{identidade_id}/conta-inicial", response_model=VerificacoesSaida)
+def verificar_conta_inicial(
+    identidade_id: UUID,
+    dados: ContaEntrada,
+    sessao: SessaoBanco,
+    cadastro_id: CadastroDesteNavegador,
+    titularidade: Annotated[TitularidadeConta, Depends(obter_titularidade)],
+) -> VerificacoesSaida:
+    servico.verificar_conta_inicial(
+        sessao, identidade_id, cadastro_id, dados, titularidade
+    )
+    return montar_verificacoes(sessao, identidade_id, cadastro_id)
+
+
+@router.get("/{identidade_id}/verificacoes", response_model=VerificacoesSaida)
+def obter_verificacoes(
+    identidade_id: UUID, sessao: SessaoBanco, cadastro_id: CadastroDesteNavegador
+) -> VerificacoesSaida:
+    return montar_verificacoes(sessao, identidade_id, cadastro_id)
+
+
+def montar_verificacoes(
+    sessao: Session, identidade_id: UUID, cadastro_id: UUID
+) -> VerificacoesSaida:
+    identidade, ultimas = servico.obter_verificacoes(sessao, identidade_id, cadastro_id)
+    return VerificacoesSaida.de_identidade(identidade, ultimas)
