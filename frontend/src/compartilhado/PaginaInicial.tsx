@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { ArrowRight, Building2, Landmark } from 'lucide-react';
 import { Cabecalho } from './Cabecalho';
+import { Logo } from './Logo';
 import { Card, CardDescription, CardHeader, CardTitle } from './ui/card';
 
 const PERFIS = [
@@ -24,7 +25,9 @@ export function PaginaInicial() {
       <Cabecalho />
       <main className="mx-auto max-w-5xl px-4 py-16">
         <div className="mb-10 space-y-2">
-          <h1 className="text-4xl font-semibold tracking-tight">Id Trust</h1>
+          <h1>
+            <Logo className="text-4xl" />
+          </h1>
           <p className="text-muted-foreground text-lg">
             Identidades verificadas de fornecedores para o contas a pagar.
           </p>
@@ -32,9 +35,9 @@ export function PaginaInicial() {
         <div className="grid gap-4 sm:grid-cols-2">
           {PERFIS.map(({ caminho, titulo, descricao, Icone }) => (
             <Link key={caminho} to={caminho} className="group">
-              <Card className="group-hover:border-foreground/20 h-full transition-colors">
+              <Card className="group-hover:border-primary/30 h-full transition-[border-color,box-shadow] group-hover:shadow-md">
                 <CardHeader>
-                  <div className="bg-muted mb-2 flex size-10 items-center justify-center rounded-lg">
+                  <div className="bg-brand/10 text-primary mb-2 flex size-10 items-center justify-center rounded-xl">
                     <Icone className="size-5" />
                   </div>
                   <CardTitle className="flex items-center gap-2">

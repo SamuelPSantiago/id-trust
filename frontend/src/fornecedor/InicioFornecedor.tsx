@@ -14,7 +14,7 @@ export function InicioFornecedor() {
       </div>
       <Card className="max-w-lg">
         <CardHeader>
-          <div className="bg-muted mb-2 flex size-10 items-center justify-center rounded-lg">
+          <div className="bg-brand/10 text-primary mb-2 flex size-10 items-center justify-center rounded-xl">
             <Building2 className="size-5" />
           </div>
           <CardTitle>Identidade da empresa</CardTitle>
