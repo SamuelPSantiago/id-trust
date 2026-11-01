@@ -43,8 +43,8 @@ export function Entrar() {
   const motivo = entrarComTotp.data?.motivo;
 
   // 2. Handlers
-  function irParaCadastro() {
-    void navigate('/cadastro');
+  function irParaPainel() {
+    void navigate('/painel');
   }
 
   function handleContinuar(evento: FormEvent<HTMLFormElement>) {
@@ -61,7 +61,7 @@ export function Entrar() {
 
   function handleEntrarComPasskey() {
     if (!opcoes?.opcoes_passkey) return;
-    entrarComPasskey.mutate(opcoes.opcoes_passkey, { onSuccess: irParaCadastro });
+    entrarComPasskey.mutate(opcoes.opcoes_passkey, { onSuccess: irParaPainel });
   }
 
   function handleEntrarComTotp(evento: FormEvent<HTMLFormElement>) {
@@ -70,7 +70,7 @@ export function Entrar() {
       { cnpj: somenteDigitos(cnpj), codigo: somenteDigitos(codigo) },
       {
         onSuccess: (resultado) => {
-          if (resultado.autenticado) irParaCadastro();
+          if (resultado.autenticado) irParaPainel();
           else setCodigo('');
         },
       },

@@ -562,3 +562,13 @@ export function IconeSetaBaixo(props: IconeProps) {
     </Icone>
   );
 }
+
+export function IconeMenu(props: IconeProps) {
+  return (
+    <Icone nome="menu" {...props}>
+      <path className="t1" d="M10 13H54A4 4 0 0 1 54 21H10A4 4 0 0 1 10 13Z" />
+      <path className="t2" d="M10 28H54A4 4 0 0 1 54 36H10A4 4 0 0 1 10 28Z" />
+      <path className="t1" d="M10 43H54A4 4 0 0 1 54 51H10A4 4 0 0 1 10 43Z" />
+    </Icone>
+  );
+}
