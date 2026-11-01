@@ -323,16 +323,37 @@ export function IconeDigital(props: IconeProps) {
 export function IconeAtualizar(props: IconeProps) {
   return (
     <Icone nome="atualizar" {...props}>
-      <path className="t4" d="M18 32A14 14 0 1 0 46 32A14 14 0 1 0 18 32Z" />
+      {/* Duas setas em arco, uma clara e uma forte, como o IconeTroca. A clara usa opacidade no
+          grupo, e não t2: no botão primário o t2 é translúcido e a ponta marcaria o arco. */}
       <g className="a-spin">
+        <g opacity="0.6">
+          <path
+            className="s1"
+            fill="none"
+            strokeWidth="6.5"
+            strokeLinecap="round"
+            d="M52 32A20 20 0 0 1 17.9 46.1"
+          />
+          <path
+            className="t1 s1"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            d="M11 40.5L12 52L23.5 41Z"
+          />
+        </g>
         <path
           className="s1"
           fill="none"
-          strokeWidth="6"
+          strokeWidth="6.5"
           strokeLinecap="round"
-          d="M52 32A20 20 0 1 1 46 17.9"
+          d="M12 32A20 20 0 0 1 46.1 17.9"
         />
-        <path className="t1 s1" strokeWidth="3" strokeLinejoin="round" d="M54 9V25H38Z" />
+        <path
+          className="t1 s1"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          d="M53 23.5L52 12L40.5 23Z"
+        />
       </g>
     </Icone>
   );
@@ -401,6 +422,21 @@ export function IconeReprovado(props: IconeProps) {
         d="M24 24L40 40M40 24L24 40"
       />
     </IconeCirculoStatus>
+  );
+}
+
+export function IconeFechar(props: IconeProps) {
+  return (
+    <Icone nome="fechar" {...props}>
+      <path className="t4 a-pop" d="M8 32A24 24 0 1 0 56 32A24 24 0 1 0 8 32Z" />
+      <path
+        className="s1"
+        fill="none"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        d="M23 23L41 41M41 23L23 41"
+      />
+    </Icone>
   );
 }
 
