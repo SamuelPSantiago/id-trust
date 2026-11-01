@@ -10,8 +10,10 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.core.banco import SessaoBanco, verificar_banco
 from app.core.config import obter_configuracao
 from app.core.erros import ErroDominio
+from app.provedores.selecao import obter_provedores
 
 config = obter_configuracao()
+obter_provedores()
 logger = logging.getLogger("idtrust")
 
 LOCAIS_DE_ENTRADA = {"body", "query", "path", "header", "cookie"}
