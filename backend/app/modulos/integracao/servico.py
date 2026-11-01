@@ -271,11 +271,14 @@ def conta_verificada(sessao: Session, fornecedor: Identidade) -> ContaBancaria |
 
 def registrar_validacao(
     sessao: Session,
-    consultante: Identidade,
+    consultante: Identidade | None,
     tipo: str,
     resultado: str,
     cnpj_fornecedor: str,
 ) -> None:
+    # Sem consultante é a tela Validar do painel, que não guarda histórico.
+    if consultante is None:
+        return
     registrar_evento(
         sessao,
         consultante.id,
@@ -299,7 +302,7 @@ def descrever_boleto(boleto: Boleto, hoje: date) -> dict[str, Any]:
 
 def validar_boleto(
     sessao: Session,
-    consultante: Identidade,
+    consultante: Identidade | None,
     cnpj_fornecedor: str,
     linha_digitavel: str,
     cnpj_beneficiario: str | None,
@@ -375,7 +378,7 @@ def normalizar_chave_pix(chave: str) -> str:
 
 def validar_conta(
     sessao: Session,
-    consultante: Identidade,
+    consultante: Identidade | None,
     cnpj_fornecedor: str,
     informada: ContaEntrada,
 ) -> dict[str, Any]:

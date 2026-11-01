@@ -5,6 +5,7 @@ import {
   IconeEscudo,
   IconeMenu,
   IconeSair,
+  IconeTrilha,
   IconeTroca,
   type IconeProps,
 } from '../compartilhado/icones/icones';
@@ -22,6 +23,7 @@ const NAVEGACAO: {
 }[] = [
   { para: '/painel', rotulo: 'Início', Icone: IconeEmpresa, fim: true },
   { para: '/painel/identidade', rotulo: 'Identidade', Icone: IconeEscudo },
+  { para: '/painel/validar', rotulo: 'Validar', Icone: IconeTrilha },
   { para: '/painel/integracoes', rotulo: 'Integrações', Icone: IconeTroca },
 ];
 
