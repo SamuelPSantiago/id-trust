@@ -1,17 +1,53 @@
 import { Link } from 'react-router';
+import { ArrowRight, Building2, Landmark } from 'lucide-react';
+import { Cabecalho } from './Cabecalho';
+import { Card, CardDescription, CardHeader, CardTitle } from './ui/card';
+
+const PERFIS = [
+  {
+    caminho: '/fornecedor',
+    titulo: 'Sou fornecedor',
+    descricao: 'Crie e mantenha a identidade verificada da sua empresa.',
+    Icone: Building2,
+  },
+  {
+    caminho: '/pagador',
+    titulo: 'Sou pagador',
+    descricao: 'Busque, vincule e acompanhe fornecedores verificados.',
+    Icone: Landmark,
+  },
+];
 
 export function PaginaInicial() {
   return (
-    <main>
-      <h1>Id Trust</h1>
-      <ul>
-        <li>
-          <Link to="/fornecedor">Sou fornecedor</Link>
-        </li>
-        <li>
-          <Link to="/pagador">Sou pagador</Link>
-        </li>
-      </ul>
-    </main>
+    <>
+      <Cabecalho />
+      <main className="mx-auto max-w-5xl px-4 py-16">
+        <div className="mb-10 space-y-2">
+          <h1 className="text-4xl font-semibold tracking-tight">Id Trust</h1>
+          <p className="text-muted-foreground text-lg">
+            Identidades verificadas de fornecedores para o contas a pagar.
+          </p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {PERFIS.map(({ caminho, titulo, descricao, Icone }) => (
+            <Link key={caminho} to={caminho} className="group">
+              <Card className="group-hover:border-foreground/20 h-full transition-colors">
+                <CardHeader>
+                  <div className="bg-muted mb-2 flex size-10 items-center justify-center rounded-lg">
+                    <Icone className="size-5" />
+                  </div>
+                  <CardTitle className="flex items-center gap-2">
+                    {titulo}
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                  </CardTitle>
+                  <CardDescription>{descricao}</CardDescription>
+                </CardHeader>
+              </Card>
+            </Link>
+          ))}
+        </div>
+      </main>
+    </>
   );
 }

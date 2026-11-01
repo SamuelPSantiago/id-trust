@@ -1,14 +1,11 @@
-import { Link, Outlet } from 'react-router';
+import { Outlet } from 'react-router';
+import { Cabecalho } from '../compartilhado/Cabecalho';
 
 export function LayoutPagador() {
   return (
     <>
-      <header className="cabecalho">
-        <Link to="/">Id Trust</Link>
-        <span>·</span>
-        <span>Painel do pagador</span>
-      </header>
-      <main>
+      <Cabecalho secao="Painel do pagador" />
+      <main className="mx-auto max-w-5xl px-4 py-10">
         <Outlet />
       </main>
     </>

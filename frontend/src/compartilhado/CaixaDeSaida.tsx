@@ -1,5 +1,7 @@
-import { Link } from 'react-router';
+import { Inbox, Mail } from 'lucide-react';
+import { Cabecalho } from './Cabecalho';
 import { MensagemErro } from './MensagemErro';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { useCaixaDeSaida } from './useCaixaDeSaida';
 
 export function CaixaDeSaida() {
@@ -7,34 +9,40 @@ export function CaixaDeSaida() {
 
   return (
     <>
-      <header className="cabecalho">
-        <Link to="/">Id Trust</Link>
-        <span>·</span>
-        <span>Caixa de saída</span>
-      </header>
-      <main>
-        <h1>Caixa de saída (simulada)</h1>
-        <p>Aqui aparecem as mensagens que, fora da demo, iriam por e-mail ou SMS.</p>
+      <Cabecalho secao="Caixa de saída" />
+      <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Caixa de saída (simulada)</h1>
+          <p className="text-muted-foreground">
+            Aqui aparecem as mensagens que, fora da demo, iriam por e-mail ou SMS.
+          </p>
+        </div>
         {isPending ? (
-          <p>Carregando…</p>
+          <p className="text-muted-foreground">Carregando…</p>
         ) : error ? (
           <MensagemErro erro={error} />
         ) : data.itens.length === 0 ? (
-          <p>Nenhuma mensagem ainda.</p>
+          <Card className="items-center py-12 text-center">
+            <Inbox className="text-muted-foreground size-8" />
+            <p className="text-muted-foreground">Nenhuma mensagem ainda.</p>
+          </Card>
         ) : (
-          <ul className="lista-mensagens">
+          <ul className="space-y-3">
             {data.itens.map((mensagem) => (
-              <li key={mensagem.id} className="mensagem">
-                <p>
-                  <strong>Para:</strong> {mensagem.destino}
-                </p>
-                <p>
-                  <strong>Assunto:</strong> {mensagem.assunto}
-                </p>
-                <p>{mensagem.corpo}</p>
-                <p className="mensagem-data">
-                  {new Date(mensagem.criada_em).toLocaleString('pt-BR')}
-                </p>
+              <li key={mensagem.id}>
+                <Card className="gap-3 py-5">
+                  <CardHeader className="grid-cols-[auto_1fr_auto] items-center gap-x-3">
+                    <div className="bg-muted row-span-2 flex size-9 items-center justify-center rounded-full">
+                      <Mail className="size-4" />
+                    </div>
+                    <CardTitle>{mensagem.assunto}</CardTitle>
+                    <span className="text-muted-foreground row-span-2 text-xs">
+                      {new Date(mensagem.criada_em).toLocaleString('pt-BR')}
+                    </span>
+                    <CardDescription>Para: {mensagem.destino}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="text-sm">{mensagem.corpo}</CardContent>
+                </Card>
               </li>
             ))}
           </ul>
