@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { Fingerprint, KeyRound, Smartphone } from 'lucide-react';
+import { IconeCelular, IconeChave, IconeDigital } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
@@ -64,7 +64,7 @@ export function ProtecaoAcesso({ cadastro }: Props) {
         {temPasskey ? (
           <div className="grid gap-3 rounded-md border p-4">
             <div className="flex items-center gap-2 font-medium">
-              <Fingerprint className="size-4" />
+              <IconeDigital className="size-4" />
               Passkey <span className="text-muted-foreground text-sm">(recomendado)</span>
             </div>
             <p className="text-muted-foreground text-sm">
@@ -77,7 +77,7 @@ export function ProtecaoAcesso({ cadastro }: Props) {
             )}
             <div>
               <Button onClick={handleCriarPasskey} disabled={registrarPasskey.isPending}>
-                <KeyRound />
+                <IconeChave />
                 {registrarPasskey.isPending ? 'Aguardando o navegador…' : 'Criar passkey'}
               </Button>
             </div>
@@ -89,7 +89,7 @@ export function ProtecaoAcesso({ cadastro }: Props) {
         )}
         <div className="grid gap-3 rounded-md border p-4">
           <div className="flex items-center gap-2 font-medium">
-            <Smartphone className="size-4" />
+            <IconeCelular className="size-4" />
             App autenticador
           </div>
           <p className="text-muted-foreground text-sm">

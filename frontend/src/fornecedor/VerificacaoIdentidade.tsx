@@ -1,14 +1,14 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
-  Circle,
-  CircleCheck,
-  CircleX,
-  Clock,
-  KeyRound,
-  Landmark,
-  RotateCw,
-  ShieldCheck,
-} from 'lucide-react';
+  IconeAprovado,
+  IconeAtualizar,
+  IconeBanco,
+  IconeChave,
+  IconeCirculo,
+  IconeEscudo,
+  IconeRelogio,
+  IconeReprovado,
+} from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription, AlertTitle } from '../compartilhado/ui/alert';
@@ -80,13 +80,13 @@ function formatarDataHora(iso: string): string {
 function IconeResultado({ resultado }: { resultado: ResultadoVerificacao | null }) {
   switch (resultado) {
     case 'aprovada':
-      return <CircleCheck className="size-5 shrink-0 text-emerald-600" />;
+      return <IconeAprovado className="icone-sucesso size-5 shrink-0" />;
     case 'reprovada':
-      return <CircleX className="text-destructive size-5 shrink-0" />;
+      return <IconeReprovado className="icone-perigo size-5 shrink-0" />;
     case 'pendente':
-      return <Clock className="size-5 shrink-0 text-amber-600" />;
+      return <IconeRelogio className="icone-aviso size-5 shrink-0" />;
     default:
-      return <Circle className="text-muted-foreground size-5 shrink-0" />;
+      return <IconeCirculo className="icone-mono size-5 shrink-0" />;
   }
 }
 
@@ -141,7 +141,7 @@ function EtapaProvaDeVida({ pendente, erro, enviando, onFazer }: PropsEtapaProva
         <Button onClick={onFazer} disabled={enviando}>
           {pendente ? (
             <>
-              <RotateCw />
+              <IconeAtualizar />
               Consultar de novo
             </>
           ) : (
@@ -222,7 +222,7 @@ function FormularioConta({
               className="has-[[data-state=checked]]:border-primary rounded-md border p-3 font-normal"
             >
               <RadioGroupItem id="conta-chave-pix" value="chave_pix" />
-              <KeyRound className="size-4" />
+              <IconeChave className="size-4" />
               Chave Pix
             </Label>
             <Label
@@ -230,7 +230,7 @@ function FormularioConta({
               className="has-[[data-state=checked]]:border-primary rounded-md border p-3 font-normal"
             >
               <RadioGroupItem id="conta-bancaria" value="conta" />
-              <Landmark className="size-4" />
+              <IconeBanco className="size-4" />
               Conta bancária
             </Label>
           </RadioGroup>
@@ -305,7 +305,7 @@ function DesfechoAtiva({ ativadaEm }: { ativadaEm: string | null }) {
   return (
     <Card>
       <CardHeader className="grid-cols-[auto_1fr] items-center gap-x-4">
-        <ShieldCheck className="row-span-2 size-10 text-emerald-600" />
+        <IconeEscudo className="icone-sucesso row-span-2 size-10" />
         <CardTitle className="text-xl">Identidade ativa</CardTitle>
         <CardDescription role="status">
           Todas as verificações foram aprovadas
@@ -321,7 +321,7 @@ function DesfechoEmRevisao({ camadas }: { camadas: CamadaSaida[] }) {
   const reprovadas = camadas.filter((camada) => camada.resultado === 'reprovada');
   return (
     <Alert variant="destructive">
-      <CircleX />
+      <IconeReprovado />
       <AlertTitle>Identidade em revisão</AlertTitle>
       <AlertDescription>
         <p>

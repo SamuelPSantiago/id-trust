@@ -1,0 +1,312 @@
+/* Ícones 2D do Id Trust (mesmo padrão do mypockt): quatro tons de um matiz + animação no hover.
+   .ic-trigger no alvo do hover (botão, link). Modificadores no próprio ícone trocam os tons:
+   .icone-sucesso / .icone-perigo / .icone-aviso / .icone-mono.
+   Botão primário (fundo escuro) e alerta destrutivo ajustam os tons sozinhos. */
+.icone {
+  overflow: visible;
+}
+.icone :is(.t1, .t2, .t3, .t4, .s1, .s2, .s3, .s4) {
+  transition:
+    fill 0.25s,
+    stroke 0.25s;
+}
+.icone .t1 {
+  fill: var(--ic-1, #4f46e5);
+}
+.icone .t2 {
+  fill: var(--ic-2, #a5b4fc);
+}
+.icone .t3 {
+  fill: var(--ic-3, #c7d2fe);
+}
+.icone .t4 {
+  fill: var(--ic-4, #eef2ff);
+}
+.icone .s1 {
+  stroke: var(--ic-1, #4f46e5);
+}
+.icone .s2 {
+  stroke: var(--ic-2, #a5b4fc);
+}
+.icone .s3 {
+  stroke: var(--ic-3, #c7d2fe);
+}
+.icone .s4 {
+  stroke: var(--ic-4, #eef2ff);
+}
+.icone.icone-mono {
+  --ic-1: #737373;
+  --ic-2: #ababab;
+  --ic-3: #d4d4d4;
+  --ic-4: #f2f2f2;
+}
+.icone.icone-sucesso {
+  --ic-1: #059669;
+  --ic-2: #34d399;
+  --ic-3: #a7f3d0;
+  --ic-4: #ecfdf5;
+}
+.icone.icone-aviso {
+  --ic-1: #d97706;
+  --ic-2: #fbbf24;
+  --ic-3: #fde68a;
+  --ic-4: #fffbeb;
+}
+.icone.icone-perigo,
+[data-slot='alert'].text-destructive > .icone {
+  --ic-1: #e11d48;
+  --ic-2: #fb7185;
+  --ic-3: #fecdd3;
+  --ic-4: #fff1f2;
+}
+:is(.bg-primary, .bg-destructive) > .icone {
+  --ic-1: #ffffff;
+  --ic-2: rgba(255, 255, 255, 0.75);
+  --ic-3: rgba(255, 255, 255, 0.5);
+  --ic-4: #ffffff;
+}
+
+.icone :is(path, circle, g) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.icone .a-squash {
+  transform-origin: 50% 100%;
+}
+.icone .a-flapc {
+  transform-origin: 50% 0%;
+}
+.icone .a-flapo {
+  transform-origin: 50% 100%;
+}
+.icone .a-turn {
+  transform-box: view-box;
+  transform-origin: 22px 22px;
+}
+
+.ic-trigger:hover .a-pop {
+  animation: ic-pop 0.5s var(--d, 0s) cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.ic-trigger:hover .a-nudge {
+  animation: ic-nudge 0.55s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-rise {
+  animation: ic-rise 0.5s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-sink {
+  animation: ic-sink 0.5s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-squash {
+  animation: ic-squash 0.5s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-ring {
+  animation: ic-ring 0.55s var(--d, 0s) ease-out both;
+}
+.ic-trigger:hover .a-dart {
+  animation: ic-dart 0.55s var(--d, 0s) cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+.ic-trigger:hover .a-spin {
+  animation: ic-spin 0.7s var(--d, 0s) cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.ic-trigger:hover .a-draw {
+  animation: ic-draw 0.5s var(--d, 0s) ease-out both;
+}
+.ic-trigger:hover .a-turn {
+  animation: ic-turn 0.65s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-out {
+  animation: ic-out 0.65s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-flapc {
+  animation: ic-flapc 1.3s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-flapo {
+  animation: ic-flapo 1.3s var(--d, 0s) ease-in-out both;
+}
+.ic-trigger:hover .a-letter {
+  animation: ic-letter 1.3s var(--d, 0s) ease-in-out both;
+}
+
+@keyframes ic-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(0.8);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ic-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  45% {
+    transform: translateX(var(--x, 5px));
+  }
+}
+@keyframes ic-rise {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes ic-sink {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(5px);
+  }
+}
+@keyframes ic-squash {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  35% {
+    transform: scaleY(0.86);
+  }
+  70% {
+    transform: scaleY(1.04);
+  }
+}
+@keyframes ic-ring {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+}
+@keyframes ic-dart {
+  0% {
+    transform: translate(14px, -14px);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(-1.5px, 1.5px);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+@keyframes ic-spin {
+  from {
+    transform: rotate(0);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ic-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ic-turn {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  35% {
+    transform: rotate(-28deg);
+  }
+  70% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes ic-out {
+  0% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  45% {
+    transform: translateX(12px);
+    opacity: 0;
+  }
+  46% {
+    transform: translateX(-8px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@keyframes ic-flapc {
+  0% {
+    transform: scaleY(1);
+  }
+  20%,
+  80% {
+    transform: scaleY(0);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+@keyframes ic-flapo {
+  0%,
+  20% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  20.5% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  38%,
+  62% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  79.5% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+}
+@keyframes ic-letter {
+  0%,
+  32% {
+    transform: translateY(0);
+  }
+  50%,
+  62% {
+    transform: translateY(-13px);
+  }
+  78%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icone,
+  .icone * {
+    animation: none !important;
+  }
+}
