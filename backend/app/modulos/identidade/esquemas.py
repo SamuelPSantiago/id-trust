@@ -25,7 +25,7 @@ class IdentidadeEntrada(BaseModel):
     cnpj: str
     nome: str = Field(min_length=1, max_length=200)
     cpf: str
-    email: EmailStr = Field(max_length=254)
+    email: str = Field(max_length=254)
     canal_tipo: TipoCanal
     canal_destino: str
 
@@ -45,8 +45,12 @@ class IdentidadeEntrada(BaseModel):
 
     @field_validator("email")
     @classmethod
-    def normalizar_email(cls, valor: str) -> str:
-        return valor.lower()
+    def validar_email(cls, valor: str) -> str:
+        # A mensagem do EmailStr pode repetir trechos do valor enviado.
+        try:
+            return VALIDADOR_EMAIL.validate_python(valor).lower()
+        except ValidationError as erro:
+            raise ValueError("E-mail inválido") from erro
 
     # Validador de campo, e não de modelo, para o erro sair com o campo
     # canal_destino; canal_tipo vem antes na declaração e já está em info.data.

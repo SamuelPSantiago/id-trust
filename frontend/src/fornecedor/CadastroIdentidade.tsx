@@ -34,7 +34,9 @@ function camposInvalidos(erro: unknown): string[] {
 function mensagemDoMotivo(confirmacao: ConfirmacaoCanal): string {
   switch (confirmacao.motivo) {
     case 'codigo_incorreto':
-      return `Código incorreto. Restam ${confirmacao.tentativas_restantes} tentativas.`;
+      return confirmacao.tentativas_restantes === 1
+        ? 'Código incorreto. Resta 1 tentativa.'
+        : `Código incorreto. Restam ${confirmacao.tentativas_restantes} tentativas.`;
     case 'codigo_expirado':
       return 'O código expirou. Peça um novo.';
     case 'tentativas_esgotadas':

@@ -71,6 +71,10 @@ a {
   font: inherit;
 }
 
+.formulario > button {
+  align-self: flex-start;
+}
+
 .acoes {
   display: flex;
   flex-wrap: wrap;

@@ -68,7 +68,7 @@ def enviar_codigo(
         MensagemCaixaSaida(
             destino=destino,
             assunto="Código de confirmação do Id Trust",
-            corpo=(f"Seu código de confirmação é {codigo}. Ele vale por 10 minutos."),
+            corpo=f"Seu código de confirmação é {codigo}. Ele vale por 10 minutos.",
         )
     )
     sessao.flush()
