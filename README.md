@@ -100,6 +100,47 @@ Qualquer CPF fora da tabela fica com a prova de vida `pendente`. Um CNPJ fora da
 
 Uma conta ou chave fora da tabela não tem titular encontrado.
 
+### Testes
+
+Os testes usam um banco próprio, `idtrust_teste`, no mesmo Postgres do `docker-compose`. Ele
+é criado automaticamente quando o volume `dados_postgres` é novo. Se você já tinha o volume
+antes, crie o banco uma vez:
+
+```bash
+docker compose exec db createdb -U idtrust idtrust_teste
+```
+
+Para rodar, com o Postgres no ar:
+
+```bash
+cd backend && uv run pytest
+```
+
+- `SECRET_KEY` e `CHAVE_CRIPTOGRAFIA` vêm do `backend/.env`.
+- O banco vem de `DATABASE_URL_TESTE` (padrão:
+  `postgresql+psycopg://idtrust:idtrust@localhost:5432/idtrust_teste`), nunca da
+  `DATABASE_URL`. O `pytest` se recusa a rodar contra um banco sem o sufixo `_teste`, e assim o
+  banco `idtrust` da demo nunca é tocado.
+- Todas as tabelas são truncadas antes de cada teste.
+
+### CI
+
+O GitHub Actions (`.github/workflows/ci.yml`) roda a cada push, em qualquer branch, os mesmos
+passos que você pode rodar localmente:
+
+```bash
+# backend (com um Postgres de serviço)
+cd backend
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+
+# frontend
+cd frontend
+npm run lint
+npm run typecheck
+```
+
 ### Consulta real de CNPJ (opcional)
 
 Para mostrar dados verdadeiros de uma empresa, ligue o modo `cnpj_real` em `backend/.env`:
