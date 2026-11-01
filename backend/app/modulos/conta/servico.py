@@ -2,6 +2,7 @@ import json
 from dataclasses import dataclass
 from uuid import UUID
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.modulos.conta.esquemas import ChavePixEntrada, ContaEntrada
@@ -33,9 +34,18 @@ def registrar_conta_inicial(
     else:
         conta = ContaInformada(dados.banco, dados.agencia, dados.numero)
     titular = titularidade.consultar(conta)
+    # Uma nova tentativa depois de uma conta reprovada grava a versão seguinte.
+    versao = (
+        sessao.scalar(
+            select(func.max(ContaBancaria.versao)).where(
+                ContaBancaria.identidade_id == identidade_id
+            )
+        )
+        or 0
+    ) + 1
     registro = ContaBancaria(
         identidade_id=identidade_id,
-        versao=1,
+        versao=versao,
         tipo=TipoConta(dados.tipo),
         dados_cifrados=json.dumps(dados.model_dump(exclude={"tipo"})),
         titular_documento=titular.documento if titular is not None else None,

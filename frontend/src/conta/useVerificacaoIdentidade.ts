@@ -69,3 +69,11 @@ export function useCadastrarContaInicial(id: string) {
     ...opcoesDaAcao(clienteConsultas, id),
   });
 }
+
+export function useRefazerEmpresa(id: string) {
+  const clienteConsultas = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<Verificacoes>(`/identidades/${id}/empresa`),
+    ...opcoesDaAcao(clienteConsultas, id),
+  });
+}

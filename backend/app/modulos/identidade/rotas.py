@@ -107,6 +107,20 @@ def reenviar_codigo(
     return Response(status_code=204)
 
 
+@router.post("/{identidade_id}/empresa", response_model=VerificacoesSaida)
+def refazer_empresa_e_qsa(
+    identidade_id: UUID,
+    sessao: SessaoBanco,
+    cadastro_id: CadastroDesteNavegador,
+    consulta_cnpj: Annotated[ConsultaCnpj, Depends(obter_consulta_cnpj)],
+) -> VerificacoesSaida:
+    identidade = servico.refazer_empresa_e_qsa(
+        sessao, identidade_id, cadastro_id, consulta_cnpj
+    )
+    ultimas = servico.ultimas_verificacoes(sessao, identidade.id)
+    return VerificacoesSaida.de_identidade(identidade, ultimas)
+
+
 @router.post("/{identidade_id}/prova-de-vida", response_model=VerificacoesSaida)
 def verificar_prova_de_vida(
     identidade_id: UUID,

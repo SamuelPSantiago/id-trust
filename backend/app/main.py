@@ -12,6 +12,7 @@ from app.core.config import obter_configuracao
 from app.core.erros import ErroDominio
 from app.modulos.autenticacao import rotas as autenticacao_rotas
 from app.modulos.identidade import rotas as identidade_rotas
+from app.modulos.integracao import rotas as integracao_rotas
 from app.provedores.selecao import obter_provedores
 
 config = obter_configuracao()
@@ -107,4 +108,6 @@ def consultar_saude(sessao: SessaoBanco) -> dict[str, str]:
 
 api.include_router(identidade_rotas.router)
 api.include_router(autenticacao_rotas.router)
+api.include_router(integracao_rotas.router)
+api.include_router(integracao_rotas.api_router)
 app.include_router(api)
