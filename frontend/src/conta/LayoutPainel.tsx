@@ -118,7 +118,7 @@ export function LayoutPainel() {
         </nav>
 
         <div className="border-sidebar-border mx-3 mb-3 grid gap-1 border-t pt-3">
-          <div className="flex items-center gap-3 px-3 py-1.5">
+          <div className="flex min-w-0 items-center gap-3 px-3 py-1.5">
             <span className="bg-primary/20 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
               {inicial}
             </span>
