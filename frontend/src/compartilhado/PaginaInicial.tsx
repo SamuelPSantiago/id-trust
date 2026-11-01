@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import {
   IconeAlerta,
@@ -47,7 +47,7 @@ const EYEBROW = 'mb-4 inline-block text-sm font-semibold uppercase tracking-[0.2
 const NAV = [
   { rotulo: 'Como funciona', href: '#como-funciona' },
   { rotulo: 'Segurança', href: '#seguranca' },
-  { rotulo: 'Para quem', href: '#para-quem' },
+  { rotulo: 'Identidade', href: '#identidade' },
   { rotulo: 'Dúvidas', href: '#duvidas' },
 ];
 
@@ -438,13 +438,7 @@ const CICLO_SEG = 12;
 type Fase = 'digitando' | 'confirmado';
 
 // Símbolos em volta do celular; o da etapa que a tela mostra acende.
-const SIMBOLOS: {
-  Icone: (p: { className?: string }) => ReactNode;
-  tom?: string;
-  pos: string;
-  grande?: boolean;
-  fase?: Fase;
-}[] = [
+const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   {
     Icone: IconeEscudo,
     tom: 'icone-sucesso',
@@ -584,18 +578,30 @@ function BarraStatus() {
   );
 }
 
-function PalcoSeguranca() {
-  const [ref, tick] = useTicker(450);
-  const passo = tick % CICLO_SEG;
-  const fase: Fase = passo >= 8 ? 'confirmado' : 'digitando';
-  const animando = tick > 0;
+type Simbolo = {
+  Icone: (p: { className?: string }) => ReactNode;
+  tom?: string;
+  pos: string;
+  grande?: boolean;
+  aceso?: boolean;
+};
 
+/** Fundo em degradê, símbolos flutuando e um celular subindo do rodapé. */
+function PalcoCelular({
+  ref,
+  simbolos,
+  children,
+}: {
+  ref: Ref<HTMLDivElement>;
+  simbolos: Simbolo[];
+  children: ReactNode;
+}) {
   return (
     <div
       ref={ref}
       className="from-primary/10 via-primary/[0.04] relative h-[460px] overflow-hidden rounded-[32px] bg-gradient-to-b to-transparent sm:h-[500px]"
     >
-      {SIMBOLOS.map(({ Icone, tom, pos, grande, fase: faseSimbolo }, i) => (
+      {simbolos.map(({ Icone, tom, pos, grande, aceso }, i) => (
         <div key={i} className={cn('absolute z-10', pos)}>
           <div className="landing-pop-in" style={delay(300 + i * 90)}>
             <div
@@ -606,9 +612,7 @@ function PalcoSeguranca() {
                 className={cn(
                   'bg-card flex items-center justify-center rounded-2xl shadow-[0_14px_30px_-12px_rgba(15,23,42,0.35)] ring-1 transition-[transform,box-shadow] duration-500',
                   grande ? 'size-12 sm:size-16' : 'size-10 sm:size-12',
-                  animando && faseSimbolo === fase
-                    ? 'ring-primary/25 scale-110 ring-4'
-                    : 'ring-border/60',
+                  aceso ? 'ring-primary/25 scale-110 ring-4' : 'ring-border/60',
                 )}
               >
                 <Icone className={cn(grande ? 'size-8 sm:size-9' : 'size-6 sm:size-7', tom)} />
@@ -620,11 +624,23 @@ function PalcoSeguranca() {
 
       {/* Celular subindo do rodapé, apagado em degradê em vez de cortado */}
       <div className="absolute top-10 left-1/2 w-[270px] -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_75%,transparent)] sm:w-[290px]">
-        <Celular>
-          <TelaConfirmacao passo={passo} />
-        </Celular>
+        <Celular>{children}</Celular>
       </div>
     </div>
+  );
+}
+
+function PalcoSeguranca() {
+  const [ref, tick] = useTicker(450);
+  const passo = tick % CICLO_SEG;
+  const fase: Fase = passo >= 8 ? 'confirmado' : 'digitando';
+  return (
+    <PalcoCelular
+      ref={ref}
+      simbolos={SIMBOLOS.map((s) => ({ ...s, aceso: tick > 0 && s.fase === fase }))}
+    >
+      <TelaConfirmacao passo={passo} />
+    </PalcoCelular>
   );
 }
 
@@ -692,67 +708,141 @@ function TelaConfirmacao({ passo }: { passo: number }) {
 
 /* ------------------------------------------------------------------ */
 
-const PERFIS = [
+const GARANTIAS = [
+  'Empresa, sócio e conta conferidos na origem',
+  'Conta de recebimento sempre no próprio CNPJ',
+  'Pagador avisado se a conta mudar',
+];
+
+// 0 parado, 1–4 uma camada conferida por passo, 5–8 pagamento liberado
+const CICLO_ID = 9;
+
+const SIMBOLOS_ID: (Simbolo & { liberado?: boolean })[] = [
   {
-    caminho: '/cadastro',
-    titulo: 'Para receber',
-    texto:
-      'Crie e mantenha a identidade verificada da sua empresa e receba de todos os clientes com um único cadastro.',
-    Icone: IconeEmpresa,
-    escuro: false,
+    Icone: IconeEscudo,
+    tom: 'icone-sucesso',
+    pos: 'right-[3%] top-[8%] sm:right-[4%]',
+    grande: true,
+    liberado: true,
   },
+  { Icone: IconeEmpresa, pos: 'left-[3%] top-[4%] sm:left-[4%]' },
   {
-    caminho: '/cadastro',
-    titulo: 'Para pagar',
-    texto:
-      'Busque, vincule e acompanhe fornecedores verificados. Saiba na hora quando uma conta muda.',
+    Icone: IconeSocios,
+    pos: 'left-[1%] top-[36%] sm:left-[2%]',
+    grande: true,
+    liberado: false,
+  },
+  { Icone: IconeCarteira, pos: 'right-[2%] top-[40%] max-sm:hidden' },
+  {
     Icone: IconeBanco,
-    escuro: true,
+    pos: 'right-[2%] top-[68%] sm:right-[4%]',
+    grande: true,
   },
 ];
 
-function ParaQuem() {
-  const ref = useVisivel();
+function Identidade() {
+  const texto = useVisivel();
+  const palco = useVisivel();
   return (
-    <section id="para-quem" className="border-border/50 border-t py-20">
-      <div ref={ref} className="mx-auto max-w-[1038px] px-6">
-        <div className="landing-fade-up mb-12 max-w-2xl">
-          <span className={EYEBROW}>Para quem</span>
-          <h2 className="text-4xl font-bold tracking-tight">
-            Uma conta, os dois lados do pagamento.
+    <section id="identidade" className="border-border/50 scroll-mt-16 border-t py-20">
+      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        <div ref={texto} className="landing-fade-up lg:order-2">
+          <span className={EYEBROW}>Identidade da sua empresa</span>
+          <h2 className="max-w-md text-4xl font-bold tracking-tight">
+            Passe mais segurança aos seus pagadores.
           </h2>
+          <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
+            Com a identidade verificada, quem paga a sua empresa vê na hora que o CNPJ, o
+            representante e a conta são reais. Menos conferência manual, menos medo de golpe e
+            pagamento sem atraso.
+          </p>
+          <ul className="mt-8 space-y-3">
+            {GARANTIAS.map((g) => (
+              <li key={g} className="text-foreground/80 flex items-center gap-3 text-[15px]">
+                <IconeAprovado className="icone-sucesso size-6 shrink-0" />
+                {g}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-9">
+            <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+          </div>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {PERFIS.map(({ caminho, titulo, texto, Icone, escuro }, i) => (
-            <Link
-              key={titulo}
-              to={caminho}
-              className={cn(
-                'landing-fade-up group ic-trigger flex min-h-[260px] flex-col rounded-3xl p-8 transition-transform duration-300 hover:-translate-y-1',
-                escuro ? 'bg-primary text-white' : 'border border-primary/5 bg-primary/[0.04]',
-              )}
-              style={{ transitionDelay: `${i * 90}ms` }}
-            >
-              <span className="mb-auto flex size-14 items-center justify-center rounded-2xl bg-white shadow-sm">
-                <Icone className="size-8" />
-              </span>
-              <h3 className="mt-10 flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                {titulo}
-                <IconeSetaDireita className="size-6" style={escuro ? TONS_CLAROS : undefined} />
-              </h3>
-              <p
-                className={cn(
-                  'mt-2 leading-relaxed',
-                  escuro ? 'text-white/80' : 'text-muted-foreground',
-                )}
-              >
-                {texto}
-              </p>
-            </Link>
-          ))}
+        <div ref={palco} className="landing-fade-up lg:order-1">
+          <PalcoIdentidade />
         </div>
       </div>
     </section>
+  );
+}
+
+function PalcoIdentidade() {
+  const [ref, tick] = useTicker(700);
+  const passo = tick % CICLO_ID;
+  const liberado = passo > CAMADAS.length;
+  return (
+    <PalcoCelular
+      ref={ref}
+      simbolos={SIMBOLOS_ID.map((s) => ({ ...s, aceso: tick > 0 && s.liberado === liberado }))}
+    >
+      <TelaFornecedor passo={passo} />
+    </PalcoCelular>
+  );
+}
+
+/** O que o pagador vê ao conferir o fornecedor antes de pagar. */
+function TelaFornecedor({ passo }: { passo: number }) {
+  const liberado = passo > CAMADAS.length;
+  return (
+    <div className="bg-background flex h-full flex-col">
+      <BarraStatus />
+      <div className="px-6 pt-6">
+        <div className="flex justify-center">
+          <Logo className="text-2xl" />
+        </div>
+        <h3 className="mt-7 text-center text-[26px] leading-tight font-semibold tracking-tight">
+          Fornecedor verificado
+        </h3>
+        <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
+          <IconeEmpresa className="size-7 shrink-0" />
+          <div className="min-w-0 flex-1 text-left">
+            <p className="truncate text-sm font-medium">METALURGICA HORIZONTE LTDA</p>
+            <p className="text-muted-foreground text-xs">CNPJ 11.222.333/0001-81</p>
+          </div>
+        </div>
+        <ul className="mt-3 divide-y">
+          {CAMADAS.map(({ titulo, Icone }, i) => (
+            <li key={titulo} className="flex items-center gap-3 py-3">
+              <Icone className="size-5 shrink-0" />
+              <span className="flex-1 text-sm font-medium">{titulo}</span>
+              {passo > i ? (
+                <IconeAprovado className="icone-sucesso landing-pop size-6 shrink-0" />
+              ) : (
+                <IconeCirculo className="icone-mono size-6 shrink-0 animate-pulse" />
+              )}
+            </li>
+          ))}
+        </ul>
+        <div
+          className={cn(
+            'mt-3 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
+            liberado ? 'bg-emerald-600' : 'bg-primary',
+          )}
+        >
+          {liberado ? (
+            <span className="landing-pop inline-flex items-center gap-1.5">
+              <IconeAprovado
+                className="size-5"
+                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
+              />
+              Pagamento liberado
+            </span>
+          ) : (
+            'Pagar R$ 48.250,00'
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -888,7 +978,7 @@ export function PaginaInicial() {
         <Hero />
         <ComoFunciona />
         <Seguranca />
-        <ParaQuem />
+        <Identidade />
         <Duvidas />
         <Chamada />
       </main>
