@@ -3,6 +3,8 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
 
+from app.core.erros import ErroDominio
+
 
 class SituacaoCadastral(StrEnum):
     nula = "nula"
@@ -27,7 +29,13 @@ class DadosEmpresa:
     fonte: str
 
 
+class ConsultaCnpjIndisponivel(ErroDominio):
+    status_http = 503
+    codigo = "consulta_cnpj_indisponivel"
+
+
 class ConsultaCnpj(Protocol):
+    # None quando o CNPJ não existe; ConsultaCnpjIndisponivel quando a fonte falha
     def consultar(self, cnpj: str) -> DadosEmpresa | None: ...
 
 

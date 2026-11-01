@@ -100,6 +100,23 @@ Qualquer CPF fora da tabela fica com a prova de vida `pendente`. Um CNPJ fora da
 
 Uma conta ou chave fora da tabela não tem titular encontrado.
 
+### Consulta real de CNPJ (opcional)
+
+Para mostrar dados verdadeiros de uma empresa, ligue o modo `cnpj_real` em `backend/.env`:
+
+```bash
+PROVEDORES=cnpj_real
+```
+
+- Os CNPJs da tabela de cenários continuam respondidos pelo simulado, sem acesso à rede.
+- Os outros CNPJs consultam a [BrasilAPI](https://brasilapi.com.br/docs) (situação
+  cadastral e QSA da Receita) e exigem acesso à internet.
+- Um CNPJ real não chega a `ativa`: a prova de vida e a titularidade continuam simuladas e
+  só conhecem os cenários.
+- A meta de 500 ms do RNF1 não vale neste modo, porque depende do tempo da BrasilAPI.
+- Com a BrasilAPI fora do ar, a consulta responde 503 com o código
+  `consulta_cnpj_indisponivel`.
+
 ## Frontend
 
 React + Vite + TypeScript, em `frontend/`.

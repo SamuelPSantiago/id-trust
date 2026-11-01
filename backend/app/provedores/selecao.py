@@ -1,17 +1,45 @@
 from collections.abc import Callable
+from dataclasses import replace
 from functools import lru_cache
 
 from app.core.config import obter_configuracao
 from app.provedores.interfaces import (
     ConsultaCnpj,
+    DadosEmpresa,
     ProvaDeVida,
     Provedores,
     TitularidadeConta,
 )
+from app.provedores.reais.brasilapi import ConsultaCnpjBrasilApi
 from app.provedores.simulados.provedores import criar_provedores_simulados
+
+
+class ConsultaCnpjEmCadeia:
+    def __init__(self, consultas: tuple[ConsultaCnpj, ...]):
+        self.consultas = consultas
+
+    def consultar(self, cnpj: str) -> DadosEmpresa | None:
+        for consulta in self.consultas:
+            dados = consulta.consultar(cnpj)
+            if dados is not None:
+                return dados
+        return None
+
+
+def criar_provedores_cnpj_real() -> Provedores:
+    simulados = criar_provedores_simulados()
+    # O simulado vem primeiro para os CNPJs do seed nunca irem à rede
+    return replace(
+        simulados,
+        consulta_cnpj=ConsultaCnpjEmCadeia(
+            (simulados.consulta_cnpj, ConsultaCnpjBrasilApi())
+        ),
+    )
+
 
 FABRICAS: dict[str, Callable[[], Provedores]] = {
     "simulado": criar_provedores_simulados,
+    "cnpj_real": criar_provedores_cnpj_real,
 }
 
 
