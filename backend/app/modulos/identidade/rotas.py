@@ -7,6 +7,9 @@ from app.core.banco import SessaoBanco
 from app.core.erros import NaoEncontrado
 from app.core.seguranca import (
     CHAVE_CADASTRO,
+    PapelSessao,
+    UsuarioSessao,
+    exigir_papel,
     marcar_cadastro_em_andamento,
     obter_cadastro_em_andamento,
 )
@@ -18,6 +21,8 @@ from app.modulos.identidade.esquemas import (
     CodigoEntrada,
     ConfirmacaoCanalSaida,
     IdentidadeEntrada,
+    LinhaLoteSaida,
+    LoteEntrada,
     VerificacoesSaida,
 )
 from app.provedores.interfaces import ConsultaCnpj, ProvaDeVida, TitularidadeConta
@@ -48,6 +53,17 @@ def iniciar_identidade(
     identidade = servico.iniciar_identidade(sessao, dados, consulta_cnpj)
     marcar_cadastro_em_andamento(request, identidade.id)
     return CadastroIdentidadeSaida.de_identidade(identidade, tem_fator=False)
+
+
+@router.post("/validacao-lote", response_model=list[LinhaLoteSaida])
+def validar_lote(
+    dados: LoteEntrada,
+    sessao: SessaoBanco,
+    _usuario: Annotated[
+        UsuarioSessao, Depends(exigir_papel(PapelSessao.representante))
+    ],
+) -> list[LinhaLoteSaida]:
+    return servico.validar_lote(sessao, dados.linhas)
 
 
 @router.get("/cadastro", response_model=CadastroIdentidadeSaida)
