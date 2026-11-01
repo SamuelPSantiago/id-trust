@@ -11,12 +11,13 @@ import { LayoutPagador } from './pagador/LayoutPagador';
 
 export const roteador = createBrowserRouter([
   { path: '/', element: <PaginaInicial /> },
+  // Tela cheia, sem o cabeçalho do portal: formulário à esquerda e vitrine à direita.
+  { path: '/fornecedor/cadastro', element: <CadastroIdentidade /> },
   {
     path: '/fornecedor',
     element: <LayoutFornecedor />,
     children: [
       { index: true, element: <InicioFornecedor /> },
-      { path: 'cadastro', element: <CadastroIdentidade /> },
       { path: 'entrar', element: <EntrarFornecedor /> },
     ],
   },

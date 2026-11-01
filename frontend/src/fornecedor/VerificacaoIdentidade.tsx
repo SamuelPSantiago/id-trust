@@ -129,7 +129,7 @@ function EtapaProvaDeVida({ pendente, erro, enviando, onFazer }: PropsEtapaProva
         <CardDescription>
           {pendente
             ? 'A prova de vida ainda está pendente no gov.br. Conclua a validação no aplicativo gov.br e consulte de novo.'
-            : 'Vamos pedir ao gov.br a validação facial do representante. O Id Trust guarda só o resultado, nunca a imagem.'}
+            : 'Vamos pedir ao gov.br a validação facial do representante. O ID trust guarda só o resultado, nunca a imagem.'}
         </CardDescription>
       </CardHeader>
       {erro && (
