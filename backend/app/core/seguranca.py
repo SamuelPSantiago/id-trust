@@ -67,10 +67,22 @@ def obter_usuario_sessao(request: Request) -> UsuarioSessao:
 
 
 CHAVE_CADASTRO = "cadastro_identidade_id"
+# Desafios em base64url: não são segredo, e o cookie é assinado.
+CHAVE_DESAFIO_REGISTRO = "webauthn_desafio_registro"
+CHAVE_DESAFIO_LOGIN = "webauthn_desafio_login"
+CHAVE_LOGIN_IDENTIDADE = "login_identidade_id"
 
 
 def marcar_cadastro_em_andamento(request: Request, identidade_id: UUID) -> None:
     request.session[CHAVE_CADASTRO] = str(identidade_id)
+
+
+def iniciar_sessao_representante(
+    request: Request, representante_id: UUID, identidade_id: UUID
+) -> None:
+    # iniciar_sessao limpa a sessão; o marcador volta para reabrir o cadastro.
+    iniciar_sessao(request, PapelSessao.representante, representante_id)
+    marcar_cadastro_em_andamento(request, identidade_id)
 
 
 def obter_cadastro_em_andamento(request: Request) -> UUID:

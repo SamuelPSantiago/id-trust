@@ -47,7 +47,7 @@ def iniciar_identidade(
 ) -> CadastroIdentidadeSaida:
     identidade = servico.iniciar_identidade(sessao, dados, consulta_cnpj)
     marcar_cadastro_em_andamento(request, identidade.id)
-    return CadastroIdentidadeSaida.de_identidade(identidade)
+    return CadastroIdentidadeSaida.de_identidade(identidade, tem_fator=False)
 
 
 @router.get("/cadastro", response_model=CadastroIdentidadeSaida)
@@ -56,7 +56,9 @@ def obter_cadastro(
     cadastro_id: Annotated[UUID, Depends(obter_cadastro_marcado)],
 ) -> CadastroIdentidadeSaida:
     identidade = servico.obter_cadastro(sessao, cadastro_id)
-    return CadastroIdentidadeSaida.de_identidade(identidade)
+    return CadastroIdentidadeSaida.de_identidade(
+        identidade, servico.fator_registrado(sessao, identidade.id)
+    )
 
 
 @router.post("/{identidade_id}/canal/confirmacao", response_model=ConfirmacaoCanalSaida)
@@ -75,7 +77,9 @@ def confirmar_canal(
         confirmado=confirmado,
         motivo=None if confirmado else validacao.resultado.value,
         tentativas_restantes=validacao.tentativas_restantes,
-        identidade=CadastroIdentidadeSaida.de_identidade(identidade),
+        identidade=CadastroIdentidadeSaida.de_identidade(
+            identidade, servico.fator_registrado(sessao, identidade.id)
+        ),
     )
 
 

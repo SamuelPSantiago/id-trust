@@ -3,6 +3,7 @@ import { CaixaDeSaida } from './compartilhado/CaixaDeSaida';
 import { PaginaInicial } from './compartilhado/PaginaInicial';
 import { PaginaNaoEncontrada } from './compartilhado/PaginaNaoEncontrada';
 import { CadastroIdentidade } from './fornecedor/CadastroIdentidade';
+import { EntrarFornecedor } from './fornecedor/EntrarFornecedor';
 import { InicioFornecedor } from './fornecedor/InicioFornecedor';
 import { LayoutFornecedor } from './fornecedor/LayoutFornecedor';
 import { InicioPagador } from './pagador/InicioPagador';
@@ -16,6 +17,7 @@ export const roteador = createBrowserRouter([
     children: [
       { index: true, element: <InicioFornecedor /> },
       { path: 'cadastro', element: <CadastroIdentidade /> },
+      { path: 'entrar', element: <EntrarFornecedor /> },
     ],
   },
   {

@@ -90,10 +90,12 @@ class CadastroIdentidadeSaida(BaseModel):
     canal_tipo: TipoCanal
     canal_destino: str
     canal_confirmado: bool
+    tem_fator: bool
 
     @classmethod
-    def de_identidade(cls, identidade: Identidade) -> Self:
+    def de_identidade(cls, identidade: Identidade, tem_fator: bool) -> Self:
         return cls(
+            tem_fator=tem_fator,
             id=identidade.id,
             cnpj=identidade.cnpj,
             razao_social=identidade.razao_social,
