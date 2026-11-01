@@ -1,8 +1,10 @@
 from uuid import UUID
 
 from pwdlib import PasswordHash
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.erros import NaoEncontrado
 from app.modulos.autenticacao.modelos import Representante, UsuarioPagador
 
 HASH_SENHA = PasswordHash.recommended()
@@ -16,6 +18,17 @@ def criar_representante(
     )
     sessao.add(representante)
     sessao.flush()
+    return representante
+
+
+def obter_representante_da_identidade(
+    sessao: Session, identidade_id: UUID
+) -> Representante:
+    representante = sessao.scalar(
+        select(Representante).where(Representante.identidade_id == identidade_id)
+    )
+    if representante is None:
+        raise NaoEncontrado("Representante não encontrado.")
     return representante
 
 

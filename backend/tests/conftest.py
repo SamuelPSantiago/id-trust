@@ -1,7 +1,9 @@
 import os
-from collections.abc import Iterator
+import re
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from uuid import UUID
 
 import pytest
@@ -34,6 +36,7 @@ from alembic import command  # noqa: E402
 from app import seed  # noqa: E402
 from app.core.banco import SessaoLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from tests.cenarios import Cenario  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -104,3 +107,37 @@ def pagadores() -> PagadoresCenario:
         for id_, (cnpj, nome, email) in zip(ids, seed.PAGADORES, strict=True)
     )
     return PagadoresCenario(a=a, b=b)
+
+
+@pytest.fixture
+def cadastrar_e_confirmar(
+    cliente: TestClient,
+) -> Callable[[Cenario], dict[str, Any]]:
+    def cadastrar(cenario: Cenario) -> dict[str, Any]:
+        resposta = cliente.post(
+            "/api/identidades",
+            json={
+                "cnpj": cenario.cnpj,
+                "nome": cenario.representante_nome,
+                "cpf": cenario.representante_cpf,
+                "email": cenario.representante_email,
+                "canal_tipo": "email",
+                "canal_destino": cenario.representante_email,
+            },
+        )
+        assert resposta.status_code == 201, resposta.text
+        identidade_id = resposta.json()["id"]
+        mensagens = cliente.get("/api/caixa-de-saida").json()["itens"]
+        corpo = next(
+            m["corpo"] for m in mensagens if m["destino"] == cenario.representante_email
+        )
+        codigo = re.search(r"\d{6}", corpo)
+        assert codigo is not None
+        confirmacao = cliente.post(
+            f"/api/identidades/{identidade_id}/canal/confirmacao",
+            json={"codigo": codigo.group()},
+        )
+        assert confirmacao.status_code == 200, confirmacao.text
+        return confirmacao.json()
+
+    return cadastrar
