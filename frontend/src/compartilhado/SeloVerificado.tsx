@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { IconeEscudo } from './icones/icones';
 import { cn } from './ui/utils';
 
 // Declarado aqui para que compartilhado/ não dependa de fornecedor/ (o pagador também usa o selo).
@@ -20,7 +20,7 @@ export function SeloVerificado({ status, className }: Props) {
         className,
       )}
     >
-      <ShieldCheck className="size-3.5" aria-hidden />
+      <IconeEscudo className="icone-sucesso size-3.5" aria-hidden />
       Verificado pelo Id Trust
     </span>
   );
