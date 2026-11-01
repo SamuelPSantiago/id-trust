@@ -4,13 +4,14 @@ import { api } from '../compartilhado/api';
 export type DestinoWebhook = 'erp' | 'crm';
 
 export interface ChaveApi {
-  prefixo: string;
+  chave: string;
   criada_em: string;
 }
 
 export interface Webhook {
   destino: DestinoWebhook;
   url: string;
+  segredo: string;
   ultimo_envio_em: string | null;
   ultimo_status: number | null;
 }
@@ -37,7 +38,7 @@ function useAtualizarAoConcluir() {
 export function useGerarChaveApi() {
   const onSettled = useAtualizarAoConcluir();
   return useMutation({
-    mutationFn: () => api.post<ChaveApi & { chave: string }>('/integracoes/chave-api'),
+    mutationFn: () => api.post<ChaveApi>('/integracoes/chave-api'),
     onSettled,
   });
 }
@@ -54,7 +55,7 @@ export function useSalvarWebhook() {
   const onSettled = useAtualizarAoConcluir();
   return useMutation({
     mutationFn: ({ destino, url }: { destino: DestinoWebhook; url: string }) =>
-      api.post<Webhook & { segredo: string }>(`/integracoes/webhooks/${destino}`, { url }),
+      api.post<Webhook>(`/integracoes/webhooks/${destino}`, { url }),
     onSettled,
   });
 }

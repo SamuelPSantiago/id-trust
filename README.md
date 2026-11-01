@@ -212,7 +212,8 @@ estiver ocupada, o `npm run dev` falha em vez de subir em outra porta.
 ## Integrações
 
 Em **Painel > Integrações**, a empresa gera a chave da API e conecta os webhooks do ERP e do
-CRM. As duas ações pedem reautenticação, e a chave e o segredo do webhook aparecem uma única vez.
+CRM. As duas ações pedem reautenticação. A chave e o segredo do webhook ficam no card, cifrados no
+banco, e podem ser copiados quando precisar.
 A chave só é gerada com a identidade `ativa`.
 
 ### API
