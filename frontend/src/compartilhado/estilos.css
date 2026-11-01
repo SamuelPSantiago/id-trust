@@ -12,11 +12,11 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  /* --brand é o ciano exato da logo; --primary é o mesmo matiz escurecido para texto branco passar AA (4.9:1). */
+  /* --brand é o ciano exato da logo; --primary é o azul da marca (texto branco passa AA, 5:1). */
   --brand: #11b9ef;
-  --primary: #0a78a8;
+  --primary: #0062ff;
   --primary-foreground: #ffffff;
-  --primary-hover: #096a95;
+  --primary-hover: #0052d6;
   --secondary: #f1f5f9;
   --secondary-foreground: #0f172a;
   --muted: #f1f5f9;

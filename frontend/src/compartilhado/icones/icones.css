@@ -2,7 +2,7 @@
    .ic-trigger no alvo do hover (botão, link). Modificadores no próprio ícone trocam os tons:
    .icone-sucesso / .icone-perigo / .icone-aviso / .icone-mono.
    Botão primário (fundo escuro) e alerta destrutivo ajustam os tons sozinhos. */
-/* Tons padrão: o ciano da logo (#11b9ef), com o tom 1 um pouco mais escuro para dar contraste. */
+/* Tons padrão derivados de --primary (fórmula do mypockt: 100%, 60%, 32% e 8% sobre branco). */
 .icone {
   overflow: visible;
 }
@@ -12,28 +12,28 @@
     stroke 0.25s;
 }
 .icone .t1 {
-  fill: var(--ic-1, #0b9cd8);
+  fill: var(--ic-1, var(--primary));
 }
 .icone .t2 {
-  fill: var(--ic-2, #6ccbf3);
+  fill: var(--ic-2, color-mix(in srgb, var(--primary) 60%, white));
 }
 .icone .t3 {
-  fill: var(--ic-3, #b6e5f9);
+  fill: var(--ic-3, color-mix(in srgb, var(--primary) 32%, white));
 }
 .icone .t4 {
-  fill: var(--ic-4, #eef9fe);
+  fill: var(--ic-4, color-mix(in srgb, var(--primary) 8%, white));
 }
 .icone .s1 {
-  stroke: var(--ic-1, #0b9cd8);
+  stroke: var(--ic-1, var(--primary));
 }
 .icone .s2 {
-  stroke: var(--ic-2, #6ccbf3);
+  stroke: var(--ic-2, color-mix(in srgb, var(--primary) 60%, white));
 }
 .icone .s3 {
-  stroke: var(--ic-3, #b6e5f9);
+  stroke: var(--ic-3, color-mix(in srgb, var(--primary) 32%, white));
 }
 .icone .s4 {
-  stroke: var(--ic-4, #eef9fe);
+  stroke: var(--ic-4, color-mix(in srgb, var(--primary) 8%, white));
 }
 .icone.icone-mono {
   --ic-1: #737373;
