@@ -20,18 +20,25 @@ import {
 import { Logo } from './Logo';
 import { Button } from './ui/button';
 import { cn } from './ui/utils';
+import molduraCelular from '../assets/mockups/iphone-frame.webp';
+import fotoContato from '../assets/fotos/contato.webp';
 
 // Inspirada na LP do mypockt: pílulas, entrada palavra a palavra, cenas animadas e fade-up no scroll.
 
-// shortcut: --primary e os tons dos ícones ficam presos à LP com o mesmo valor do PR de identidade
-// visual (#12); quando ele entrar, dá para tirar este estilo e herdar os tokens globais.
+// shortcut: a cor primária (#26BFE2) e os tons dos ícones ficam presos à LP; quando o token global
+// --primary for #26BFE2, dá para tirar este estilo e herdar o do tema.
+const PRIMARIA = '#26bfe2';
 const TONS_MARCA = {
-  '--primary': '#0a78a8',
-  '--ic-1': '#0a78a8',
-  '--ic-2': 'var(--brand)',
-  '--ic-3': 'color-mix(in srgb, var(--brand) 38%, white)',
-  '--ic-4': 'color-mix(in srgb, var(--brand) 8%, white)',
+  '--primary': PRIMARIA,
+  '--ic-1': PRIMARIA,
+  '--ic-2': `color-mix(in srgb, ${PRIMARIA} 60%, white)`,
+  '--ic-3': `color-mix(in srgb, ${PRIMARIA} 32%, white)`,
+  '--ic-4': `color-mix(in srgb, ${PRIMARIA} 8%, white)`,
 } as CSSProperties;
+
+// shortcut: e-mail de contato provisório; defina VITE_EMAIL_CONTATO quando houver o endereço real.
+const EMAIL_CONTATO =
+  (import.meta.env.VITE_EMAIL_CONTATO as string | undefined) || 'contato@idtrust.com.br';
 
 // Ícones sobre fundo escuro (cartão do pagador e botão verde).
 const TONS_CLAROS = {
@@ -147,7 +154,7 @@ function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
     <Button
       asChild
       size="lg"
-      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_rgba(10,120,168,0.7)]"
+      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_rgba(38,191,226,0.7)]"
     >
       <Link to={to}>
         {children}
@@ -274,7 +281,7 @@ function PalcoHero() {
       <div className="landing-pop-in relative mx-auto max-w-md" style={delay(250)}>
         <div className={cn(FLOAT_CARD, 'overflow-hidden text-left')}>
           <div className="flex items-center gap-3 border-b px-5 py-4">
-            <span className="bg-brand/10 flex size-10 items-center justify-center rounded-xl">
+            <span className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
               <IconeEmpresa className="size-6" />
             </span>
             <div className="min-w-0 flex-1">
@@ -315,7 +322,7 @@ function PalcoHero() {
 
       <Flutuante entradaMs={700} duracaoS={5} className="top-[8%] left-[2%] max-lg:hidden">
         <div className={cn(FLOAT_CARD, 'flex items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-sm')}>
-          <span className="bg-brand/10 flex size-8 items-center justify-center rounded-lg">
+          <span className="bg-primary/10 flex size-8 items-center justify-center rounded-lg">
             <IconeDigital className="size-5" />
           </span>
           Entrou com passkey
@@ -339,7 +346,7 @@ function PalcoHero() {
             'flex w-[230px] items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-left text-sm leading-snug',
           )}
         >
-          <span className="bg-brand/10 flex size-8 items-center justify-center rounded-lg">
+          <span className="bg-primary/10 flex size-8 items-center justify-center rounded-lg">
             <IconeBanco className="size-5" />
           </span>
           <span>
@@ -419,7 +426,7 @@ function ComoFunciona() {
 /* ------------------------------------------------------------------ */
 
 const PONTOS = [
-  { rotulo: 'Passkey no lugar de senha', Icone: IconeDigital, tom: '', fundo: 'bg-brand/10' },
+  { rotulo: 'Passkey no lugar de senha', Icone: IconeDigital, tom: '', fundo: 'bg-primary/10' },
   {
     rotulo: 'App autenticador (TOTP)',
     Icone: IconeCelular,
@@ -432,12 +439,46 @@ const PONTOS = [
     tom: 'icone-sucesso',
     fundo: 'bg-emerald-500/10',
   },
-  { rotulo: 'Trilha de cada evento', Icone: IconeTrilha, tom: '', fundo: 'bg-brand/10' },
+  { rotulo: 'Trilha de cada evento', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
 ];
 
 const CODIGO = '482913';
 // 0–1 parado, 2–7 digitando, 8–11 conta trocada
 const CICLO_SEG = 12;
+
+type Fase = 'digitando' | 'confirmado';
+
+// Símbolos em volta do celular; o da etapa que a tela mostra acende.
+const SIMBOLOS: {
+  Icone: (p: { className?: string }) => ReactNode;
+  tom?: string;
+  pos: string;
+  grande?: boolean;
+  fase?: Fase;
+}[] = [
+  {
+    Icone: IconeEscudo,
+    tom: 'icone-sucesso',
+    pos: 'left-[2%] top-[8%] sm:left-[4%]',
+    grande: true,
+    fase: 'confirmado',
+  },
+  { Icone: IconeDigital, pos: 'right-[3%] top-[4%] sm:right-[4%]' },
+  {
+    Icone: IconeCelular,
+    tom: 'icone-aviso',
+    pos: 'right-[1%] top-[36%] sm:right-[2%]',
+    grande: true,
+    fase: 'digitando',
+  },
+  { Icone: IconeTrilha, pos: 'left-[2%] top-[38%] max-sm:hidden' },
+  {
+    Icone: IconeAlerta,
+    tom: 'icone-perigo',
+    pos: 'left-[2%] top-[66%] sm:left-[4%]',
+    grande: true,
+  },
+];
 
 function Seguranca() {
   const texto = useVisivel();
@@ -481,52 +522,175 @@ function Seguranca() {
   );
 }
 
+/** Moldura de iPhone; a tela renderiza a UI na largura real (`larguraApp`) e reduz para caber. */
+function Celular({ children, larguraApp = 375 }: { children: ReactNode; larguraApp?: number }) {
+  const telaRef = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(0);
+  useEffect(() => {
+    const el = telaRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver(([e]) => setEscala(e.contentRect.width / larguraApp));
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [larguraApp]);
+
+  return (
+    <div className="relative aspect-[743/1577] w-full drop-shadow-[0_30px_40px_rgba(15,23,42,0.2)]">
+      {/* Recorte da tela medido na imagem da moldura */}
+      <div
+        ref={telaRef}
+        className="bg-background absolute top-[calc(1.97%-2px)] right-[calc(5.25%-2px)] bottom-[calc(1.97%-2px)] left-[calc(5.25%-2px)] overflow-hidden rounded-[14.3%/6.3%]"
+      >
+        {escala > 0 && (
+          <div
+            style={{
+              width: larguraApp,
+              height: `${100 / escala}%`,
+              transform: `scale(${escala})`,
+              transformOrigin: 'top left',
+            }}
+          >
+            {children}
+          </div>
+        )}
+      </div>
+      <img
+        src={molduraCelular}
+        alt=""
+        aria-hidden
+        draggable={false}
+        className="pointer-events-none absolute inset-0 h-full w-full select-none"
+      />
+    </div>
+  );
+}
+
+function BarraStatus() {
+  return (
+    <div className="text-foreground flex h-12 shrink-0 items-center justify-between px-9 text-[15px] font-semibold">
+      <span>9:41</span>
+      <span className="flex items-center gap-1.5" aria-hidden>
+        <svg viewBox="0 0 18 12" width="17" height="11" fill="currentColor">
+          <rect x="0" y="8" width="3" height="4" rx="1" />
+          <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+          <rect x="10" y="3" width="3" height="9" rx="1" />
+          <rect x="15" y="0" width="3" height="12" rx="1" />
+        </svg>
+        <svg viewBox="0 0 27 13" width="25" height="12" fill="currentColor">
+          <rect
+            x=".5"
+            y=".5"
+            width="22"
+            height="12"
+            rx="3.5"
+            fill="none"
+            stroke="currentColor"
+            opacity=".4"
+          />
+          <rect x="2" y="2" width="19" height="9" rx="2" />
+          <rect x="24" y="4.5" width="2" height="4" rx="1" opacity=".4" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
 function PalcoSeguranca() {
   const [ref, tick] = useTicker(450);
   const passo = tick % CICLO_SEG;
-  const digitado = CODIGO.slice(0, Math.max(0, Math.min(6, passo - 1)));
-  const confirmado = passo >= 8;
+  const fase: Fase = passo >= 8 ? 'confirmado' : 'digitando';
+  const animando = tick > 0;
 
   return (
     <div
       ref={ref}
-      className="relative flex h-[440px] items-center justify-center overflow-hidden rounded-[32px] bg-gradient-to-b from-primary/10 via-primary/[0.04] to-transparent px-6"
+      className="from-primary/10 via-primary/[0.04] relative h-[460px] overflow-hidden rounded-[32px] bg-gradient-to-b to-transparent sm:h-[500px]"
     >
-      <div className={cn(FLOAT_CARD, 'w-full max-w-sm p-6')}>
-        <p className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
-          Ação sensível
-        </p>
-        <h3 className="mt-1 text-lg font-semibold">Trocar a conta de recebimento</h3>
-        <div className="bg-muted/60 mt-4 rounded-xl px-4 py-3 text-sm">
-          <p className="font-medium">Banco do Brasil · 1234 / 56789-0</p>
-          <p className="text-muted-foreground text-xs">Titular: 11.222.333/0001-81</p>
+      {SIMBOLOS.map(({ Icone, tom, pos, grande, fase: faseSimbolo }, i) => (
+        <div key={i} className={cn('absolute z-10', pos)}>
+          <div className="landing-pop-in" style={delay(300 + i * 90)}>
+            <div
+              className="landing-float"
+              style={{ animationDuration: `${5 + (i % 3)}s`, animationDelay: `${-i * 0.7}s` }}
+            >
+              <div
+                className={cn(
+                  'bg-card flex items-center justify-center rounded-2xl shadow-[0_14px_30px_-12px_rgba(15,23,42,0.35)] ring-1 transition-[transform,box-shadow] duration-500',
+                  grande ? 'size-12 sm:size-16' : 'size-10 sm:size-12',
+                  animando && faseSimbolo === fase
+                    ? 'ring-primary/25 scale-110 ring-4'
+                    : 'ring-border/60',
+                )}
+              >
+                <Icone className={cn(grande ? 'size-8 sm:size-9' : 'size-6 sm:size-7', tom)} />
+              </div>
+            </div>
+          </div>
         </div>
-        <label className="mt-5 mb-1.5 block text-sm font-medium" htmlFor="codigo-demo">
-          Código do autenticador
-        </label>
-        <input
-          id="codigo-demo"
-          readOnly
-          tabIndex={-1}
-          aria-hidden
-          value={digitado}
-          placeholder="000000"
-          className={cn(
-            'h-11 w-full rounded-xl border text-center font-mono text-lg tracking-[0.3em] outline-none',
-            passo >= 1 && passo < 8 && 'border-primary ring-2 ring-primary/20',
-            confirmado && 'border-emerald-500',
-          )}
-        />
+      ))}
+
+      {/* Celular subindo do rodapé, apagado em degradê em vez de cortado */}
+      <div className="absolute top-10 left-1/2 w-[270px] -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_75%,transparent)] sm:w-[290px]">
+        <Celular>
+          <TelaConfirmacao passo={passo} />
+        </Celular>
+      </div>
+    </div>
+  );
+}
+
+/** A tela de reautenticação para trocar a conta de recebimento. */
+function TelaConfirmacao({ passo }: { passo: number }) {
+  const digitado = CODIGO.slice(0, Math.max(0, Math.min(6, passo - 1)));
+  const digitando = passo >= 1 && passo < 8;
+  const confirmado = passo >= 8;
+
+  return (
+    <div className="bg-background flex h-full flex-col">
+      <BarraStatus />
+      <div className="px-6 pt-6">
+        <div className="flex justify-center">
+          <Logo className="text-2xl" />
+        </div>
+        <div className="mt-8 text-center">
+          <h3 className="text-[26px] leading-tight font-semibold tracking-tight">
+            Confirme que é você
+          </h3>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Para trocar a conta de recebimento, digite o código do seu app autenticador.
+          </p>
+        </div>
+        <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
+          <IconeBanco className="size-7 shrink-0" />
+          <div className="text-left text-sm">
+            <p className="font-medium">Banco do Brasil · 1234 / 56789-0</p>
+            <p className="text-muted-foreground text-xs">Titular: 11.222.333/0001-81</p>
+          </div>
+        </div>
+        <p className="mt-5 mb-1.5 text-sm font-medium">Código do autenticador</p>
         <div
           className={cn(
-            'mt-4 flex h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-medium text-white transition-colors',
-            confirmado ? 'bg-emerald-600' : 'bg-foreground',
+            'flex h-11 w-full items-center justify-center rounded-xl border font-mono text-lg tracking-[0.3em]',
+            digitando && 'border-primary ring-primary/30 ring-2',
+            confirmado && 'border-emerald-500',
+            !digitado && 'text-muted-foreground/50',
+          )}
+        >
+          {digitado || '000000'}
+        </div>
+        <div
+          className={cn(
+            'mt-4 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
+            confirmado ? 'bg-emerald-600' : 'bg-primary',
           )}
         >
           {confirmado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
-              <IconeAprovado className="size-5" style={TONS_CLAROS} />
-              Conta trocada com segurança
+              <IconeAprovado
+                className="size-5"
+                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
+              />
+              Conta trocada
             </span>
           ) : (
             'Confirmar'
@@ -632,10 +796,30 @@ function Duvidas() {
   return (
     <section id="duvidas" className="border-border/50 border-t py-20">
       <div className="mx-auto grid max-w-[1038px] gap-10 px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-        <div ref={cabeca} className="landing-fade-up">
+        <div ref={cabeca} className="landing-fade-up flex flex-col">
           <span className={EYEBROW}>Dúvidas</span>
           <h2 className="mb-8 text-4xl font-bold tracking-tight">Perguntas frequentes</h2>
-          <BotaoPrincipal to="/fornecedor/cadastro">Começar agora</BotaoPrincipal>
+          <div>
+            <BotaoPrincipal to="/fornecedor/cadastro">Começar agora</BotaoPrincipal>
+          </div>
+          <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
+            <div className="relative size-24 shrink-0 sm:size-28">
+              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_rgba(38,191,226,0.8)]" />
+              {/* Recorta só os lados e a base, para a cabeça passar do quadro */}
+              <div className="absolute inset-0 [clip-path:inset(-45%_0_0_0_round_0_0_1.5rem_1.5rem)]">
+                <img
+                  src={fotoContato}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                  className="absolute bottom-0 left-1/2 w-[125%] max-w-none origin-bottom -translate-x-1/2 transition-transform duration-500 group-hover:scale-[1.04]"
+                />
+              </div>
+            </div>
+            <div className="bg-card relative z-10 mb-3 -ml-10 rounded-2xl px-5 py-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-transform duration-300 group-hover:translate-x-1">
+              <span className="text-sm font-semibold">Ainda com dúvida? Fale com a gente</span>
+            </div>
+          </a>
         </div>
         <div ref={lista}>
           {DUVIDAS.map(({ p, r }, i) => (
