@@ -120,10 +120,6 @@ export function ValidacaoPlanilha() {
   return (
     // grid-cols-1 = minmax(0,1fr): sem ele a tabela alarga a coluna e a página estoura no celular.
     <div className="grid grid-cols-1 gap-6">
-      <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">
-        Validar planilha
-      </h1>
-
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Suba a lista dos seus fornecedores</CardTitle>

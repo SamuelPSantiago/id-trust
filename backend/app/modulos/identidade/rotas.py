@@ -1,4 +1,5 @@
-from typing import Annotated
+from datetime import date
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -24,6 +25,13 @@ from app.modulos.identidade.esquemas import (
     LinhaLoteSaida,
     LoteEntrada,
     VerificacoesSaida,
+)
+from app.modulos.integracao import servico as integracao
+from app.modulos.integracao.esquemas import (
+    BoletoEntrada,
+    ContaFornecedorEntrada,
+    ValidacaoBoletoSaida,
+    ValidacaoContaSaida,
 )
 from app.provedores.interfaces import ConsultaCnpj, ProvaDeVida, TitularidadeConta
 from app.provedores.selecao import (
@@ -55,15 +63,38 @@ def iniciar_identidade(
     return CadastroIdentidadeSaida.de_identidade(identidade, tem_fator=False)
 
 
+# Tela Validar do painel: as mesmas regras da API de integração, sem histórico.
+RepresentanteLogado = Annotated[
+    UsuarioSessao, Depends(exigir_papel(PapelSessao.representante))
+]
+
+
 @router.post("/validacao-lote", response_model=list[LinhaLoteSaida])
 def validar_lote(
-    dados: LoteEntrada,
-    sessao: SessaoBanco,
-    _usuario: Annotated[
-        UsuarioSessao, Depends(exigir_papel(PapelSessao.representante))
-    ],
+    dados: LoteEntrada, sessao: SessaoBanco, _usuario: RepresentanteLogado
 ) -> list[LinhaLoteSaida]:
     return servico.validar_lote(sessao, dados.linhas)
+
+
+@router.post("/validacao-boleto", response_model=ValidacaoBoletoSaida)
+def validar_boleto(
+    dados: BoletoEntrada, sessao: SessaoBanco, _usuario: RepresentanteLogado
+) -> dict[str, Any]:
+    return integracao.validar_boleto(
+        sessao,
+        None,
+        dados.cnpj_fornecedor,
+        dados.linha_digitavel,
+        dados.cnpj_beneficiario,
+        date.today(),
+    )
+
+
+@router.post("/validacao-conta", response_model=ValidacaoContaSaida)
+def validar_conta(
+    dados: ContaFornecedorEntrada, sessao: SessaoBanco, _usuario: RepresentanteLogado
+) -> dict[str, Any]:
+    return integracao.validar_conta(sessao, None, dados.cnpj_fornecedor, dados.conta)
 
 
 @router.get("/cadastro", response_model=CadastroIdentidadeSaida)

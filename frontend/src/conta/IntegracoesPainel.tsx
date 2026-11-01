@@ -1,5 +1,4 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import { IconeLinkExterno } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { Button } from '../compartilhado/ui/button';
@@ -89,17 +88,6 @@ export function IntegracoesPainel() {
   return (
     <div className="grid gap-6">
       <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">Integrações</h1>
-      <div className="bg-card border-border-subtle flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-5 shadow-xs">
-        <div className="grid gap-1">
-          <span className="font-semibold">Sem integração? Valide por planilha</span>
-          <span className="text-muted-foreground text-sm">
-            Suba um CSV com os CNPJs e as contas dos fornecedores e valide tudo na hora.
-          </span>
-        </div>
-        <Button asChild variant="outline">
-          <Link to="/painel/validar">Validar planilha</Link>
-        </Button>
-      </div>
       {pendente && (
         <Reautenticacao
           acao="gerenciar_integracoes"
