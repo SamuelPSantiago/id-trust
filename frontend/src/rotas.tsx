@@ -3,7 +3,9 @@ import { PaginaInicial } from './compartilhado/PaginaInicial';
 import { PaginaNaoEncontrada } from './compartilhado/PaginaNaoEncontrada';
 import { CadastroIdentidade } from './conta/CadastroIdentidade';
 import { Entrar } from './conta/Entrar';
+import { IdentidadePainel } from './conta/IdentidadePainel';
 import { InicioPainel } from './conta/InicioPainel';
+import { IntegracoesPainel } from './conta/IntegracoesPainel';
 import { LayoutPainel } from './conta/LayoutPainel';
 
 // Uma conta só: a identidade do CNPJ recebe como fornecedor e consulta como pagador.
@@ -15,7 +17,11 @@ export const roteador = createBrowserRouter([
   {
     path: '/painel',
     element: <LayoutPainel />,
-    children: [{ index: true, element: <InicioPainel /> }],
+    children: [
+      { index: true, element: <InicioPainel /> },
+      { path: 'identidade', element: <IdentidadePainel /> },
+      { path: 'integracoes', element: <IntegracoesPainel /> },
+    ],
   },
   { path: '*', element: <PaginaNaoEncontrada /> },
 ]);
