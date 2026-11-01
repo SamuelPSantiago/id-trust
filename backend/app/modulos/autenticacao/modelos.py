@@ -77,3 +77,5 @@ class Elevacao(Base):
     )
     expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     usada_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # O desafio vive no cookie, que pode ser reenviado; o hash único barra o replay.
+    desafio_hash: Mapped[bytes | None] = mapped_column(LargeBinary, unique=True)

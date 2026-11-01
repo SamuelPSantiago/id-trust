@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -455,6 +456,7 @@ def criar_elevacao(
     representante_id: UUID,
     acao: AcaoSensivel,
     fator: FatorAutenticacao,
+    desafio_hash: bytes | None = None,
 ) -> Elevacao:
     agora = datetime.now(UTC)
     elevacao = Elevacao(
@@ -463,6 +465,7 @@ def criar_elevacao(
         fator=fator,
         criada_em=agora,
         expira_em=agora + timedelta(seconds=obter_configuracao().elevacao_ttl_segundos),
+        desafio_hash=desafio_hash,
     )
     sessao.add(elevacao)
     sessao.flush()
@@ -479,8 +482,16 @@ def elevar_com_passkey(
     representante = obter_representante_da_sessao(sessao, representante_id, travar=True)
     if fator_de(sessao, representante) != "passkey":
         raise FatorDiferente()
+    desafio_hash = hashlib.sha256(desafio).digest()
+    ja_usado = sessao.scalar(
+        select(Elevacao.id).where(Elevacao.desafio_hash == desafio_hash)
+    )
+    if ja_usado is not None:
+        raise ElevacaoNaoIniciada()
     conferir_asercao_passkey(sessao, representante, credencial, desafio)
-    return criar_elevacao(sessao, representante.id, acao, FatorAutenticacao.passkey)
+    return criar_elevacao(
+        sessao, representante.id, acao, FatorAutenticacao.passkey, desafio_hash
+    )
 
 
 def elevar_com_totp(
