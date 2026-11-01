@@ -766,7 +766,7 @@ function PalcoIdentidade() {
         </p>
       </div>
 
-      <Flutuante entradaMs={300} duracaoS={5.5} className="bottom-4 left-2 max-sm:hidden">
+      <Flutuante entradaMs={300} duracaoS={5.5} className="bottom-1 left-2 max-sm:hidden">
         <div
           className={cn(
             FLOAT_CARD,
