@@ -20,8 +20,9 @@ class ChaveApi(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     identidade_id: Mapped[UUID] = mapped_column(ForeignKey("identidade.id"), index=True)
     prefixo: Mapped[str] = mapped_column(String(12))
-    # Só o hash: a chave em claro aparece uma única vez, na resposta que a gera.
+    # O hash autentica as chamadas; a cópia cifrada deixa o painel mostrar a chave.
     hash: Mapped[str] = mapped_column(String(64), unique=True)
+    chave_cifrada: Mapped[str] = mapped_column(CampoCifrado)
     criada_em: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )

@@ -78,7 +78,7 @@ def revogar_chaves(sessao: Session, identidade_id: UUID) -> None:
     )
 
 
-def gerar_chave(sessao: Session, identidade_id: UUID) -> tuple[ChaveApi, str]:
+def gerar_chave(sessao: Session, identidade_id: UUID) -> ChaveApi:
     """Uma chave vigente por empresa: gerar outra revoga a anterior."""
     obter_identidade_ativa(sessao, identidade_id)
     revogar_chaves(sessao, identidade_id)
@@ -87,6 +87,7 @@ def gerar_chave(sessao: Session, identidade_id: UUID) -> tuple[ChaveApi, str]:
         identidade_id=identidade_id,
         prefixo=chave[:12],
         hash=calcular_hash_chave(chave),
+        chave_cifrada=chave,
     )
     sessao.add(registro)
     registrar_evento(
@@ -98,7 +99,7 @@ def gerar_chave(sessao: Session, identidade_id: UUID) -> tuple[ChaveApi, str]:
         "representante",
         {"prefixo": registro.prefixo},
     )
-    return registro, chave
+    return registro
 
 
 def autenticar_chave(sessao: Session, chave: str) -> Identidade:
@@ -135,8 +136,8 @@ def conferir_url_publica(url: str) -> None:
 
 def salvar_webhook(
     sessao: Session, identidade_id: UUID, destino: DestinoWebhook, url: str
-) -> tuple[Webhook, str]:
-    """Trocar a URL também troca o segredo, que aparece uma única vez."""
+) -> Webhook:
+    """Trocar a URL também troca o segredo."""
     conferir_url_publica(url)
     segredo = "whsec_" + secrets.token_urlsafe(24)
     webhook = sessao.scalar(
@@ -152,7 +153,7 @@ def salvar_webhook(
     webhook.ultimo_envio_em = None
     webhook.ultimo_status = None
     sessao.flush()
-    return webhook, segredo
+    return webhook
 
 
 def listar_webhooks(sessao: Session, identidade_id: UUID) -> list[Webhook]:

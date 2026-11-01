@@ -25,6 +25,7 @@ def upgrade() -> None:
         sa.Column("identidade_id", sa.Uuid(), nullable=False),
         sa.Column("prefixo", sa.String(length=12), nullable=False),
         sa.Column("hash", sa.String(length=64), nullable=False),
+        sa.Column("chave_cifrada", sa.LargeBinary(), nullable=False),
         sa.Column("criada_em", sa.DateTime(timezone=True), nullable=False),
         sa.Column("revogada_em", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(

@@ -27,12 +27,8 @@ Cnpj = Annotated[str, AfterValidator(ler_cnpj)]
 class ChaveApiSaida(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    prefixo: str
+    chave: str = Field(validation_alias="chave_cifrada")
     criada_em: datetime
-
-
-class ChaveApiGerada(ChaveApiSaida):
-    chave: str
 
 
 class WebhookSaida(BaseModel):
@@ -40,6 +36,7 @@ class WebhookSaida(BaseModel):
 
     destino: DestinoWebhook
     url: str
+    segredo: str = Field(validation_alias="segredo_cifrado")
     ultimo_envio_em: datetime | None
     ultimo_status: int | None
 
@@ -48,10 +45,6 @@ class WebhookEntrada(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     url: str = Field(min_length=9, max_length=500)
-
-
-class WebhookSalvo(WebhookSaida):
-    segredo: str
 
 
 class IntegracoesSaida(BaseModel):

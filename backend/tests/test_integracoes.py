@@ -176,15 +176,10 @@ def test_chave_api_exige_reautenticacao_e_identidade_ativa(
     assert sem_elevacao.json()["erro"]["codigo"] == "reautenticacao_necessaria"
 
     cabecalho = gerar_chave(cliente, autenticador)
-    painel = cliente.get("/api/integracoes").json()
-    assert (
-        cabecalho["Authorization"]
-        .removeprefix("Bearer ")
-        .startswith(painel["chave_api"]["prefixo"])
-    )
 
-    # A chave em claro não fica no banco nem volta no painel.
-    assert "chave" not in painel["chave_api"]
+    # A chave continua disponível no painel para copiar de novo, e é a que autentica.
+    painel = cliente.get("/api/integracoes").json()
+    assert cabecalho["Authorization"] == f"Bearer {painel['chave_api']['chave']}"
 
 
 def test_api_valida_boleto_do_fornecedor(
@@ -336,6 +331,7 @@ def test_webhook_do_erp_recebe_validacao_assinada(
     assert corpo["dados"]["resultado"] == "confere"
     [webhook] = cliente.get("/api/integracoes").json()["webhooks"]
     assert webhook["ultimo_status"] == 200
+    assert webhook["segredo"] == segredo
 
     teste = cliente.post("/api/integracoes/webhooks/erp/teste").json()
     assert teste == {"entregue": True, "status_http": 200}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { IconeLinkExterno } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
-import { Alert, AlertDescription, AlertTitle } from '../compartilhado/ui/alert';
 import { Button } from '../compartilhado/ui/button';
 import {
   Card,
@@ -12,6 +12,7 @@ import {
 } from '../compartilhado/ui/card';
 import { Input } from '../compartilhado/ui/input';
 import { Label } from '../compartilhado/ui/label';
+import { cn } from '../compartilhado/ui/utils';
 import { Reautenticacao } from './Reautenticacao';
 import {
   useGerarChaveApi,
@@ -31,21 +32,13 @@ const WEBHOOKS: { destino: DestinoWebhook; titulo: string; texto: string }[] = [
   {
     destino: 'erp',
     titulo: 'ERP',
-    texto:
-      'Receba no ERP o resultado de cada validação de boleto e de conta, para liberar ou barrar o pagamento ao fornecedor.',
+    texto: 'Receba no ERP o resultado de cada validação para liberar ou barrar o pagamento.',
   },
   {
     destino: 'crm',
     titulo: 'CRM',
-    texto:
-      'Mantenha clientes e parceiros no CRM com o selo e o resultado das validações da identidade.',
+    texto: 'Mantenha clientes e parceiros no CRM com o selo e o resultado das validações.',
   },
-];
-
-const ENDPOINTS = [
-  'POST /api/v1/validacoes/boleto',
-  'POST /api/v1/validacoes/conta',
-  'GET /api/v1/fornecedores/{cnpj}',
 ];
 
 function formatarData(iso: string) {
@@ -53,11 +46,15 @@ function formatarData(iso: string) {
 }
 
 function descreverEnvio({ ultimo_status, ultimo_envio_em }: Webhook) {
-  if (ultimo_status === null || ultimo_envio_em === null) return 'Nenhum envio ainda.';
+  if (ultimo_status === null || ultimo_envio_em === null) {
+    return { tom: 'neutro', texto: 'Nenhum envio ainda' } as const;
+  }
   const quando = formatarData(ultimo_envio_em);
-  if (ultimo_status >= 200 && ultimo_status < 300) return `Último envio entregue em ${quando}.`;
-  if (ultimo_status === 0) return `Último envio sem resposta em ${quando}.`;
-  return `Último envio recusado (HTTP ${ultimo_status}) em ${quando}.`;
+  if (ultimo_status >= 200 && ultimo_status < 300) {
+    return { tom: 'ok', texto: `Entregue em ${quando}` } as const;
+  }
+  const motivo = ultimo_status === 0 ? 'sem resposta' : `HTTP ${ultimo_status}`;
+  return { tom: 'falha', texto: `Falhou (${motivo}) em ${quando}` } as const;
 }
 
 export function IntegracoesPainel() {
@@ -69,7 +66,6 @@ export function IntegracoesPainel() {
   const removerWebhook = useRemoverWebhook();
   const testarWebhook = useTestarWebhook();
   const [pendente, setPendente] = useState<AcaoPendente | null>(null);
-  const [segredo, setSegredo] = useState<{ titulo: string; valor: string } | null>(null);
   const erro =
     gerarChave.error ??
     revogarChave.error ??
@@ -81,24 +77,8 @@ export function IntegracoesPainel() {
   function handleElevado() {
     if (!pendente) return;
     setPendente(null);
-    if (pendente.tipo === 'chave') {
-      gerarChave.mutate(undefined, {
-        onSuccess: (gerada) =>
-          setSegredo({ titulo: 'Chave de acesso da API', valor: gerada.chave }),
-      });
-    } else {
-      const { destino, url } = pendente;
-      salvarWebhook.mutate(
-        { destino, url },
-        {
-          onSuccess: (salvo) =>
-            setSegredo({
-              titulo: `Segredo do webhook ${destino.toUpperCase()}`,
-              valor: salvo.segredo,
-            }),
-        },
-      );
-    }
+    if (pendente.tipo === 'chave') gerarChave.mutate();
+    else salvarWebhook.mutate({ destino: pendente.destino, url: pendente.url });
   }
 
   // 4. Render
@@ -115,14 +95,13 @@ export function IntegracoesPainel() {
           onCancelar={() => setPendente(null)}
         />
       )}
-      {segredo && <SegredoUnico {...segredo} onFechar={() => setSegredo(null)} />}
       {erro && <MensagemErro erro={erro} />}
       {integracoes.error ? (
         <MensagemErro erro={integracoes.error} />
       ) : !integracoes.data ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 lg:grid-cols-3">
           <CartaoApi
             chave={integracoes.data.chave_api}
             ocupado={!!pendente || gerarChave.isPending || revogarChave.isPending}
@@ -149,41 +128,73 @@ export function IntegracoesPainel() {
   );
 }
 
-function Selo({ ativo }: { ativo: boolean }) {
-  return ativo ? (
-    <span className="bg-primary/10 text-primary w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold">
-      Conectado
-    </span>
-  ) : (
-    <span className="text-muted-foreground bg-muted w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold">
-      Disponível
-    </span>
-  );
-}
-
 function CartaoIntegracao({
-  ativo,
+  conectado,
   titulo,
   texto,
   children,
   rodape,
 }: {
-  ativo: boolean;
+  conectado: boolean;
   titulo: string;
   texto: string;
-  children?: ReactNode;
+  children: ReactNode;
   rodape: ReactNode;
 }) {
   return (
     <Card>
       <CardHeader>
-        <Selo ativo={ativo} />
-        <CardTitle className="text-lg">{titulo}</CardTitle>
+        <div className="flex items-center justify-between gap-2">
+          <CardTitle className="text-lg">{titulo}</CardTitle>
+          {conectado && (
+            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-semibold">
+              Conectado
+            </span>
+          )}
+        </div>
         <CardDescription>{texto}</CardDescription>
       </CardHeader>
-      {children && <CardContent className="grid gap-3 text-sm">{children}</CardContent>}
-      <CardFooter className="mt-auto flex-wrap gap-2">{rodape}</CardFooter>
+      <CardContent className="grid min-w-0 gap-4 text-sm">{children}</CardContent>
+      <CardFooter className="mt-auto flex-wrap gap-2 border-t">{rodape}</CardFooter>
     </Card>
+  );
+}
+
+function Campo({ rotulo, children }: { rotulo: string; children: ReactNode }) {
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      <span className="text-muted-foreground text-xs">{rotulo}</span>
+      {children}
+    </div>
+  );
+}
+
+function CampoSecreto({ valor }: { valor: string }) {
+  // 1. Hooks
+  const [visivel, setVisivel] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+
+  // 2. Handlers
+  function handleCopiar() {
+    void navigator.clipboard.writeText(valor).then(() => {
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    });
+  }
+
+  // 4. Render
+  return (
+    <div className="bg-muted flex min-w-0 items-center gap-1 rounded-lg py-1 pr-1 pl-3">
+      <code className="min-w-0 flex-1 truncate font-mono text-xs">
+        {visivel ? valor : `${valor.slice(0, 8)}${'•'.repeat(8)}`}
+      </code>
+      <Button size="sm" variant="ghost" className="h-7 px-2" onClick={() => setVisivel(!visivel)}>
+        {visivel ? 'Ocultar' : 'Mostrar'}
+      </Button>
+      <Button size="sm" variant="outline" className="h-7 px-3" onClick={handleCopiar}>
+        {copiado ? 'Copiado' : 'Copiar'}
+      </Button>
+    </div>
   );
 }
 
@@ -200,9 +211,9 @@ function CartaoApi({
 }) {
   return (
     <CartaoIntegracao
-      ativo={!!chave}
+      conectado={!!chave}
       titulo="API"
-      texto="Valide boletos, contas e a identidade de fornecedores direto do seu sistema, com chave de acesso."
+      texto="Valide boletos, contas e a identidade de fornecedores direto do seu sistema."
       rodape={
         chave ? (
           <>
@@ -220,22 +231,24 @@ function CartaoApi({
         )
       }
     >
-      {chave && (
-        <>
-          <p>
-            Chave <code className="font-mono">{chave.prefixo}…</code> criada em{' '}
-            {formatarData(chave.criada_em)}.
-          </p>
-          <ul className="text-muted-foreground grid gap-1 font-mono text-xs">
-            {ENDPOINTS.map((endpoint) => (
-              <li key={endpoint}>{endpoint}</li>
-            ))}
-          </ul>
-          <a className="text-primary w-fit underline-offset-4 hover:underline" href="/api/docs">
-            Ver a documentação da API
-          </a>
-        </>
+      {chave ? (
+        <Campo rotulo={`Chave de acesso · criada em ${formatarData(chave.criada_em)}`}>
+          <CampoSecreto valor={chave.chave} />
+        </Campo>
+      ) : (
+        <p className="text-muted-foreground">
+          Gere uma chave e envie no cabeçalho <code className="font-mono">Authorization</code>.
+        </p>
       )}
+      <a
+        className="text-primary inline-flex w-fit items-center gap-1 underline-offset-4 hover:underline"
+        href="/api/docs"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Documentação da API
+        <IconeLinkExterno className="size-3.5" />
+      </a>
     </CartaoIntegracao>
   );
 }
@@ -273,9 +286,10 @@ function CartaoWebhook({
   // 4. Render
   const idCampo = `webhook-${destino}`;
   if (webhook) {
+    const envio = descreverEnvio(webhook);
     return (
       <CartaoIntegracao
-        ativo
+        conectado
         titulo={titulo}
         texto={texto}
         rodape={
@@ -289,15 +303,30 @@ function CartaoWebhook({
           </>
         }
       >
-        <p className="font-mono text-xs break-all">{webhook.url}</p>
-        <p className="text-muted-foreground">{descreverEnvio(webhook)}</p>
+        <Campo rotulo="URL">
+          <p className="font-mono text-xs break-all">{webhook.url}</p>
+        </Campo>
+        <Campo rotulo="Segredo da assinatura">
+          <CampoSecreto valor={webhook.segredo} />
+        </Campo>
+        <p className="text-muted-foreground flex items-center gap-2 text-xs">
+          <span
+            className={cn(
+              'size-2 rounded-full',
+              envio.tom === 'ok' && 'bg-emerald-500',
+              envio.tom === 'falha' && 'bg-destructive',
+              envio.tom === 'neutro' && 'bg-muted-foreground/40',
+            )}
+          />
+          {envio.texto}
+        </p>
       </CartaoIntegracao>
     );
   }
   return (
     <form onSubmit={handleConectar} className="grid">
       <CartaoIntegracao
-        ativo={false}
+        conectado={false}
         titulo={titulo}
         texto={texto}
         rodape={
@@ -320,42 +349,5 @@ function CartaoWebhook({
         </div>
       </CartaoIntegracao>
     </form>
-  );
-}
-
-function SegredoUnico({
-  titulo,
-  valor,
-  onFechar,
-}: {
-  titulo: string;
-  valor: string;
-  onFechar: () => void;
-}) {
-  // 1. Hooks
-  const [copiado, setCopiado] = useState(false);
-
-  // 2. Handlers
-  function handleCopiar() {
-    void navigator.clipboard.writeText(valor).then(() => setCopiado(true));
-  }
-
-  // 4. Render
-  return (
-    <Alert>
-      <AlertTitle>{titulo}</AlertTitle>
-      <AlertDescription className="grid gap-3">
-        <p>Copie e guarde agora: por segurança, ela não aparece de novo.</p>
-        <code className="bg-muted rounded-md px-3 py-2 font-mono text-xs break-all">{valor}</code>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={handleCopiar}>
-            {copiado ? 'Copiado' : 'Copiar'}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={onFechar}>
-            Já guardei
-          </Button>
-        </div>
-      </AlertDescription>
-    </Alert>
   );
 }

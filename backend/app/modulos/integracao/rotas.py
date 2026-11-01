@@ -18,7 +18,6 @@ from app.modulos.identidade.modelos import Identidade
 from app.modulos.integracao import servico
 from app.modulos.integracao.esquemas import (
     BoletoEntrada,
-    ChaveApiGerada,
     ChaveApiSaida,
     ContaFornecedorEntrada,
     FornecedorSaida,
@@ -28,7 +27,6 @@ from app.modulos.integracao.esquemas import (
     ValidacaoContaSaida,
     WebhookEntrada,
     WebhookSaida,
-    WebhookSalvo,
     ler_cnpj,
 )
 from app.modulos.integracao.modelos import DestinoWebhook
@@ -61,16 +59,11 @@ def obter_integracoes(
     )
 
 
-@router.post("/chave-api", response_model=ChaveApiGerada, status_code=201)
-def gerar_chave_api(
-    sessao: SessaoBanco, usuario: RepresentanteLogado
-) -> ChaveApiGerada:
+@router.post("/chave-api", response_model=ChaveApiSaida, status_code=201)
+def gerar_chave_api(sessao: SessaoBanco, usuario: RepresentanteLogado) -> ChaveApiSaida:
     identidade_id = identidade_do_representante(sessao, usuario)
     consumir_elevacao(sessao, usuario.usuario_id, AcaoSensivel.gerenciar_integracoes)
-    registro, chave = servico.gerar_chave(sessao, identidade_id)
-    return ChaveApiGerada(
-        prefixo=registro.prefixo, criada_em=registro.criada_em, chave=chave
-    )
+    return ChaveApiSaida.model_validate(servico.gerar_chave(sessao, identidade_id))
 
 
 @router.post("/chave-api/revogar", status_code=204)
@@ -79,19 +72,17 @@ def revogar_chave_api(sessao: SessaoBanco, usuario: RepresentanteLogado) -> Resp
     return Response(status_code=204)
 
 
-@router.post("/webhooks/{destino}", response_model=WebhookSalvo)
+@router.post("/webhooks/{destino}", response_model=WebhookSaida)
 def salvar_webhook(
     destino: DestinoWebhook,
     dados: WebhookEntrada,
     sessao: SessaoBanco,
     usuario: RepresentanteLogado,
-) -> WebhookSalvo:
+) -> WebhookSaida:
     identidade_id = identidade_do_representante(sessao, usuario)
     consumir_elevacao(sessao, usuario.usuario_id, AcaoSensivel.gerenciar_integracoes)
-    webhook, segredo = servico.salvar_webhook(sessao, identidade_id, destino, dados.url)
-    return WebhookSalvo(
-        **WebhookSaida.model_validate(webhook).model_dump(), segredo=segredo
-    )
+    webhook = servico.salvar_webhook(sessao, identidade_id, destino, dados.url)
+    return WebhookSaida.model_validate(webhook)
 
 
 @router.post("/webhooks/{destino}/remover", status_code=204)
