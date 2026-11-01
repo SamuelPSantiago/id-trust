@@ -254,22 +254,6 @@ export function IconeEmail(props: IconeProps) {
   );
 }
 
-export function IconeCaixaEntrada(props: IconeProps) {
-  return (
-    <Icone nome="caixa-entrada" {...props}>
-      <path
-        className="t3"
-        d="M15 10H49A6 6 0 0 1 55 15L59 36V50A8 8 0 0 1 51 58H13A8 8 0 0 1 5 50V36L9 15A6 6 0 0 1 15 10Z"
-      />
-      <path
-        className="t2 a-sink"
-        d="M21 18H43A2.5 2.5 0 0 1 43 23H21A2.5 2.5 0 0 1 21 18ZM24 27H40A2.5 2.5 0 0 1 40 32H24A2.5 2.5 0 0 1 24 27Z"
-      />
-      <path className="t1" d="M5 36H20L24 43H40L44 36H59V50A8 8 0 0 1 51 58H13A8 8 0 0 1 5 50Z" />
-    </Icone>
-  );
-}
-
 export function IconeCelular(props: IconeProps) {
   return (
     <Icone nome="celular" {...props}>
