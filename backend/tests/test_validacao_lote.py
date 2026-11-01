@@ -5,13 +5,17 @@ from sqlalchemy.orm import Session
 
 from app import seed
 from app.modulos.trilha.modelos import EventoTrilha
+from app.provedores.simulados.cenarios import CHAVE_ALEATORIA_HORIZONTE
 from tests.test_integracoes import montar_codigo_barras, montar_linha_digitavel
 
 
 def test_validacao_lote_diz_por_linha_se_o_cnpj_esta_verificado_e_a_conta_confere(
     cliente: TestClient,
 ) -> None:
-    linhas = [{"cnpj": "11.222.333/0001-81", "chave_pix": "11.222.333/0001-81"}]
+    # Maiúscula: a comparação da chave aleatória ignora a caixa.
+    linhas = [
+        {"cnpj": "11.222.333/0001-81", "chave_pix": CHAVE_ALEATORIA_HORIZONTE.upper()}
+    ]
     sem_login = cliente.post("/api/identidades/validacao-lote", json={"linhas": linhas})
     assert sem_login.status_code in (401, 403)
 
@@ -72,7 +76,7 @@ def test_painel_valida_boleto_e_conta_sem_guardar_historico(
         "/api/identidades/validacao-conta",
         json={
             "cnpj_fornecedor": "11222333000181",
-            "conta": {"tipo": "chave_pix", "chave": "11.222.333/0001-81"},
+            "conta": {"tipo": "chave_pix", "chave": CHAVE_ALEATORIA_HORIZONTE},
         },
     )
 

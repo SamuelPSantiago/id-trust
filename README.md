@@ -106,6 +106,7 @@ Qualquer CPF fora da tabela fica com a prova de vida `pendente`. Um CNPJ fora da
 | Conta ou chave                               | Titular                                        | Uso na demo                                                               |
 | -------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
 | Chave Pix `11222333000181`                   | `11222333000181` · METALURGICA HORIZONTE LTDA  | Conta inicial do cenário 1                                                |
+| Chave Pix aleatória `ed45202d-14de-4ada-932f-b738064e6595` | `11222333000181` · METALURGICA HORIZONTE LTDA | Conta inicial do cenário 1 no `seed --cenarios` |
 | Chave Pix `22333444000181`                   | `22333444000181` · TRANSPORTES VALE VERDE LTDA | Conta inicial do cenário 2                                                |
 | Chave Pix `33444555000181`                   | `33444555000181` · EMBALAGENS PONTO CERTO LTDA | Conta inicial do cenário 3                                                |
 | Chave Pix `44555666000181`                   | `44555666000181` · GRAFICA AURORA LTDA         | Disponível, não usada no roteiro                                          |
@@ -252,3 +253,28 @@ hmac.compare_digest(esperado, request.headers["X-IdTrust-Assinatura"])
 ```
 
 Não há nova tentativa de entrega: o painel mostra o status da última.
+
+## Deploy (Dokploy)
+
+O `docker-compose.prod.yml` sobe Postgres, API e front. Só o front é público: o nginx dele
+serve o build e repassa `/api` para a API, então front e API ficam na mesma origem (cookie e
+passkey dependem disso).
+
+No Dokploy, crie uma aplicação **Docker Compose** apontando para este repositório, com o
+arquivo `docker-compose.prod.yml`, e configure o domínio no serviço `front`, porta `80`.
+As variáveis vão na aba **Environment**:
+
+| Variável             | Obrigatória | Valor                                                                 |
+| -------------------- | ----------- | --------------------------------------------------------------------- |
+| `POSTGRES_PASSWORD`  | sim         | senha do banco (só letras e números, vai dentro da URL de conexão)    |
+| `SECRET_KEY`         | sim         | valor aleatório longo                                                 |
+| `CHAVE_CRIPTOGRAFIA` | sim         | chave Fernet; trocá-la torna ilegíveis os dados cifrados já gravados |
+| `WEBAUTHN_RP_ID`     | sim         | o domínio, sem `https://` (ex.: `idtrust.exemplo.com.br`)             |
+| `WEBAUTHN_ORIGIN`    | sim         | a URL pública (ex.: `https://idtrust.exemplo.com.br`)                 |
+| `COOKIE_SECURE`      | não         | `true` (padrão); exige HTTPS                                          |
+| `CODIGO_LIVRE_DEMO`  | não         | `true` aceita qualquer código no canal; só para demo                  |
+| `SEED_CENARIOS`      | não         | `true` cria os cenários da demo no start, só com o banco vazio        |
+
+Com `SEED_CENARIOS=true`, o primeiro deploy cria as quatro contas e os redeploys não apagam
+nada. Para voltar ao estado inicial da demo, rode no container da API
+`python -m app.seed --cenarios` (apaga todos os dados).
