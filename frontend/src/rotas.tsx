@@ -1,5 +1,4 @@
 import { createBrowserRouter } from 'react-router';
-import { CaixaDeSaida } from './compartilhado/CaixaDeSaida';
 import { PaginaInicial } from './compartilhado/PaginaInicial';
 import { PaginaNaoEncontrada } from './compartilhado/PaginaNaoEncontrada';
 import { CadastroIdentidade } from './fornecedor/CadastroIdentidade';
@@ -26,6 +25,5 @@ export const roteador = createBrowserRouter([
     element: <LayoutPagador />,
     children: [{ index: true, element: <InicioPagador /> }],
   },
-  { path: '/caixa-de-saida', element: <CaixaDeSaida /> },
   { path: '*', element: <PaginaNaoEncontrada /> },
 ]);

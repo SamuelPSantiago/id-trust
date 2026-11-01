@@ -1,11 +1,6 @@
 import { useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import {
-  IconeAtualizar,
-  IconeCelular,
-  IconeEmail,
-  IconeLinkExterno,
-} from '../compartilhado/icones/icones';
+import { IconeAtualizar, IconeCelular, IconeEmail } from '../compartilhado/icones/icones';
 import { ErroApi } from '../compartilhado/api';
 import { Vitrine } from '../compartilhado/Vitrine';
 import { Logo } from '../compartilhado/Logo';
@@ -287,12 +282,6 @@ function EtapaCodigo({ cadastro }: { cadastro: Cadastro }) {
         >
           <IconeAtualizar />
           Reenviar código
-        </Button>
-        <Button asChild variant="link">
-          <Link to="/caixa-de-saida" target="_blank">
-            Abrir a caixa de saída
-            <IconeLinkExterno />
-          </Link>
         </Button>
       </div>
     </form>

@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from 'react-router';
-import { IconeCaixaEntrada, IconeEntrar, IconeSair } from '../compartilhado/icones/icones';
+import { IconeEntrar, IconeSair } from '../compartilhado/icones/icones';
 import { Cabecalho } from '../compartilhado/Cabecalho';
 import { Button } from '../compartilhado/ui/button';
 import { useSair, useSessaoRepresentante } from './useAcesso';
@@ -19,12 +19,6 @@ export function LayoutFornecedor() {
   return (
     <>
       <Cabecalho secao="Portal do fornecedor">
-        <Button asChild variant="ghost" size="sm">
-          <Link to="/caixa-de-saida">
-            <IconeCaixaEntrada />
-            Caixa de saída
-          </Link>
-        </Button>
         {sessao ? (
           <>
             <span className="px-2 text-sm font-medium">{sessao.razao_social}</span>

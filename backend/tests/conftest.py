@@ -28,7 +28,7 @@ os.environ["CODIGO_LIVRE_DEMO"] = "false"
 # banco.py cria o engine na importação, a partir da configuração lida acima.
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import select, text  # noqa: E402
 from sqlalchemy.exc import OperationalError  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
@@ -36,6 +36,7 @@ from alembic import command  # noqa: E402
 from app import seed  # noqa: E402
 from app.core.banco import SessaoLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.modulos.canal.modelos import MensagemCaixaSaida  # noqa: E402
 from tests.cenarios import Cenario  # noqa: E402
 
 
@@ -127,10 +128,13 @@ def cadastrar_e_confirmar(
         )
         assert resposta.status_code == 201, resposta.text
         identidade_id = resposta.json()["id"]
-        mensagens = cliente.get("/api/caixa-de-saida").json()["itens"]
-        corpo = next(
-            m["corpo"] for m in mensagens if m["destino"] == cenario.representante_email
-        )
+        with SessaoLocal() as sessao:
+            corpo = sessao.scalars(
+                select(MensagemCaixaSaida.corpo)
+                .where(MensagemCaixaSaida.destino == cenario.representante_email)
+                .order_by(MensagemCaixaSaida.criada_em.desc())
+            ).first()
+        assert corpo is not None
         codigo = re.search(r"\d{6}", corpo)
         assert codigo is not None
         confirmacao = cliente.post(

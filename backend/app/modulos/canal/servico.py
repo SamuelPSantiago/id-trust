@@ -116,13 +116,3 @@ def validar_codigo(
     return ValidacaoCodigo(
         ResultadoCodigo.codigo_incorreto, MAX_TENTATIVAS - confirmacao.tentativas
     )
-
-
-def listar_caixa_saida(sessao: Session, limite: int = 50) -> list[MensagemCaixaSaida]:
-    return list(
-        sessao.scalars(
-            select(MensagemCaixaSaida)
-            .order_by(MensagemCaixaSaida.criada_em.desc())
-            .limit(limite)
-        )
-    )
