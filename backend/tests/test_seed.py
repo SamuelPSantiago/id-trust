@@ -27,3 +27,10 @@ def test_seed_deixa_cada_cenario_na_etapa_do_readme_e_com_login_por_totp(
         },
     )
     assert resposta.json()["autenticado"] is True
+
+    integracoes = cliente.get("/api/integracoes").json()
+    assert integracoes["chave_api"]["chave"].startswith("idt_")
+    assert {(w["destino"], w["ultimo_status"]) for w in integracoes["webhooks"]} == {
+        ("erp", 200),
+        ("crm", 503),
+    }
