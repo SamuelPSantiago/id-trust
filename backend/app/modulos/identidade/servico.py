@@ -26,6 +26,7 @@ from app.modulos.identidade.modelos import (
     StatusIdentidade,
     Verificacao,
 )
+from app.modulos.integracao.servico import normalizar_chave_pix, normalizar_conta
 from app.modulos.trilha import servico as trilha
 from app.provedores.interfaces import (
     ConsultaCnpj,
@@ -78,16 +79,6 @@ class CanalNaoConfirmado(ErroDominio):
 
     def __init__(self) -> None:
         super().__init__("Confirme o canal antes de seguir com a verificação.")
-
-
-class IdentidadeEmRevisao(ErroDominio):
-    status_http = 409
-    codigo = "identidade_em_revisao"
-
-    def __init__(self) -> None:
-        super().__init__(
-            "Esta identidade está em revisão e não pode seguir com a verificação."
-        )
 
 
 class EtapaAnteriorPendente(ErroDominio):
@@ -282,8 +273,11 @@ def ultimas_verificacoes(
 
 def calcular_status(sessao: Session, identidade: Identidade) -> StatusIdentidade:
     """Única forma de mudar o status; não existe ativação manual.
-    Só sai de em_verificacao: em_revisao é final na v1."""
-    if identidade.status != StatusIdentidade.em_verificacao:
+    em_revisao volta para em_verificacao quando a etapa reprovada é refeita."""
+    if identidade.status not in (
+        StatusIdentidade.em_verificacao,
+        StatusIdentidade.em_revisao,
+    ):
         return identidade.status
     resultados = [
         v.resultado if v is not None else None
@@ -294,7 +288,9 @@ def calcular_status(sessao: Session, identidade: Identidade) -> StatusIdentidade
     elif all(r == ResultadoVerificacao.aprovada for r in resultados):
         novo = StatusIdentidade.ativa
     else:
-        return identidade.status
+        novo = StatusIdentidade.em_verificacao
+    if novo == identidade.status:
+        return novo
     antigo = identidade.status
     identidade.status = novo
     if novo == StatusIdentidade.ativa:
@@ -379,8 +375,24 @@ def obter_identidade_em_verificacao(
     )
     if identidade.canal_confirmado_em is None:
         raise CanalNaoConfirmado()
-    if identidade.status == StatusIdentidade.em_revisao:
-        raise IdentidadeEmRevisao()
+    return identidade
+
+
+def refazer_empresa_e_qsa(
+    sessao: Session,
+    identidade_id: UUID,
+    cadastro_id: UUID,
+    consulta_cnpj: ConsultaCnpj,
+) -> Identidade:
+    """Nova consulta à Receita depois de uma reprovação, por exemplo após o
+    QSA ser atualizado."""
+    identidade = obter_identidade_em_verificacao(sessao, identidade_id, cadastro_id)
+    ultimas = ultimas_verificacoes(sessao, identidade.id)
+    if eh_aprovada(ultimas[CamadaVerificacao.empresa]) and eh_aprovada(
+        ultimas[CamadaVerificacao.cpf_no_qsa]
+    ):
+        raise CamadaJaAprovada()
+    verificar_empresa_e_qsa(sessao, identidade, consulta_cnpj)
     return identidade
 
 
@@ -485,31 +497,23 @@ def eh_aprovada(verificacao: Verificacao | None) -> bool:
     )
 
 
-def normalizar_pix(chave: str) -> str:
-    chave = chave.strip().lower()
-    # CPF, CNPJ e telefone chegam com ou sem máscara; e-mail e aleatória têm letras.
-    return chave if re.search(r"[a-z]", chave) else re.sub(r"[^0-9+]", "", chave)
-
-
-def normalizar_numero(valor: str | None) -> str:
-    return re.sub(r"[^0-9X]", "", (valor or "").upper()).lstrip("0")
-
-
 def conta_confere(linha: LinhaLoteEntrada, conta: ContaBancaria | None) -> bool:
+    # Mesma regra da API (integracao.validar_conta), para planilha e API não divergirem.
     if conta is None:
         return False
     dados = json.loads(conta.dados_cifrados)
     if linha.chave_pix:
-        return "chave" in dados and normalizar_pix(linha.chave_pix) == normalizar_pix(
-            dados["chave"]
-        )
+        return "chave" in dados and normalizar_chave_pix(
+            linha.chave_pix
+        ) == normalizar_chave_pix(dados["chave"])
     if "numero" not in dados:
         return False
-    return (
-        normalizar_numero(linha.banco) == normalizar_numero(dados["banco"])
-        and normalizar_numero(linha.agencia) == normalizar_numero(dados["agencia"])
-        and normalizar_numero(linha.conta) == normalizar_numero(dados["numero"])
-    )
+    informada = {
+        "banco": linha.banco or "",
+        "agencia": linha.agencia or "",
+        "numero": linha.conta or "",
+    }
+    return normalizar_conta(informada) == normalizar_conta(dados)
 
 
 def validar_lote(

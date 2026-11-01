@@ -19,11 +19,12 @@ def test_validacao_lote_diz_por_linha_se_o_cnpj_esta_verificado_e_a_conta_confer
             "codigo": pyotp.TOTP(seed.SEGREDO_TOTP_DEMO).now(),
         },
     )
+    conta_aurora = {"banco": "341", "agencia": "4321", "conta": "98765-4"}
     linhas += [
         {"cnpj": "11222333000181", "chave_pix": "outra@chave.com"},
         {"cnpj": "11222333000181", "banco": "001", "agencia": "1234", "conta": "1"},
         {"cnpj": "11222333000181"},
-        {"cnpj": "44555666000181", "banco": "341", "agencia": "4321", "conta": "98765-4"},
+        {"cnpj": "44555666000181", **conta_aurora},
         {"cnpj": "11444777000161"},
         {"cnpj": "12345678000100"},
     ]
