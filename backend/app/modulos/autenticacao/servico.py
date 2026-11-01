@@ -1,3 +1,4 @@
+import hashlib
 import hmac
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -28,7 +29,10 @@ from webauthn.helpers.structs import (
 from app.core.config import obter_configuracao
 from app.core.erros import ErroDominio, NaoAutenticado, NaoEncontrado
 from app.modulos.autenticacao.modelos import (
+    AcaoSensivel,
     CredencialPasskey,
+    Elevacao,
+    FatorAutenticacao,
     Representante,
     UsuarioPagador,
 )
@@ -107,11 +111,44 @@ class PasskeyRecusada(ErroDominio):
         super().__init__("A passkey não foi aceita para esta identidade.")
 
 
+class ReautenticacaoNecessaria(ErroDominio):
+    status_http = 403
+    codigo = "reautenticacao_necessaria"
+
+    def __init__(self) -> None:
+        super().__init__("Confirme que é você antes de continuar.")
+
+
+class ElevacaoNaoIniciada(ErroDominio):
+    status_http = 409
+    codigo = "elevacao_nao_iniciada"
+
+    def __init__(self) -> None:
+        super().__init__("Comece a confirmação de novo.")
+
+
+class FatorDiferente(ErroDominio):
+    status_http = 409
+    codigo = "fator_diferente"
+
+    def __init__(self) -> None:
+        super().__init__("Use o fator de acesso registrado para esta identidade.")
+
+
+MotivoTotpRecusado = Literal["codigo_invalido", "bloqueado"]
+
+
 @dataclass(frozen=True)
 class ResultadoLoginTotp:
     representante: Representante | None
-    motivo: Literal["codigo_invalido", "bloqueado"] | None
+    motivo: MotivoTotpRecusado | None
     bloqueado_ate: datetime | None = None
+
+
+@dataclass(frozen=True)
+class ResultadoElevacaoTotp:
+    elevacao: Elevacao | None
+    motivo: MotivoTotpRecusado | None
 
 
 def criar_representante(
@@ -138,9 +175,14 @@ def obter_representante_da_identidade(
 
 
 def obter_representante_da_sessao(
-    sessao: Session, representante_id: UUID
+    sessao: Session, representante_id: UUID, *, travar: bool = False
 ) -> Representante:
-    representante = sessao.get(Representante, representante_id)
+    representante = sessao.get(
+        Representante,
+        representante_id,
+        with_for_update=travar,
+        populate_existing=travar,
+    )
     if representante is None:
         raise NaoAutenticado("Sessão ausente ou expirada.")
     return representante
@@ -308,12 +350,12 @@ def gerar_opcoes_login_passkey(
     )
 
 
-def entrar_com_passkey(
-    sessao: Session, identidade_id: UUID, credencial: dict[str, Any], desafio: bytes
-) -> Representante:
-    representante = obter_representante_da_identidade(
-        sessao, identidade_id, travar=True
-    )
+def conferir_asercao_passkey(
+    sessao: Session,
+    representante: Representante,
+    credencial: dict[str, Any],
+    desafio: bytes,
+) -> None:
     registrada = buscar_credencial(sessao, representante.id)
     raw_id = credencial.get("rawId")
     if registrada is None or not isinstance(raw_id, str):
@@ -339,7 +381,47 @@ def entrar_com_passkey(
         raise PasskeyRecusada() from erro
     registrada.sign_count = verificada.new_sign_count
     sessao.flush()
+
+
+def entrar_com_passkey(
+    sessao: Session, identidade_id: UUID, credencial: dict[str, Any], desafio: bytes
+) -> Representante:
+    representante = obter_representante_da_identidade(
+        sessao, identidade_id, travar=True
+    )
+    conferir_asercao_passkey(sessao, representante, credencial, desafio)
     return representante
+
+
+def conferir_totp(
+    sessao: Session, representante: Representante, codigo: str
+) -> Literal["aceito", "codigo_invalido", "bloqueado"]:
+    """Espera o representante travado: login e elevação dividem os contadores de
+    falha e o último passo aceito, então um código nunca serve para os dois."""
+    segredo = representante.totp_segredo_cifrado
+    if representante.totp_confirmado_em is None or segredo is None:
+        return "codigo_invalido"
+    agora = datetime.now(UTC)
+    if (
+        representante.totp_bloqueado_ate is not None
+        and representante.totp_bloqueado_ate > agora
+    ):
+        return "bloqueado"
+    passo = verificar_codigo_totp(segredo, codigo, representante.totp_ultimo_passo)
+    if passo is not None:
+        representante.totp_ultimo_passo = passo
+        representante.totp_falhas = 0
+        representante.totp_bloqueado_ate = None
+        sessao.flush()
+        return "aceito"
+    representante.totp_falhas += 1
+    if representante.totp_falhas >= TOTP_MAX_FALHAS:
+        representante.totp_bloqueado_ate = agora + TOTP_BLOQUEIO
+        representante.totp_falhas = 0
+        sessao.flush()
+        return "bloqueado"
+    sessao.flush()
+    return "codigo_invalido"
 
 
 def entrar_com_totp(
@@ -352,30 +434,103 @@ def entrar_com_totp(
     representante = obter_representante_da_identidade(
         sessao, identidade_id, travar=True
     )
-    segredo = representante.totp_segredo_cifrado
-    if representante.totp_confirmado_em is None or segredo is None:
-        return ResultadoLoginTotp(None, "codigo_invalido")
-    agora = datetime.now(UTC)
-    if (
-        representante.totp_bloqueado_ate is not None
-        and representante.totp_bloqueado_ate > agora
-    ):
-        return ResultadoLoginTotp(None, "bloqueado", representante.totp_bloqueado_ate)
-    passo = verificar_codigo_totp(segredo, codigo, representante.totp_ultimo_passo)
-    if passo is not None:
-        representante.totp_ultimo_passo = passo
-        representante.totp_falhas = 0
-        representante.totp_bloqueado_ate = None
-        sessao.flush()
+    resultado = conferir_totp(sessao, representante, codigo)
+    if resultado == "aceito":
         return ResultadoLoginTotp(representante, None)
-    representante.totp_falhas += 1
-    if representante.totp_falhas >= TOTP_MAX_FALHAS:
-        representante.totp_bloqueado_ate = agora + TOTP_BLOQUEIO
-        representante.totp_falhas = 0
-        sessao.flush()
+    if resultado == "bloqueado":
         return ResultadoLoginTotp(None, "bloqueado", representante.totp_bloqueado_ate)
-    sessao.flush()
     return ResultadoLoginTotp(None, "codigo_invalido")
+
+
+def gerar_opcoes_elevacao_passkey(
+    sessao: Session, representante_id: UUID
+) -> PublicKeyCredentialRequestOptions:
+    representante = obter_representante_da_sessao(sessao, representante_id)
+    if fator_de(sessao, representante) != "passkey":
+        raise FatorDiferente()
+    return gerar_opcoes_login_passkey(sessao, representante.identidade_id)
+
+
+def criar_elevacao(
+    sessao: Session,
+    representante_id: UUID,
+    acao: AcaoSensivel,
+    fator: FatorAutenticacao,
+    desafio_hash: bytes | None = None,
+) -> Elevacao:
+    agora = datetime.now(UTC)
+    elevacao = Elevacao(
+        representante_id=representante_id,
+        acao=acao,
+        fator=fator,
+        criada_em=agora,
+        expira_em=agora + timedelta(seconds=obter_configuracao().elevacao_ttl_segundos),
+        desafio_hash=desafio_hash,
+    )
+    sessao.add(elevacao)
+    sessao.flush()
+    return elevacao
+
+
+def elevar_com_passkey(
+    sessao: Session,
+    representante_id: UUID,
+    acao: AcaoSensivel,
+    credencial: dict[str, Any],
+    desafio: bytes,
+) -> Elevacao:
+    representante = obter_representante_da_sessao(sessao, representante_id, travar=True)
+    if fator_de(sessao, representante) != "passkey":
+        raise FatorDiferente()
+    desafio_hash = hashlib.sha256(desafio).digest()
+    ja_usado = sessao.scalar(
+        select(Elevacao.id).where(Elevacao.desafio_hash == desafio_hash)
+    )
+    if ja_usado is not None:
+        raise ElevacaoNaoIniciada()
+    conferir_asercao_passkey(sessao, representante, credencial, desafio)
+    return criar_elevacao(
+        sessao, representante.id, acao, FatorAutenticacao.passkey, desafio_hash
+    )
+
+
+def elevar_com_totp(
+    sessao: Session, representante_id: UUID, acao: AcaoSensivel, codigo: str
+) -> ResultadoElevacaoTotp:
+    representante = obter_representante_da_sessao(sessao, representante_id, travar=True)
+    if fator_de(sessao, representante) != "totp":
+        raise FatorDiferente()
+    resultado = conferir_totp(sessao, representante, codigo)
+    if resultado != "aceito":
+        return ResultadoElevacaoTotp(elevacao=None, motivo=resultado)
+    elevacao = criar_elevacao(sessao, representante.id, acao, FatorAutenticacao.totp)
+    return ResultadoElevacaoTotp(elevacao=elevacao, motivo=None)
+
+
+def consumir_elevacao(
+    sessao: Session, representante_id: UUID, acao: AcaoSensivel
+) -> Elevacao:
+    """Gasta a elevação válida mais recente do representante para esta ação. Sem
+    nenhuma (usada, expirada ou de outra ação), a ação sensível é recusada."""
+    agora = datetime.now(UTC)
+    elevacao = sessao.scalar(
+        select(Elevacao)
+        .where(
+            Elevacao.representante_id == representante_id,
+            Elevacao.acao == acao,
+            Elevacao.usada_em.is_(None),
+            Elevacao.expira_em > agora,
+        )
+        .order_by(Elevacao.criada_em.desc())
+        .limit(1)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if elevacao is None:
+        raise ReautenticacaoNecessaria()
+    elevacao.usada_em = agora
+    sessao.flush()
+    return elevacao
 
 
 def criar_usuario_pagador(
