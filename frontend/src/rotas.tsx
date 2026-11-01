@@ -7,6 +7,7 @@ import { IdentidadePainel } from './conta/IdentidadePainel';
 import { InicioPainel } from './conta/InicioPainel';
 import { IntegracoesPainel } from './conta/IntegracoesPainel';
 import { LayoutPainel } from './conta/LayoutPainel';
+import { ValidarPainel } from './conta/ValidarPainel';
 
 // Uma conta só: a identidade do CNPJ recebe como fornecedor e consulta como pagador.
 export const roteador = createBrowserRouter([
@@ -20,6 +21,7 @@ export const roteador = createBrowserRouter([
     children: [
       { index: true, element: <InicioPainel /> },
       { path: 'identidade', element: <IdentidadePainel /> },
+      { path: 'validar', element: <ValidarPainel /> },
       { path: 'integracoes', element: <IntegracoesPainel /> },
     ],
   },

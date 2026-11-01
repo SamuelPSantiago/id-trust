@@ -153,3 +153,26 @@ class VerificacoesSaida(BaseModel):
             ativada_em=identidade.ativada_em,
             camadas=camadas,
         )
+
+
+class LinhaLoteEntrada(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    cnpj: str = Field(max_length=20)
+    chave_pix: str | None = Field(default=None, max_length=77)
+    banco: str | None = Field(default=None, max_length=5)
+    agencia: str | None = Field(default=None, max_length=8)
+    conta: str | None = Field(default=None, max_length=16)
+
+
+class LoteEntrada(BaseModel):
+    linhas: list[LinhaLoteEntrada] = Field(min_length=1, max_length=1000)
+
+
+class LinhaLoteSaida(BaseModel):
+    cnpj: str
+    # verificada | nao_verificada | nao_cadastrado | cnpj_invalido
+    situacao: str
+    razao_social: str | None
+    # confere | diverge | None (conta não informada na linha)
+    conta: str | None
