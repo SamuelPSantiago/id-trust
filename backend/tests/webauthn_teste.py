@@ -4,10 +4,12 @@ import secrets
 from typing import Any
 
 import cbor2
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from webauthn.helpers import bytes_to_base64url
 
 FLAGS_UP_UV_AT = 0x45
+FLAGS_UP_UV = 0x05
 
 
 class AutenticadorTeste:
@@ -18,6 +20,7 @@ class AutenticadorTeste:
         self.origem = origem
         self.chave = ec.generate_private_key(ec.SECP256R1())
         self.credential_id = secrets.token_bytes(32)
+        self.sign_count = 0
 
     def registrar(self, opcoes: dict[str, Any]) -> dict[str, Any]:
         numeros = self.chave.public_key().public_numbers()
@@ -56,6 +59,39 @@ class AutenticadorTeste:
                 "clientDataJSON": bytes_to_base64url(client_data),
                 "attestationObject": bytes_to_base64url(atestacao),
                 "transports": ["internal"],
+            },
+            "clientExtensionResults": {},
+        }
+
+    def autenticar(self, opcoes: dict[str, Any]) -> dict[str, Any]:
+        self.sign_count += 1
+        auth_data = (
+            hashlib.sha256(self.rp_id.encode()).digest()
+            + bytes([FLAGS_UP_UV])
+            + self.sign_count.to_bytes(4, "big")
+        )
+        client_data = json.dumps(
+            {
+                "type": "webauthn.get",
+                "challenge": opcoes["challenge"],
+                "origin": self.origem,
+                "crossOrigin": False,
+            }
+        ).encode()
+        assinatura = self.chave.sign(
+            auth_data + hashlib.sha256(client_data).digest(),
+            ec.ECDSA(hashes.SHA256()),
+        )
+        cid = bytes_to_base64url(self.credential_id)
+        return {
+            "id": cid,
+            "rawId": cid,
+            "type": "public-key",
+            "response": {
+                "clientDataJSON": bytes_to_base64url(client_data),
+                "authenticatorData": bytes_to_base64url(auth_data),
+                "signature": bytes_to_base64url(assinatura),
+                "userHandle": None,
             },
             "clientExtensionResults": {},
         }

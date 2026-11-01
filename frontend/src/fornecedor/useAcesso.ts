@@ -12,6 +12,7 @@ export interface SessaoRepresentante {
   identidade_id: string;
   cnpj: string;
   razao_social: string;
+  fator: 'passkey' | 'totp';
 }
 
 export interface TotpPendente {
