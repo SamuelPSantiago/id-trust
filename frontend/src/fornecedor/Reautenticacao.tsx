@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { KeyRound } from 'lucide-react';
+import { IconeChave } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
@@ -118,7 +118,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
           <CardFooter className="flex-wrap gap-2 border-t">
             {suportaPasskey() && (
               <Button onClick={handleConfirmarComPasskey} disabled={enviando}>
-                <KeyRound />
+                <IconeChave />
                 {elevarComPasskey.isPending ? 'Aguardando o navegador…' : 'Confirmar com passkey'}
               </Button>
             )}

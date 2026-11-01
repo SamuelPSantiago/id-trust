@@ -1,5 +1,5 @@
 import { Link, Outlet, useNavigate } from 'react-router';
-import { Inbox, LogIn, LogOut } from 'lucide-react';
+import { IconeCaixaEntrada, IconeEntrar, IconeSair } from '../compartilhado/icones/icones';
 import { Cabecalho } from '../compartilhado/Cabecalho';
 import { Button } from '../compartilhado/ui/button';
 import { useSair, useSessaoRepresentante } from './useAcesso';
@@ -21,7 +21,7 @@ export function LayoutFornecedor() {
       <Cabecalho secao="Portal do fornecedor">
         <Button asChild variant="ghost" size="sm">
           <Link to="/caixa-de-saida">
-            <Inbox />
+            <IconeCaixaEntrada />
             Caixa de saída
           </Link>
         </Button>
@@ -29,14 +29,14 @@ export function LayoutFornecedor() {
           <>
             <span className="px-2 text-sm font-medium">{sessao.razao_social}</span>
             <Button variant="outline" size="sm" onClick={handleSair} disabled={sair.isPending}>
-              <LogOut />
+              <IconeSair />
               Sair
             </Button>
           </>
         ) : (
           <Button asChild variant="ghost" size="sm">
             <Link to="/fornecedor/entrar">
-              <LogIn />
+              <IconeEntrar />
               Entrar
             </Link>
           </Button>
