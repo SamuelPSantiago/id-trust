@@ -31,6 +31,12 @@ export function InicioFornecedor() {
           </Button>
         </CardFooter>
       </Card>
+      <p className="text-muted-foreground text-sm">
+        Já tem identidade?{' '}
+        <Link to="/fornecedor/entrar" className="text-foreground font-medium underline">
+          Entrar
+        </Link>
+      </p>
     </div>
   );
 }

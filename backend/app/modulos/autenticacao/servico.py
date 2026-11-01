@@ -1,13 +1,116 @@
+import hmac
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any, Literal
 from uuid import UUID
 
+import pyotp
 from pwdlib import PasswordHash
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from webauthn import (
+    base64url_to_bytes,
+    generate_authentication_options,
+    generate_registration_options,
+    verify_authentication_response,
+    verify_registration_response,
+)
+from webauthn.helpers.exceptions import WebAuthnException
+from webauthn.helpers.structs import (
+    AuthenticatorSelectionCriteria,
+    PublicKeyCredentialCreationOptions,
+    PublicKeyCredentialDescriptor,
+    PublicKeyCredentialRequestOptions,
+    ResidentKeyRequirement,
+    UserVerificationRequirement,
+)
 
-from app.core.erros import NaoEncontrado
-from app.modulos.autenticacao.modelos import Representante, UsuarioPagador
+from app.core.config import obter_configuracao
+from app.core.erros import ErroDominio, NaoAutenticado, NaoEncontrado
+from app.modulos.autenticacao.modelos import (
+    CredencialPasskey,
+    Representante,
+    UsuarioPagador,
+)
+from app.modulos.trilha import servico as trilha
 
 HASH_SENHA = PasswordHash.recommended()
+TOTP_MAX_FALHAS = 5
+TOTP_BLOQUEIO = timedelta(minutes=15)
+TOTP_PERIODO_SEGUNDOS = 30
+FONTE_AUTENTICACAO = "Id Trust: autenticação do representante"
+
+Fator = Literal["passkey", "totp"]
+
+
+class FatorJaRegistrado(ErroDominio):
+    status_http = 409
+    codigo = "fator_ja_registrado"
+
+    def __init__(self) -> None:
+        super().__init__("O acesso desta identidade já está protegido por um fator.")
+
+
+class RegistroNaoIniciado(ErroDominio):
+    status_http = 409
+    codigo = "registro_nao_iniciado"
+
+    def __init__(self) -> None:
+        super().__init__("Comece de novo o registro da passkey.")
+
+
+class PasskeyInvalida(ErroDominio):
+    status_http = 400
+    codigo = "passkey_invalida"
+
+    def __init__(self) -> None:
+        super().__init__("Não foi possível validar a passkey. Tente de novo.")
+
+
+class CodigoTotpInvalido(ErroDominio):
+    status_http = 400
+    codigo = "codigo_totp_invalido"
+
+    def __init__(self) -> None:
+        super().__init__("Código inválido. Confira o código no app autenticador.")
+
+
+class TotpNaoIniciado(ErroDominio):
+    status_http = 409
+    codigo = "totp_nao_iniciado"
+
+    def __init__(self) -> None:
+        super().__init__("Comece de novo a configuração do app autenticador.")
+
+
+class AcessoNaoEncontrado(ErroDominio):
+    status_http = 404
+    codigo = "acesso_nao_encontrado"
+
+    def __init__(self) -> None:
+        super().__init__("Não há acesso protegido para este CNPJ.")
+
+
+class LoginNaoIniciado(ErroDominio):
+    status_http = 409
+    codigo = "login_nao_iniciado"
+
+    def __init__(self) -> None:
+        super().__init__("Informe o CNPJ de novo para entrar.")
+
+
+class PasskeyRecusada(ErroDominio):
+    status_http = 401
+    codigo = "passkey_recusada"
+
+    def __init__(self) -> None:
+        super().__init__("A passkey não foi aceita para esta identidade.")
+
+
+@dataclass(frozen=True)
+class ResultadoLoginTotp:
+    representante: Representante | None
+    motivo: Literal["codigo_invalido", "bloqueado"] | None
 
 
 def criar_representante(
@@ -22,14 +125,256 @@ def criar_representante(
 
 
 def obter_representante_da_identidade(
-    sessao: Session, identidade_id: UUID
+    sessao: Session, identidade_id: UUID, *, travar: bool = False
 ) -> Representante:
-    representante = sessao.scalar(
-        select(Representante).where(Representante.identidade_id == identidade_id)
-    )
+    consulta = select(Representante).where(Representante.identidade_id == identidade_id)
+    if travar:
+        consulta = consulta.with_for_update().execution_options(populate_existing=True)
+    representante = sessao.scalar(consulta)
     if representante is None:
         raise NaoEncontrado("Representante não encontrado.")
     return representante
+
+
+def obter_representante_da_sessao(
+    sessao: Session, representante_id: UUID
+) -> Representante:
+    representante = sessao.get(Representante, representante_id)
+    if representante is None:
+        raise NaoAutenticado("Sessão ausente ou expirada.")
+    return representante
+
+
+def buscar_credencial(
+    sessao: Session, representante_id: UUID
+) -> CredencialPasskey | None:
+    return sessao.scalar(
+        select(CredencialPasskey).where(
+            CredencialPasskey.representante_id == representante_id
+        )
+    )
+
+
+def fator_de(sessao: Session, representante: Representante) -> Fator | None:
+    if buscar_credencial(sessao, representante.id) is not None:
+        return "passkey"
+    if representante.totp_confirmado_em is not None:
+        return "totp"
+    return None
+
+
+def fator_do_representante(sessao: Session, identidade_id: UUID) -> Fator | None:
+    return fator_de(sessao, obter_representante_da_identidade(sessao, identidade_id))
+
+
+def tem_fator(sessao: Session, identidade_id: UUID) -> bool:
+    return fator_do_representante(sessao, identidade_id) is not None
+
+
+def registrar_fator(
+    sessao: Session, representante: Representante, fator: Fator
+) -> None:
+    trilha.registrar_evento(
+        sessao,
+        representante.identidade_id,
+        tipo="fator_registrado",
+        fonte=FONTE_AUTENTICACAO,
+        resultado=fator,
+        ator="representante",
+        dados={"fator": fator},
+    )
+
+
+def gerar_opcoes_registro_passkey(
+    sessao: Session, identidade_id: UUID, cnpj: str, razao_social: str
+) -> PublicKeyCredentialCreationOptions:
+    representante = obter_representante_da_identidade(sessao, identidade_id)
+    if fator_de(sessao, representante) is not None:
+        raise FatorJaRegistrado()
+    config = obter_configuracao()
+    return generate_registration_options(
+        rp_id=config.webauthn_rp_id,
+        rp_name=config.webauthn_rp_name,
+        user_id=representante.id.bytes,
+        user_name=cnpj,
+        user_display_name=razao_social,
+        authenticator_selection=AuthenticatorSelectionCriteria(
+            resident_key=ResidentKeyRequirement.PREFERRED,
+            user_verification=UserVerificationRequirement.REQUIRED,
+        ),
+    )
+
+
+def registrar_passkey(
+    sessao: Session, identidade_id: UUID, credencial: dict[str, Any], desafio: bytes
+) -> Representante:
+    representante = obter_representante_da_identidade(
+        sessao, identidade_id, travar=True
+    )
+    if fator_de(sessao, representante) is not None:
+        raise FatorJaRegistrado()
+    config = obter_configuracao()
+    try:
+        verificada = verify_registration_response(
+            credential=credencial,
+            expected_challenge=desafio,
+            expected_origin=config.webauthn_origin,
+            expected_rp_id=config.webauthn_rp_id,
+            require_user_verification=True,
+        )
+    except WebAuthnException as erro:
+        raise PasskeyInvalida() from erro
+    sessao.add(
+        CredencialPasskey(
+            representante_id=representante.id,
+            credential_id=verificada.credential_id,
+            chave_publica=verificada.credential_public_key,
+            sign_count=verificada.sign_count,
+        )
+    )
+    # Um TOTP iniciado e não confirmado deixa de valer: o fator é a passkey.
+    representante.totp_segredo_cifrado = None
+    sessao.flush()
+    registrar_fator(sessao, representante, "passkey")
+    return representante
+
+
+def iniciar_registro_totp(
+    sessao: Session, identidade_id: UUID, cnpj: str
+) -> tuple[str, str]:
+    representante = obter_representante_da_identidade(
+        sessao, identidade_id, travar=True
+    )
+    if fator_de(sessao, representante) is not None:
+        raise FatorJaRegistrado()
+    segredo = pyotp.random_base32()
+    representante.totp_segredo_cifrado = segredo
+    representante.totp_confirmado_em = None
+    sessao.flush()
+    uri = pyotp.TOTP(segredo).provisioning_uri(
+        name=cnpj, issuer_name=obter_configuracao().webauthn_rp_name
+    )
+    return segredo, uri
+
+
+def verificar_codigo_totp(
+    segredo: str, codigo: str, ultimo_passo: int | None
+) -> int | None:
+    """Aceita o passo anterior, o atual e o próximo (30 s de relógio) e nunca
+    um passo já usado, para o mesmo código não servir duas vezes."""
+    totp = pyotp.TOTP(segredo)
+    passo_atual = int(datetime.now(UTC).timestamp()) // TOTP_PERIODO_SEGUNDOS
+    for passo in (passo_atual - 1, passo_atual, passo_atual + 1):
+        if ultimo_passo is not None and passo <= ultimo_passo:
+            continue
+        if hmac.compare_digest(totp.generate_otp(passo), codigo):
+            return passo
+    return None
+
+
+def confirmar_registro_totp(
+    sessao: Session, identidade_id: UUID, codigo: str
+) -> Representante:
+    representante = obter_representante_da_identidade(
+        sessao, identidade_id, travar=True
+    )
+    if fator_de(sessao, representante) is not None:
+        raise FatorJaRegistrado()
+    segredo = representante.totp_segredo_cifrado
+    if segredo is None:
+        raise TotpNaoIniciado()
+    passo = verificar_codigo_totp(segredo, codigo, representante.totp_ultimo_passo)
+    if passo is None:
+        raise CodigoTotpInvalido()
+    representante.totp_confirmado_em = datetime.now(UTC)
+    representante.totp_ultimo_passo = passo
+    sessao.flush()
+    registrar_fator(sessao, representante, "totp")
+    return representante
+
+
+def gerar_opcoes_login_passkey(
+    sessao: Session, identidade_id: UUID
+) -> PublicKeyCredentialRequestOptions:
+    representante = obter_representante_da_identidade(sessao, identidade_id)
+    credencial = buscar_credencial(sessao, representante.id)
+    if credencial is None:
+        raise AcessoNaoEncontrado()
+    return generate_authentication_options(
+        rp_id=obter_configuracao().webauthn_rp_id,
+        allow_credentials=[PublicKeyCredentialDescriptor(id=credencial.credential_id)],
+        user_verification=UserVerificationRequirement.REQUIRED,
+    )
+
+
+def entrar_com_passkey(
+    sessao: Session, identidade_id: UUID, credencial: dict[str, Any], desafio: bytes
+) -> Representante:
+    representante = obter_representante_da_identidade(
+        sessao, identidade_id, travar=True
+    )
+    registrada = buscar_credencial(sessao, representante.id)
+    raw_id = credencial.get("rawId")
+    if registrada is None or not isinstance(raw_id, str):
+        raise PasskeyRecusada()
+    try:
+        credential_id = base64url_to_bytes(raw_id)
+    except ValueError as erro:
+        raise PasskeyRecusada() from erro
+    if not hmac.compare_digest(credential_id, registrada.credential_id):
+        raise PasskeyRecusada()
+    config = obter_configuracao()
+    try:
+        verificada = verify_authentication_response(
+            credential=credencial,
+            expected_challenge=desafio,
+            expected_rp_id=config.webauthn_rp_id,
+            expected_origin=config.webauthn_origin,
+            credential_public_key=registrada.chave_publica,
+            credential_current_sign_count=registrada.sign_count,
+            require_user_verification=True,
+        )
+    except WebAuthnException as erro:
+        raise PasskeyRecusada() from erro
+    registrada.sign_count = verificada.new_sign_count
+    sessao.flush()
+    return representante
+
+
+def entrar_com_totp(
+    sessao: Session, identidade_id: UUID | None, codigo: str
+) -> ResultadoLoginTotp:
+    """Erro volta como resultado, não exceção, para a falha contada sobreviver
+    ao commit. CNPJ sem TOTP responde igual a código errado e não conta."""
+    if identidade_id is None:
+        return ResultadoLoginTotp(None, "codigo_invalido")
+    representante = obter_representante_da_identidade(
+        sessao, identidade_id, travar=True
+    )
+    segredo = representante.totp_segredo_cifrado
+    if representante.totp_confirmado_em is None or segredo is None:
+        return ResultadoLoginTotp(None, "codigo_invalido")
+    agora = datetime.now(UTC)
+    if (
+        representante.totp_bloqueado_ate is not None
+        and representante.totp_bloqueado_ate > agora
+    ):
+        return ResultadoLoginTotp(None, "bloqueado")
+    passo = verificar_codigo_totp(segredo, codigo, representante.totp_ultimo_passo)
+    if passo is not None:
+        representante.totp_ultimo_passo = passo
+        representante.totp_falhas = 0
+        representante.totp_bloqueado_ate = None
+        sessao.flush()
+        return ResultadoLoginTotp(representante, None)
+    representante.totp_falhas += 1
+    if representante.totp_falhas >= TOTP_MAX_FALHAS:
+        representante.totp_bloqueado_ate = agora + TOTP_BLOQUEIO
+        representante.totp_falhas = 0
+        sessao.flush()
+        return ResultadoLoginTotp(None, "bloqueado")
+    sessao.flush()
+    return ResultadoLoginTotp(None, "codigo_invalido")
 
 
 def criar_usuario_pagador(
