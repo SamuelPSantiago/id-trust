@@ -18,11 +18,13 @@ from app.core.seguranca import (
     UsuarioSessao,
     encerrar_sessao,
     exigir_papel,
+    iniciar_sessao,
     iniciar_sessao_representante,
     obter_cadastro_em_andamento,
 )
 from app.modulos.autenticacao import servico
 from app.modulos.autenticacao.esquemas import (
+    CadastroPagadorEntrada,
     CodigoTotpEntrada,
     CredencialEntrada,
     ElevacaoOpcoesEntrada,
@@ -31,12 +33,19 @@ from app.modulos.autenticacao.esquemas import (
     ElevacaoTotpSaida,
     LoginOpcoesEntrada,
     LoginOpcoesSaida,
+    LoginPagadorEntrada,
+    LoginPagadorSaida,
     LoginTotpEntrada,
     LoginTotpSaida,
+    SessaoPagadorSaida,
     SessaoSaida,
     TotpRegistroSaida,
 )
-from app.modulos.autenticacao.modelos import AcaoSensivel, Representante
+from app.modulos.autenticacao.modelos import (
+    AcaoSensivel,
+    Representante,
+    UsuarioPagador,
+)
 from app.modulos.identidade import servico as identidade_servico
 
 router = APIRouter(prefix="/autenticacao", tags=["autenticacao"])
@@ -44,6 +53,9 @@ router = APIRouter(prefix="/autenticacao", tags=["autenticacao"])
 CadastroDesteNavegador = Annotated[UUID, Depends(obter_cadastro_em_andamento)]
 RepresentanteLogado = Annotated[
     UsuarioSessao, Depends(exigir_papel(PapelSessao.representante))
+]
+UsuarioPagadorLogado = Annotated[
+    UsuarioSessao, Depends(exigir_papel(PapelSessao.usuario_pagador))
 ]
 
 
@@ -247,3 +259,53 @@ def elevar_com_totp(
             else None
         ),
     )
+
+
+def abrir_sessao_pagador(
+    request: Request, sessao: Session, usuario: UsuarioPagador
+) -> SessaoPagadorSaida:
+    iniciar_sessao(request, PapelSessao.usuario_pagador, usuario.id)
+    return descrever_sessao_pagador(sessao, usuario.id)
+
+
+def descrever_sessao_pagador(sessao: Session, usuario_id: UUID) -> SessaoPagadorSaida:
+    usuario, pagador = servico.obter_usuario_pagador(sessao, usuario_id)
+    return SessaoPagadorSaida(
+        pagador_id=pagador.id, cnpj=pagador.cnpj, nome=pagador.nome, email=usuario.email
+    )
+
+
+@router.post("/pagador/cadastro", response_model=SessaoPagadorSaida, status_code=201)
+def cadastrar_pagador(
+    dados: CadastroPagadorEntrada, request: Request, sessao: SessaoBanco
+) -> SessaoPagadorSaida:
+    usuario = servico.cadastrar_pagador(
+        sessao, dados.cnpj, dados.nome, dados.email, dados.senha
+    )
+    return abrir_sessao_pagador(request, sessao, usuario)
+
+
+@router.post("/pagador/login", response_model=LoginPagadorSaida)
+def entrar_pagador(
+    dados: LoginPagadorEntrada, request: Request, sessao: SessaoBanco
+) -> LoginPagadorSaida:
+    resultado = servico.entrar_pagador(sessao, dados.email, dados.senha)
+    if resultado.usuario is None:
+        return LoginPagadorSaida(
+            autenticado=False,
+            motivo=resultado.motivo,
+            bloqueado_ate=resultado.bloqueado_ate,
+            sessao=None,
+        )
+    return LoginPagadorSaida(
+        autenticado=True,
+        motivo=None,
+        sessao=abrir_sessao_pagador(request, sessao, resultado.usuario),
+    )
+
+
+@router.get("/pagador/sessao", response_model=SessaoPagadorSaida)
+def obter_sessao_pagador(
+    sessao: SessaoBanco, usuario: UsuarioPagadorLogado
+) -> SessaoPagadorSaida:
+    return descrever_sessao_pagador(sessao, usuario.usuario_id)

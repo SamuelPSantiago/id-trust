@@ -2,10 +2,11 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from app.core.documentos import cnpj_valido
 from app.modulos.autenticacao.modelos import AcaoSensivel, FatorAutenticacao
+from app.modulos.identidade.esquemas import VALIDADOR_EMAIL
 
 
 class CredencialEntrada(BaseModel):
@@ -79,3 +80,38 @@ class LoginTotpSaida(BaseModel):
     motivo: Literal["codigo_invalido", "bloqueado"] | None
     bloqueado_ate: datetime | None = None
     sessao: SessaoSaida | None
+
+
+class CadastroPagadorEntrada(LoginOpcoesEntrada):
+    nome: str = Field(min_length=2, max_length=200)
+    email: str = Field(max_length=254)
+    senha: str = Field(min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def validar_email(cls, valor: str) -> str:
+        # A mensagem do EmailStr pode repetir trechos do valor enviado.
+        try:
+            return VALIDADOR_EMAIL.validate_python(valor).lower()
+        except ValidationError as erro:
+            raise ValueError("E-mail inválido") from erro
+
+
+class LoginPagadorEntrada(BaseModel):
+    email: str = Field(max_length=254)
+    senha: str = Field(min_length=1, max_length=128)
+
+
+class SessaoPagadorSaida(BaseModel):
+    papel: Literal["usuario_pagador"] = "usuario_pagador"
+    pagador_id: UUID
+    cnpj: str
+    nome: str
+    email: str
+
+
+class LoginPagadorSaida(BaseModel):
+    autenticado: bool
+    motivo: Literal["credenciais_invalidas", "bloqueado"] | None
+    bloqueado_ate: datetime | None = None
+    sessao: SessaoPagadorSaida | None
