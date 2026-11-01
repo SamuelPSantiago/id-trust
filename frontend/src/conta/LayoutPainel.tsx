@@ -14,16 +14,15 @@ import { cn } from '../compartilhado/ui/utils';
 import { useSair, useSessaoRepresentante } from './useAcesso';
 import { useCadastroEmAndamento } from './useCadastroIdentidade';
 
-type ItemNav =
-  | { tipo: 'link'; para: string; rotulo: string; Icone: ComponentType<IconeProps>; fim?: boolean }
-  | { tipo: 'grupo'; rotulo: string };
-
-const NAVEGACAO: ItemNav[] = [
-  { tipo: 'grupo', rotulo: 'Empresa' },
-  { tipo: 'link', para: '/painel', rotulo: 'Início', Icone: IconeEmpresa, fim: true },
-  { tipo: 'link', para: '/painel/identidade', rotulo: 'Identidade', Icone: IconeEscudo },
-  { tipo: 'grupo', rotulo: 'Conexões' },
-  { tipo: 'link', para: '/painel/integracoes', rotulo: 'Integrações', Icone: IconeTroca },
+const NAVEGACAO: {
+  para: string;
+  rotulo: string;
+  Icone: ComponentType<IconeProps>;
+  fim?: boolean;
+}[] = [
+  { para: '/painel', rotulo: 'Início', Icone: IconeEmpresa, fim: true },
+  { para: '/painel/identidade', rotulo: 'Identidade', Icone: IconeEscudo },
+  { para: '/painel/integracoes', rotulo: 'Integrações', Icone: IconeTroca },
 ];
 
 // Mesmo shell do mypockt (components/sidebar): sidebar fixa no desktop, deslizante no celular.
@@ -93,35 +92,29 @@ export function LayoutPainel() {
         </div>
 
         <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-3">
-          {NAVEGACAO.map((item, i) =>
-            item.tipo === 'grupo' ? (
-              <div key={item.rotulo} className={cn('px-3 pb-1.5', i === 0 ? 'pt-1' : 'pt-5')}>
-                <span className="text-sidebar-muted/80 text-[12px] font-medium">{item.rotulo}</span>
-              </div>
-            ) : (
-              <NavLink
-                key={item.para}
-                to={item.para}
-                end={item.fim}
-                onClick={() => setMenuAberto(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'ic-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] transition-all',
-                    isActive
-                      ? 'bg-primary/10 text-primary font-semibold'
-                      : 'text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground font-medium',
-                  )
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <item.Icone className={cn('size-5 shrink-0', !isActive && 'icone-mono')} />
-                    <span className="flex-1">{item.rotulo}</span>
-                  </>
-                )}
-              </NavLink>
-            ),
-          )}
+          {NAVEGACAO.map((item) => (
+            <NavLink
+              key={item.para}
+              to={item.para}
+              end={item.fim}
+              onClick={() => setMenuAberto(false)}
+              className={({ isActive }) =>
+                cn(
+                  'ic-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] transition-all',
+                  isActive
+                    ? 'bg-primary/10 text-primary font-semibold'
+                    : 'text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground font-medium',
+                )
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <item.Icone className={cn('size-5 shrink-0', !isActive && 'icone-mono')} />
+                  <span className="flex-1">{item.rotulo}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="border-sidebar-border mx-3 mb-3 grid gap-1 border-t pt-3">
@@ -129,7 +122,10 @@ export function LayoutPainel() {
             <span className="bg-primary/20 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
               {inicial}
             </span>
-            <span className="text-sidebar-muted flex-1 truncate text-xs" title={razao_social}>
+            <span
+              className="text-sidebar-muted min-w-0 flex-1 truncate text-xs"
+              title={razao_social}
+            >
               {razao_social}
             </span>
           </div>
