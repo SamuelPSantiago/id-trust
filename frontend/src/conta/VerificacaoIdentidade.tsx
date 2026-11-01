@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import {
   IconeAprovado,
   IconeAtualizar,
@@ -8,6 +9,7 @@ import {
   IconeEscudo,
   IconeRelogio,
   IconeReprovado,
+  IconeSetaDireita,
 } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
@@ -75,7 +77,7 @@ function IconeResultado({ resultado }: { resultado: ResultadoVerificacao | null 
   }
 }
 
-function ListaCamadas({ camadas }: { camadas: CamadaSaida[] }) {
+export function ListaCamadas({ camadas }: { camadas: CamadaSaida[] }) {
   return (
     <ul className="divide-y">
       {camadas.map(({ camada, resultado, fonte, verificada_em }) => (
@@ -298,6 +300,14 @@ function DesfechoAtiva({ ativadaEm }: { ativadaEm: string | null }) {
           vincular a sua empresa.
         </CardDescription>
       </CardHeader>
+      <CardFooter className="border-t">
+        <Button asChild>
+          <Link to="/painel">
+            Ir para o painel
+            <IconeSetaDireita />
+          </Link>
+        </Button>
+      </CardFooter>
     </Card>
   );
 }
