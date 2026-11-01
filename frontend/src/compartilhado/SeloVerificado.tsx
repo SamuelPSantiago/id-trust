@@ -1,7 +1,7 @@
 import { IconeEscudo } from './icones/icones';
 import { cn } from './ui/utils';
 
-// Declarado aqui para que compartilhado/ não dependa de fornecedor/ (o pagador também usa o selo).
+// Declarado aqui para que compartilhado/ não dependa de conta/.
 export type StatusIdentidade = 'em_verificacao' | 'ativa' | 'em_revisao' | 'suspensa';
 
 interface Props {

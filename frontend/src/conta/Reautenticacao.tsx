@@ -95,7 +95,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
             <AlertDescription>Sua sessão terminou. Entre de novo.</AlertDescription>
           </Alert>
           <Button asChild variant="link" className="justify-self-start px-0">
-            <Link to="/fornecedor/entrar">Entrar no portal</Link>
+            <Link to="/entrar">Entrar no portal</Link>
           </Button>
         </CardContent>
       ) : sessao.fator === 'passkey' ? (

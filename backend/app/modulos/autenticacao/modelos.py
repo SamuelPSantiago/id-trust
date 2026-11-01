@@ -18,19 +18,6 @@ class FatorAutenticacao(StrEnum):
     totp = "totp"
 
 
-class UsuarioPagador(Base):
-    __tablename__ = "usuario_pagador"
-
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    pagador_id: Mapped[UUID] = mapped_column(ForeignKey("pagador.id"))
-    email: Mapped[str] = mapped_column(String(254), unique=True)
-    senha_hash: Mapped[str] = mapped_column(String(255))
-    senha_falhas: Mapped[int] = mapped_column(default=0, server_default="0")
-    senha_bloqueado_ate: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True)
-    )
-
-
 class Representante(Base):
     __tablename__ = "representante"
 
