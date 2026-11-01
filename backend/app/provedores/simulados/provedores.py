@@ -23,9 +23,9 @@ from app.provedores.simulados.cenarios import (
     PROVA_DE_VIDA_AUTORIZADA,
 )
 
-FONTE_CNPJ = "Receita Federal: situação cadastral e QSA (simulado)"
-FONTE_PROVA_DE_VIDA = "gov.br prova de vida (simulado)"
-FONTE_TITULARIDADE = "DICT/PSP: titularidade da conta (simulado)"
+FONTE_CNPJ = "Receita Federal: situação cadastral e QSA"
+FONTE_PROVA_DE_VIDA = "gov.br prova de vida"
+FONTE_TITULARIDADE = "DICT/PSP: titularidade da conta"
 MOTIVO_PADRAO = "Prova de vida do representante"
 
 
