@@ -15,6 +15,7 @@ MENSAGEM_INDISPONIVEL = (
 )
 CNPJ_SO_DIGITOS = re.compile(r"\d{14}")
 NAO_ENCONTRADO = {HTTPStatus.NOT_FOUND, HTTPStatus.BAD_REQUEST}
+CAMPOS_TEXTO = ("cnpj", "razao_social", "descricao_situacao_cadastral")
 
 logger = logging.getLogger("idtrust")
 
@@ -41,8 +42,10 @@ class ConsultaCnpjBrasilApi:
             raise registrar_falha(cnpj, f"HTTP {resposta.status_code}")
         try:
             payload = resposta.json()
-            if not isinstance(payload, dict):
-                raise TypeError("payload não é um objeto JSON")
+            if not isinstance(payload, dict) or not all(
+                isinstance(payload.get(campo), str) for campo in CAMPOS_TEXTO
+            ):
+                raise TypeError("payload fora do formato da BrasilAPI")
             return ler_cnpj_brasilapi(payload, FONTE_CNPJ_BRASILAPI)
         except (ValueError, KeyError, TypeError) as erro:
             raise registrar_falha(cnpj, type(erro).__name__) from erro
