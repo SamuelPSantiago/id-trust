@@ -12,6 +12,7 @@ import {
 } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
+import { BOTAO_TELA_CHEIA } from '../compartilhado/TelaCheia';
 import { Alert, AlertDescription, AlertTitle } from '../compartilhado/ui/alert';
 import { Button } from '../compartilhado/ui/button';
 import {
@@ -24,6 +25,7 @@ import {
 } from '../compartilhado/ui/card';
 import { Input } from '../compartilhado/ui/input';
 import { Label } from '../compartilhado/ui/label';
+import { Modal } from '../compartilhado/ui/modal';
 import { RadioGroup, RadioGroupItem } from '../compartilhado/ui/radio-group';
 import type { CadastroIdentidade } from './useCadastroIdentidade';
 import {
@@ -157,7 +159,7 @@ function BotaoNovaTentativa({ rotulo, erro, enviando, onClick }: PropsBotaoNovaT
   return (
     <div className="grid gap-3">
       {erro && <MensagemErro erro={erro} />}
-      <Button onClick={onClick} disabled={enviando} className="justify-self-start">
+      <Button onClick={onClick} disabled={enviando} className={BOTAO_TELA_CHEIA}>
         <IconeAtualizar />
         {rotulo}
       </Button>
@@ -304,7 +306,7 @@ function FormularioConta({
             A conta precisa estar em nome de {razaoSocial}. Se não estiver, a identidade vai para
             revisão até você cadastrar uma conta em nome do CNPJ.
           </p>
-          <Button type="submit" disabled={enviando} className="self-end">
+          <Button type="submit" disabled={enviando} className={BOTAO_TELA_CHEIA}>
             {enviando ? 'Enviando…' : 'Cadastrar conta'}
           </Button>
         </CardFooter>
@@ -315,7 +317,7 @@ function FormularioConta({
 
 function DesfechoAtiva() {
   return (
-    <Button asChild className="justify-self-start">
+    <Button asChild className={BOTAO_TELA_CHEIA}>
       <Link to="/painel">
         Ir para o painel
         <IconeSetaDireita />
@@ -357,7 +359,6 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
   const provaDeVida = useFazerProvaDeVida(cadastro.id);
   const cadastrar = useCadastrarContaInicial(cadastro.id);
   const refazerEmpresa = useRefazerEmpresa(cadastro.id);
-  // Conta reprovada: o formulário só volta, limpo, quando o representante pede outra tentativa.
   const [trocandoConta, setTrocandoConta] = useState(false);
 
   // 2. Handlers
@@ -377,6 +378,11 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
     provaDeVida.reset();
     refazerEmpresa.reset();
     cadastrar.mutate(conta, { onSuccess: () => setTrocandoConta(false) });
+  }
+
+  function handleFecharModalConta() {
+    cadastrar.reset();
+    setTrocandoConta(false);
   }
 
   // 4. Render
@@ -420,13 +426,9 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
           onFazer={handleFazerProvaDeVida}
         />
       );
-    } else if (resultadoDe('titularidade') === 'reprovada' && !trocandoConta) {
-      proximo = (
-        <BotaoNovaTentativa rotulo="Cadastrar outra conta" onClick={() => setTrocandoConta(true)} />
-      );
     } else if (resultadoDe('titularidade') !== 'aprovada') {
       etapa = 'conta';
-      proximo = (
+      const formulario = (
         <FormularioConta
           razaoSocial={cadastro.razao_social}
           erro={cadastrar.error}
@@ -435,6 +437,23 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
           onEnviar={handleCadastrarConta}
         />
       );
+      // Conta reprovada: o formulário volta num modal, limpo, quando o representante pede.
+      proximo =
+        resultadoDe('titularidade') === 'reprovada' ? (
+          <>
+            <BotaoNovaTentativa
+              rotulo="Cadastrar outra conta"
+              onClick={() => setTrocandoConta(true)}
+            />
+            {trocandoConta && (
+              <Modal rotulo="Cadastrar outra conta" onFechar={handleFecharModalConta}>
+                {formulario}
+              </Modal>
+            )}
+          </>
+        ) : (
+          formulario
+        );
     }
   }
   const erroSemEtapa =
@@ -453,7 +472,7 @@ export function VerificacaoIdentidade({ cadastro }: { cadastro: CadastroIdentida
         </CardContent>
       </Card>
       {erroSemEtapa && <MensagemErro erro={erroSemEtapa} />}
-      {status === 'em_revisao' && !trocandoConta && <DesfechoEmRevisao camadas={camadas} />}
+      {status === 'em_revisao' && <DesfechoEmRevisao camadas={camadas} />}
       {proximo}
     </div>
   );

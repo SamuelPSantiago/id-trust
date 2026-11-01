@@ -425,6 +425,21 @@ export function IconeReprovado(props: IconeProps) {
   );
 }
 
+export function IconeFechar(props: IconeProps) {
+  return (
+    <Icone nome="fechar" {...props}>
+      <path className="t4 a-pop" d="M8 32A24 24 0 1 0 56 32A24 24 0 1 0 8 32Z" />
+      <path
+        className="s1"
+        fill="none"
+        strokeWidth="6.5"
+        strokeLinecap="round"
+        d="M23 23L41 41M41 23L23 41"
+      />
+    </Icone>
+  );
+}
+
 export function IconeAlerta(props: IconeProps) {
   return (
     <IconeCirculoStatus nome="alerta" {...props}>
