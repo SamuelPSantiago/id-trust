@@ -824,7 +824,7 @@ function Duvidas() {
                 <span className="text-sm font-semibold text-primary tabular-nums">
                   {String(i + 1).padStart(2, '0')}.
                 </span>
-                <span className="flex-1 text-lg font-medium transition-colors group-hover:text-primary">
+                <span className="flex-1 text-lg font-medium">
                   {p}
                 </span>
                 <span
