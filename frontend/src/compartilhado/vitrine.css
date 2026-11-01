@@ -1,13 +1,14 @@
 /* Animações da vitrine e do painel do formulário, adaptadas do auth-showcase do mypockt. */
 .vitrine {
-  --vt-bg: #eaf7fd;
+  /* Tons derivados de --primary para acompanhar a cor da marca. */
+  --vt-bg: color-mix(in srgb, var(--primary) 7%, white);
   --vt-surface: #ffffff;
   --vt-surface-border: rgba(255, 255, 255, 0.9);
-  --vt-shadow: 0 18px 40px -18px rgba(8, 94, 138, 0.3);
-  --vt-grid: #bfe6f5;
-  --vt-control: #d3e4ec;
+  --vt-shadow: 0 18px 40px -18px color-mix(in srgb, var(--primary) 30%, transparent);
+  --vt-grid: color-mix(in srgb, var(--primary) 22%, white);
+  --vt-control: color-mix(in srgb, var(--primary) 14%, white);
   --vt-control-fg: #5b6b7a;
-  --vt-dot: #cfe3ec;
+  --vt-dot: color-mix(in srgb, var(--primary) 16%, white);
   background:
     radial-gradient(var(--vt-dot) 1px, transparent 1px) 0 0 / 18px 18px,
     var(--vt-bg);
