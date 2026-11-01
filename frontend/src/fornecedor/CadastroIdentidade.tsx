@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ExternalLink, Mail, RotateCw, Smartphone } from 'lucide-react';
 import { ErroApi } from '../compartilhado/api';
 import { MensagemErro } from '../compartilhado/MensagemErro';
+import { SeloVerificado } from '../compartilhado/SeloVerificado';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
 import { Button } from '../compartilhado/ui/button';
@@ -325,7 +326,12 @@ export function CadastroIdentidade() {
     <div className="mx-auto max-w-xl space-y-6">
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight">Criar a identidade da empresa</h1>
-        {cadastro && <p className="text-muted-foreground font-medium">{cadastro.razao_social}</p>}
+        {cadastro && (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-muted-foreground font-medium">{cadastro.razao_social}</p>
+            <SeloVerificado status={cadastro.status} />
+          </div>
+        )}
       </div>
       {cadastro === null ? (
         <FormularioCadastro />
