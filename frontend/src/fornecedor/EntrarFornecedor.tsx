@@ -23,10 +23,15 @@ import {
   type MotivoLoginTotp,
 } from './useAcesso';
 
-const MENSAGENS_MOTIVO: Record<MotivoLoginTotp, string> = {
-  codigo_invalido: 'CNPJ ou código inválido.',
-  bloqueado: 'Muitas tentativas. Tente de novo em 15 minutos.',
-};
+function mensagemDoMotivo(motivo: MotivoLoginTotp, bloqueadoAte: string | null): string {
+  if (motivo === 'codigo_invalido') return 'CNPJ ou código inválido.';
+  if (!bloqueadoAte) return 'Muitas tentativas. Tente de novo mais tarde.';
+  const horario = new Date(bloqueadoAte).toLocaleTimeString('pt-BR', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `Muitas tentativas. Tente de novo a partir das ${horario}.`;
+}
 
 export function EntrarFornecedor() {
   // 1. Hooks
@@ -165,7 +170,9 @@ export function EntrarFornecedor() {
               </div>
               {motivo && (
                 <Alert variant="destructive">
-                  <AlertDescription>{MENSAGENS_MOTIVO[motivo]}</AlertDescription>
+                  <AlertDescription>
+                    {mensagemDoMotivo(motivo, entrarComTotp.data?.bloqueado_ate ?? null)}
+                  </AlertDescription>
                 </Alert>
               )}
               {entrarComTotp.error && <MensagemErro erro={entrarComTotp.error} />}

@@ -31,6 +31,7 @@ export type MotivoLoginTotp = 'codigo_invalido' | 'bloqueado';
 export interface LoginTotp {
   autenticado: boolean;
   motivo: MotivoLoginTotp | null;
+  bloqueado_ate: string | null;
   sessao: SessaoRepresentante | null;
 }
 

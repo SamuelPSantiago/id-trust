@@ -117,6 +117,10 @@ export function ProtecaoAcesso({ cadastro }: Props) {
                 <p className="font-mono text-base tracking-wider">{agruparSegredo(totp.segredo)}</p>
               </div>
             </div>
+            <p className="text-muted-foreground text-sm">
+              Esta chave substitui qualquer outra gerada antes para este cadastro. Se você já tinha
+              lido um QR code, leia este de novo no app.
+            </p>
             <div className="grid gap-2">
               <Label htmlFor="codigo-totp">Código de 6 dígitos do app</Label>
               <Input

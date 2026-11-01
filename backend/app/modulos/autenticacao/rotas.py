@@ -158,7 +158,12 @@ def entrar_com_totp(
         sessao, identidade.id if identidade else None, dados.codigo
     )
     if resultado.representante is None:
-        return LoginTotpSaida(autenticado=False, motivo=resultado.motivo, sessao=None)
+        return LoginTotpSaida(
+            autenticado=False,
+            motivo=resultado.motivo,
+            bloqueado_ate=resultado.bloqueado_ate,
+            sessao=None,
+        )
     return LoginTotpSaida(
         autenticado=True,
         motivo=None,

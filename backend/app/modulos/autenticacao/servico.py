@@ -111,6 +111,7 @@ class PasskeyRecusada(ErroDominio):
 class ResultadoLoginTotp:
     representante: Representante | None
     motivo: Literal["codigo_invalido", "bloqueado"] | None
+    bloqueado_ate: datetime | None = None
 
 
 def criar_representante(
@@ -345,7 +346,7 @@ def entrar_com_totp(
     sessao: Session, identidade_id: UUID | None, codigo: str
 ) -> ResultadoLoginTotp:
     """Erro volta como resultado, não exceção, para a falha contada sobreviver
-    ao commit. CNPJ sem TOTP responde igual a código errado e não conta."""
+    ao commit."""
     if identidade_id is None:
         return ResultadoLoginTotp(None, "codigo_invalido")
     representante = obter_representante_da_identidade(
@@ -359,7 +360,7 @@ def entrar_com_totp(
         representante.totp_bloqueado_ate is not None
         and representante.totp_bloqueado_ate > agora
     ):
-        return ResultadoLoginTotp(None, "bloqueado")
+        return ResultadoLoginTotp(None, "bloqueado", representante.totp_bloqueado_ate)
     passo = verificar_codigo_totp(segredo, codigo, representante.totp_ultimo_passo)
     if passo is not None:
         representante.totp_ultimo_passo = passo
@@ -372,7 +373,7 @@ def entrar_com_totp(
         representante.totp_bloqueado_ate = agora + TOTP_BLOQUEIO
         representante.totp_falhas = 0
         sessao.flush()
-        return ResultadoLoginTotp(None, "bloqueado")
+        return ResultadoLoginTotp(None, "bloqueado", representante.totp_bloqueado_ate)
     sessao.flush()
     return ResultadoLoginTotp(None, "codigo_invalido")
 

@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
@@ -51,4 +52,5 @@ class LoginOpcoesSaida(BaseModel):
 class LoginTotpSaida(BaseModel):
     autenticado: bool
     motivo: Literal["codigo_invalido", "bloqueado"] | None
+    bloqueado_ate: datetime | None = None
     sessao: SessaoSaida | None
