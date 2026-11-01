@@ -25,9 +25,9 @@ import fotoContato from '../assets/fotos/contato.webp';
 
 // Inspirada na LP do mypockt: pílulas, entrada palavra a palavra, cenas animadas e fade-up no scroll.
 
-// shortcut: a cor primária (#26BFE2) e os tons dos ícones ficam presos à LP; quando o token global
-// --primary for #26BFE2, dá para tirar este estilo e herdar o do tema.
-const PRIMARIA = '#26bfe2';
+// shortcut: a cor primária (#1FA6C4) e os tons dos ícones ficam presos à LP; quando o token global
+// --primary for #1FA6C4, dá para tirar este estilo e herdar o do tema.
+const PRIMARIA = '#1fa6c4';
 const TONS_MARCA = {
   '--primary': PRIMARIA,
   '--ic-1': PRIMARIA,
@@ -154,7 +154,7 @@ function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
     <Button
       asChild
       size="lg"
-      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_rgba(38,191,226,0.7)]"
+      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_rgba(31,166,196,0.7)]"
     >
       <Link to={to}>
         {children}
@@ -230,8 +230,8 @@ function Hero() {
           className="landing-enter text-muted-foreground mx-auto mb-8 max-w-xl text-base leading-relaxed sm:text-lg"
           style={delay(450)}
         >
-          Empresa, sócio, prova de vida e conta bancária conferidos na origem. O seu contas a pagar
-          só paga quem é quem diz ser, e nenhuma troca de conta passa sem prova.
+          Empresa, sócio e conta conferidos na origem.
+          <br /> Pague só quem é quem diz ser.
         </p>
         <div
           className="landing-enter flex flex-col items-center justify-center gap-3 sm:flex-row"
@@ -804,7 +804,7 @@ function Duvidas() {
           </div>
           <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
             <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_rgba(38,191,226,0.8)]" />
+              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_rgba(31,166,196,0.8)]" />
               {/* Recorta só os lados e a base, para a cabeça passar do quadro */}
               <div className="absolute inset-0 [clip-path:inset(-45%_0_0_0_round_0_0_1.5rem_1.5rem)]">
                 <img
