@@ -301,48 +301,51 @@ function IlustracaoTroca() {
           </div>
         </div>
       </div>
-      <div className="absolute top-[196px] left-[60px] flex w-[110px] flex-col items-center">
-        <div className="relative">
-          <span
-            className="vt-pulse-ring bg-brand absolute inset-0 rounded-[28%] opacity-0"
-            style={atraso(1.2)}
-          />
-          <div
-            className="vt-anim vt-pop relative grid size-[92px] place-items-center rounded-[28%] border-4 border-[var(--vt-surface-border)] text-white"
-            style={{
-              background: 'linear-gradient(135deg, #38BDF8, #0A78A8)',
-              boxShadow: '0 18px 34px -14px #0A78A8',
-              ...atraso(0.6),
-            }}
-          >
-            <Fingerprint className="size-11" strokeWidth={2} />
-          </div>
-        </div>
-        <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(0.8)}>
-          Passkey
-        </p>
-      </div>
-      <p
-        className="vt-anim vt-fade-up text-muted-foreground absolute top-[230px] left-[192px] text-sm font-medium"
-        style={atraso(0.9)}
-      >
-        ou
-      </p>
-      <div className="absolute top-[208px] left-[234px] flex flex-col items-center">
-        <div className="flex gap-1.5">
-          {CODIGO.split('').map((digito, i) => (
+      {/* Passkey, "ou" e código numa linha centralizada, alinhados pelo meio do bloco da passkey. */}
+      <div className="absolute inset-x-0 top-[196px] flex items-start justify-center gap-5">
+        <div className="flex flex-col items-center">
+          <div className="relative">
             <span
-              key={i}
-              className="vt-anim vt-pop grid h-[50px] w-[38px] place-items-center rounded-xl border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] font-mono text-[22px] font-semibold shadow-[var(--vt-shadow)]"
-              style={atraso(1 + i * 0.12)}
+              className="vt-hub-pulse border-brand/70 absolute inset-0 rounded-[28%] border-2"
+              style={atraso(1.2)}
+            />
+            <div
+              className="vt-anim vt-pop relative grid size-[92px] place-items-center rounded-[28%] border-4 border-[var(--vt-surface-border)] text-white"
+              style={{
+                background: 'linear-gradient(135deg, #38BDF8, #0A78A8)',
+                boxShadow: '0 18px 34px -14px #0A78A8',
+                ...atraso(0.6),
+              }}
             >
-              {digito}
-            </span>
-          ))}
+              <Fingerprint className="size-11" strokeWidth={2} />
+            </div>
+          </div>
+          <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(0.8)}>
+            Passkey
+          </p>
         </div>
-        <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(1.1)}>
-          Código do autenticador
+        <p
+          className="vt-anim vt-fade-up text-muted-foreground mt-[36px] text-sm font-medium"
+          style={atraso(0.9)}
+        >
+          ou
         </p>
+        <div className="mt-[21px] flex flex-col items-center">
+          <div className="flex gap-1.5">
+            {CODIGO.split('').map((digito, i) => (
+              <span
+                key={i}
+                className="vt-anim vt-pop grid h-[50px] w-[38px] place-items-center rounded-xl border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] font-mono text-[22px] font-semibold shadow-[var(--vt-shadow)]"
+                style={atraso(1 + i * 0.12)}
+              >
+                {digito}
+              </span>
+            ))}
+          </div>
+          <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(1.1)}>
+            Código do autenticador
+          </p>
+        </div>
       </div>
       <div className="absolute inset-x-0 top-[340px] flex justify-center">
         <span
