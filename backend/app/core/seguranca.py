@@ -66,6 +66,20 @@ def obter_usuario_sessao(request: Request) -> UsuarioSessao:
         raise NaoAutenticado("Sessão ausente ou expirada.") from erro
 
 
+CHAVE_CADASTRO = "cadastro_identidade_id"
+
+
+def marcar_cadastro_em_andamento(request: Request, identidade_id: UUID) -> None:
+    request.session[CHAVE_CADASTRO] = str(identidade_id)
+
+
+def obter_cadastro_em_andamento(request: Request) -> UUID:
+    try:
+        return UUID(request.session[CHAVE_CADASTRO])
+    except (KeyError, ValueError, TypeError) as erro:
+        raise SemPermissao("Este cadastro não foi iniciado neste navegador.") from erro
+
+
 def exigir_papel(papel: PapelSessao) -> Callable[[Request], UsuarioSessao]:
     def verificar_papel(request: Request) -> UsuarioSessao:
         usuario = obter_usuario_sessao(request)

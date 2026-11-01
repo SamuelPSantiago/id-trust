@@ -7,6 +7,8 @@ export function LayoutFornecedor() {
         <Link to="/">Id Trust</Link>
         <span>·</span>
         <span>Portal do fornecedor</span>
+        <span>·</span>
+        <Link to="/caixa-de-saida">Caixa de saída</Link>
       </header>
       <main>
         <Outlet />
