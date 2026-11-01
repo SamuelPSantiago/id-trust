@@ -20,8 +20,8 @@ export function SeloVerificado({ status, className }: Props) {
         className,
       )}
     >
-      <IconeEscudo className="icone-sucesso size-4" />
-      Verificado pelo Id Trust
+      <IconeEscudo className="icone-sucesso size-3.5" aria-hidden />
+      Verificado pelo ID trust
     </span>
   );
 }

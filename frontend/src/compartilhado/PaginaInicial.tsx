@@ -11,7 +11,7 @@ import {
   IconeEmail,
   IconeEmpresa,
   IconeEscudo,
-  IconeProvaDeVida,
+  IconeRosto,
   IconeSetaBaixo,
   IconeSetaDireita,
   IconeSocios,
@@ -259,7 +259,7 @@ function Hero() {
 const CAMADAS = [
   { titulo: 'Empresa ativa na Receita', detalhe: 'CNPJ 11.222.333/0001-81', Icone: IconeEmpresa },
   { titulo: 'CPF no quadro societário', detalhe: 'ANA SOUZA · ***456789**', Icone: IconeSocios },
-  { titulo: 'Prova de vida', detalhe: 'Biometria facial autorizada', Icone: IconeProvaDeVida },
+  { titulo: 'Prova de vida', detalhe: 'Biometria facial autorizada', Icone: IconeRosto },
   { titulo: 'Titularidade da conta', detalhe: 'Chave Pix do próprio CNPJ', Icone: IconeCarteira },
 ];
 // 0 parado, 1–4 uma camada aprovada por passo, 5–7 identidade ativa
@@ -376,7 +376,7 @@ const PASSOS = [
     titulo: 'Passe pelas 4 camadas',
     texto:
       'Situação na Receita, CPF no QSA, prova de vida e titularidade da conta inicial, cada uma com o seu resultado.',
-    Icone: IconeProvaDeVida,
+    Icone: IconeRosto,
   },
   {
     titulo: 'Reuse em toda a rede',

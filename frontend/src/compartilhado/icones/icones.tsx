@@ -454,45 +454,76 @@ export function IconeCirculo(props: IconeProps) {
   );
 }
 
+// Geometria do UsersIcon do mypockt.
 export function IconeSocios(props: IconeProps) {
   return (
     <Icone nome="socios" {...props}>
-      <g className="a-pop" style={atraso('.08s')}>
-        <path className="t3" d="M35 19A9 9 0 1 0 53 19A9 9 0 1 0 35 19Z" />
-        <path className="t3" d="M30 50A14 14 0 0 1 58 50V52A3 3 0 0 1 55 55H33A3 3 0 0 1 30 52Z" />
+      <g className="a-rise" style={atraso('.1s')}>
+        <path className="t2" d="M35 18A8 8 0 1 0 51 18A8 8 0 1 0 35 18Z" />
+        <path
+          className="t2"
+          d="M38 32.5C40 31.5 41.5 31.3 43 31.3C52 31.3 58 36.5 58 44.5a4 4 0 0 1-4 4H46C46 40 43 35 38 32.5Z"
+        />
       </g>
-      <g className="a-pop">
-        <path className="t1" d="M13 22A11 11 0 1 0 35 22A11 11 0 1 0 13 22Z" />
-        <path className="t2" d="M6 54A18 18 0 0 1 42 54V55A3 3 0 0 1 39 58H9A3 3 0 0 1 6 55Z" />
+      <g className="a-rise">
+        <path className="t1" d="M13.5 20A10.5 10.5 0 1 0 34.5 20A10.5 10.5 0 1 0 13.5 20Z" />
+        <path
+          className="t1"
+          d="M6 52C6 41.5 14 35.5 24 35.5C34 35.5 42 41.5 42 52a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5Z"
+        />
+        <path className="t4" d="M17.6 17A2.4 2.4 0 1 0 22.4 17A2.4 2.4 0 1 0 17.6 17Z" />
       </g>
     </Icone>
   );
 }
 
-export function IconeProvaDeVida(props: IconeProps) {
+// Prova de vida: rosto dentro dos cantos de leitura, os mesmos da logo.
+export function IconeRosto(props: IconeProps) {
   return (
-    <Icone nome="prova-de-vida" {...props}>
+    <Icone nome="rosto" {...props}>
       <path
-        className="s3"
+        className="s2 a-ring"
         fill="none"
         strokeWidth="5"
         strokeLinecap="round"
-        d="M7 20V15A8 8 0 0 1 15 7H20M44 7H49A8 8 0 0 1 57 15V20M57 44V49A8 8 0 0 1 49 57H44M20 57H15A8 8 0 0 1 7 49V44"
+        d="M7 20V14A7 7 0 0 1 14 7H20M44 7H50A7 7 0 0 1 57 14V20M57 44V50A7 7 0 0 1 50 57H44M20 57H14A7 7 0 0 1 7 50V44"
       />
-      <g className="a-pop">
+      <g className="a-pop" style={atraso('.08s')}>
         <path className="t1" d="M16 32A16 16 0 1 0 48 32A16 16 0 1 0 16 32Z" />
         <path
           className="t4"
-          d="M23.5 29A2.5 2.5 0 1 0 28.5 29A2.5 2.5 0 1 0 23.5 29ZM35.5 29A2.5 2.5 0 1 0 40.5 29A2.5 2.5 0 1 0 35.5 29Z"
+          d="M24.3 29A2.4 2.4 0 1 0 29.1 29A2.4 2.4 0 1 0 24.3 29ZM34.9 29A2.4 2.4 0 1 0 39.7 29A2.4 2.4 0 1 0 34.9 29Z"
         />
         <path
           className="s4"
           fill="none"
-          strokeWidth="3.5"
+          strokeWidth="3"
           strokeLinecap="round"
-          d="M25.5 37Q32 42 38.5 37"
+          d="M26 37Q32 42 38 37"
         />
       </g>
+    </Icone>
+  );
+}
+
+// Troca de conta; geometria do ArrowLeftRightIcon do mypockt.
+export function IconeTroca(props: IconeProps) {
+  return (
+    <Icone nome="troca" {...props}>
+      <path
+        className="t1 s1 a-nudge"
+        strokeWidth="4"
+        strokeLinejoin="round"
+        style={{ '--x': '6px' } as CSSProperties}
+        d="M8 15H38V8L57 19.5L38 31V24H8Z"
+      />
+      <path
+        className="t2 s2 a-nudge"
+        strokeWidth="4"
+        strokeLinejoin="round"
+        style={{ '--x': '-6px', '--d': '.08s' } as CSSProperties}
+        d="M56 40H26V33L7 44.5L26 56V49H56Z"
+      />
     </Icone>
   );
 }
