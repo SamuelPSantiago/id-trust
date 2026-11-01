@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router';
 import {
   IconeAlerta,
@@ -438,13 +438,7 @@ const CICLO_SEG = 12;
 type Fase = 'digitando' | 'confirmado';
 
 // Símbolos em volta do celular; o da etapa que a tela mostra acende.
-const SIMBOLOS: {
-  Icone: (p: { className?: string }) => ReactNode;
-  tom?: string;
-  pos: string;
-  grande?: boolean;
-  fase?: Fase;
-}[] = [
+const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   {
     Icone: IconeEscudo,
     tom: 'icone-sucesso',
@@ -584,18 +578,30 @@ function BarraStatus() {
   );
 }
 
-function PalcoSeguranca() {
-  const [ref, tick] = useTicker(450);
-  const passo = tick % CICLO_SEG;
-  const fase: Fase = passo >= 8 ? 'confirmado' : 'digitando';
-  const animando = tick > 0;
+type Simbolo = {
+  Icone: (p: { className?: string }) => ReactNode;
+  tom?: string;
+  pos: string;
+  grande?: boolean;
+  aceso?: boolean;
+};
 
+/** Fundo em degradê, símbolos flutuando e um celular subindo do rodapé. */
+function PalcoCelular({
+  ref,
+  simbolos,
+  children,
+}: {
+  ref: Ref<HTMLDivElement>;
+  simbolos: Simbolo[];
+  children: ReactNode;
+}) {
   return (
     <div
       ref={ref}
       className="from-primary/10 via-primary/[0.04] relative h-[460px] overflow-hidden rounded-[32px] bg-gradient-to-b to-transparent sm:h-[500px]"
     >
-      {SIMBOLOS.map(({ Icone, tom, pos, grande, fase: faseSimbolo }, i) => (
+      {simbolos.map(({ Icone, tom, pos, grande, aceso }, i) => (
         <div key={i} className={cn('absolute z-10', pos)}>
           <div className="landing-pop-in" style={delay(300 + i * 90)}>
             <div
@@ -606,9 +612,7 @@ function PalcoSeguranca() {
                 className={cn(
                   'bg-card flex items-center justify-center rounded-2xl shadow-[0_14px_30px_-12px_rgba(15,23,42,0.35)] ring-1 transition-[transform,box-shadow] duration-500',
                   grande ? 'size-12 sm:size-16' : 'size-10 sm:size-12',
-                  animando && faseSimbolo === fase
-                    ? 'ring-primary/25 scale-110 ring-4'
-                    : 'ring-border/60',
+                  aceso ? 'ring-primary/25 scale-110 ring-4' : 'ring-border/60',
                 )}
               >
                 <Icone className={cn(grande ? 'size-8 sm:size-9' : 'size-6 sm:size-7', tom)} />
@@ -620,11 +624,23 @@ function PalcoSeguranca() {
 
       {/* Celular subindo do rodapé, apagado em degradê em vez de cortado */}
       <div className="absolute top-10 left-1/2 w-[270px] -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_75%,transparent)] sm:w-[290px]">
-        <Celular>
-          <TelaConfirmacao passo={passo} />
-        </Celular>
+        <Celular>{children}</Celular>
       </div>
     </div>
+  );
+}
+
+function PalcoSeguranca() {
+  const [ref, tick] = useTicker(450);
+  const passo = tick % CICLO_SEG;
+  const fase: Fase = passo >= 8 ? 'confirmado' : 'digitando';
+  return (
+    <PalcoCelular
+      ref={ref}
+      simbolos={SIMBOLOS.map((s) => ({ ...s, aceso: tick > 0 && s.fase === fase }))}
+    >
+      <TelaConfirmacao passo={passo} />
+    </PalcoCelular>
   );
 }
 
@@ -698,13 +714,39 @@ const GARANTIAS = [
   'Pagador avisado se a conta mudar',
 ];
 
+// 0 parado, 1–4 uma camada conferida por passo, 5–8 pagamento liberado
+const CICLO_ID = 9;
+
+const SIMBOLOS_ID: (Simbolo & { liberado?: boolean })[] = [
+  {
+    Icone: IconeEscudo,
+    tom: 'icone-sucesso',
+    pos: 'right-[3%] top-[8%] sm:right-[4%]',
+    grande: true,
+    liberado: true,
+  },
+  { Icone: IconeEmpresa, pos: 'left-[3%] top-[4%] sm:left-[4%]' },
+  {
+    Icone: IconeSocios,
+    pos: 'left-[1%] top-[36%] sm:left-[2%]',
+    grande: true,
+    liberado: false,
+  },
+  { Icone: IconeCarteira, pos: 'right-[2%] top-[40%] max-sm:hidden' },
+  {
+    Icone: IconeBanco,
+    pos: 'right-[2%] top-[68%] sm:right-[4%]',
+    grande: true,
+  },
+];
+
 function Identidade() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
     <section id="identidade" className="border-border/50 scroll-mt-16 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
-        <div ref={texto} className="landing-fade-up">
+      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        <div ref={texto} className="landing-fade-up lg:order-2">
           <span className={EYEBROW}>Identidade da sua empresa</span>
           <h2 className="max-w-md text-4xl font-bold tracking-tight">
             Passe mais segurança aos seus pagadores.
@@ -726,7 +768,7 @@ function Identidade() {
             <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
           </div>
         </div>
-        <div ref={palco} className="landing-fade-up">
+        <div ref={palco} className="landing-fade-up lg:order-1">
           <PalcoIdentidade />
         </div>
       </div>
@@ -734,53 +776,72 @@ function Identidade() {
   );
 }
 
-/** O que o pagador vê ao consultar o fornecedor. */
 function PalcoIdentidade() {
+  const [ref, tick] = useTicker(700);
+  const passo = tick % CICLO_ID;
+  const liberado = passo > CAMADAS.length;
   return (
-    <div className="from-primary/10 via-primary/[0.04] relative rounded-[32px] bg-gradient-to-b to-transparent px-6 pt-12 pb-16 sm:px-12">
-      <div className={cn(FLOAT_CARD, 'relative mx-auto max-w-sm overflow-hidden text-left')}>
-        <div className="bg-primary px-5 pt-5 pb-6 text-white">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium tracking-wide text-white/70 uppercase">
-              Identidade do fornecedor
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium">
-              <IconeEscudo className="size-4" style={TONS_CLAROS} />
-              Verificada
-            </span>
-          </div>
-          <p className="mt-4 text-lg font-semibold">METALURGICA HORIZONTE LTDA</p>
-          <p className="text-sm text-white/70">CNPJ 11.222.333/0001-81</p>
+    <PalcoCelular
+      ref={ref}
+      simbolos={SIMBOLOS_ID.map((s) => ({ ...s, aceso: tick > 0 && s.liberado === liberado }))}
+    >
+      <TelaFornecedor passo={passo} />
+    </PalcoCelular>
+  );
+}
+
+/** O que o pagador vê ao conferir o fornecedor antes de pagar. */
+function TelaFornecedor({ passo }: { passo: number }) {
+  const liberado = passo > CAMADAS.length;
+  return (
+    <div className="bg-background flex h-full flex-col">
+      <BarraStatus />
+      <div className="px-6 pt-6">
+        <div className="flex justify-center">
+          <Logo className="text-2xl" />
         </div>
-        <ul className="divide-y">
-          {CAMADAS.map(({ titulo, Icone }) => (
-            <li key={titulo} className="flex items-center gap-3 px-5 py-3">
+        <h3 className="mt-7 text-center text-[26px] leading-tight font-semibold tracking-tight">
+          Fornecedor verificado
+        </h3>
+        <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
+          <IconeEmpresa className="size-7 shrink-0" />
+          <div className="min-w-0 flex-1 text-left">
+            <p className="truncate text-sm font-medium">METALURGICA HORIZONTE LTDA</p>
+            <p className="text-muted-foreground text-xs">CNPJ 11.222.333/0001-81</p>
+          </div>
+        </div>
+        <ul className="mt-3 divide-y">
+          {CAMADAS.map(({ titulo, Icone }, i) => (
+            <li key={titulo} className="flex items-center gap-3 py-3">
               <Icone className="size-5 shrink-0" />
               <span className="flex-1 text-sm font-medium">{titulo}</span>
-              <IconeAprovado className="icone-sucesso size-5 shrink-0" />
+              {passo > i ? (
+                <IconeAprovado className="icone-sucesso landing-pop size-6 shrink-0" />
+              ) : (
+                <IconeCirculo className="icone-mono size-6 shrink-0 animate-pulse" />
+              )}
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground bg-muted/50 px-5 py-3 text-xs">
-          Verificada em 12/10/2026 · Atualizada a cada mudança
-        </p>
-      </div>
-
-      <Flutuante entradaMs={300} duracaoS={5.5} className="bottom-1 left-2 max-sm:hidden">
         <div
           className={cn(
-            FLOAT_CARD,
-            'flex w-[230px] items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-left text-sm leading-snug',
+            'mt-3 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
+            liberado ? 'bg-emerald-600' : 'bg-primary',
           )}
         >
-          <span className="bg-primary/10 flex size-8 shrink-0 items-center justify-center rounded-lg">
-            <IconeBanco className="size-5" />
-          </span>
-          <span>
-            <strong>INDÚSTRIA ALFA</strong> pagou sem conferir na mão
-          </span>
+          {liberado ? (
+            <span className="landing-pop inline-flex items-center gap-1.5">
+              <IconeAprovado
+                className="size-5"
+                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
+              />
+              Pagamento liberado
+            </span>
+          ) : (
+            'Pagar R$ 48.250,00'
+          )}
         </div>
-      </Flutuante>
+      </div>
     </div>
   );
 }
