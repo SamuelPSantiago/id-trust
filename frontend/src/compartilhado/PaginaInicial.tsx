@@ -47,7 +47,7 @@ const EYEBROW = 'mb-4 inline-block text-sm font-semibold uppercase tracking-[0.2
 const NAV = [
   { rotulo: 'Como funciona', href: '#como-funciona' },
   { rotulo: 'Segurança', href: '#seguranca' },
-  { rotulo: 'Para quem', href: '#para-quem' },
+  { rotulo: 'Identidade', href: '#identidade' },
   { rotulo: 'Dúvidas', href: '#duvidas' },
 ];
 
@@ -692,67 +692,96 @@ function TelaConfirmacao({ passo }: { passo: number }) {
 
 /* ------------------------------------------------------------------ */
 
-const PERFIS = [
-  {
-    caminho: '/cadastro',
-    titulo: 'Para receber',
-    texto:
-      'Crie e mantenha a identidade verificada da sua empresa e receba de todos os clientes com um único cadastro.',
-    Icone: IconeEmpresa,
-    escuro: false,
-  },
-  {
-    caminho: '/cadastro',
-    titulo: 'Para pagar',
-    texto:
-      'Busque, vincule e acompanhe fornecedores verificados. Saiba na hora quando uma conta muda.',
-    Icone: IconeBanco,
-    escuro: true,
-  },
+const GARANTIAS = [
+  'Empresa, sócio e conta conferidos na origem',
+  'Conta de recebimento sempre no próprio CNPJ',
+  'Pagador avisado se a conta mudar',
 ];
 
-function ParaQuem() {
-  const ref = useVisivel();
+function Identidade() {
+  const texto = useVisivel();
+  const palco = useVisivel();
   return (
-    <section id="para-quem" className="border-border/50 border-t py-20">
-      <div ref={ref} className="mx-auto max-w-[1038px] px-6">
-        <div className="landing-fade-up mb-12 max-w-2xl">
-          <span className={EYEBROW}>Para quem</span>
-          <h2 className="text-4xl font-bold tracking-tight">
-            Uma conta, os dois lados do pagamento.
+    <section id="identidade" className="border-border/50 scroll-mt-16 border-t py-20">
+      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+        <div ref={texto} className="landing-fade-up">
+          <span className={EYEBROW}>Identidade da sua empresa</span>
+          <h2 className="max-w-md text-4xl font-bold tracking-tight">
+            Passe mais segurança aos seus pagadores.
           </h2>
+          <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
+            Com a identidade verificada, quem paga a sua empresa vê na hora que o CNPJ, o
+            representante e a conta são reais. Menos conferência manual, menos medo de golpe e
+            pagamento sem atraso.
+          </p>
+          <ul className="mt-8 space-y-3">
+            {GARANTIAS.map((g) => (
+              <li key={g} className="text-foreground/80 flex items-center gap-3 text-[15px]">
+                <IconeAprovado className="icone-sucesso size-6 shrink-0" />
+                {g}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-9">
+            <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+          </div>
         </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          {PERFIS.map(({ caminho, titulo, texto, Icone, escuro }, i) => (
-            <Link
-              key={titulo}
-              to={caminho}
-              className={cn(
-                'landing-fade-up group ic-trigger flex min-h-[260px] flex-col rounded-3xl p-8 transition-transform duration-300 hover:-translate-y-1',
-                escuro ? 'bg-primary text-white' : 'border border-primary/5 bg-primary/[0.04]',
-              )}
-              style={{ transitionDelay: `${i * 90}ms` }}
-            >
-              <span className="mb-auto flex size-14 items-center justify-center rounded-2xl bg-white shadow-sm">
-                <Icone className="size-8" />
-              </span>
-              <h3 className="mt-10 flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                {titulo}
-                <IconeSetaDireita className="size-6" style={escuro ? TONS_CLAROS : undefined} />
-              </h3>
-              <p
-                className={cn(
-                  'mt-2 leading-relaxed',
-                  escuro ? 'text-white/80' : 'text-muted-foreground',
-                )}
-              >
-                {texto}
-              </p>
-            </Link>
-          ))}
+        <div ref={palco} className="landing-fade-up">
+          <PalcoIdentidade />
         </div>
       </div>
     </section>
+  );
+}
+
+/** O que o pagador vê ao consultar o fornecedor. */
+function PalcoIdentidade() {
+  return (
+    <div className="from-primary/10 via-primary/[0.04] relative rounded-[32px] bg-gradient-to-b to-transparent px-6 pt-12 pb-16 sm:px-12">
+      <div className={cn(FLOAT_CARD, 'relative mx-auto max-w-sm overflow-hidden text-left')}>
+        <div className="bg-primary px-5 pt-5 pb-6 text-white">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium tracking-wide text-white/70 uppercase">
+              Identidade do fornecedor
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-xs font-medium">
+              <IconeEscudo className="size-4" style={TONS_CLAROS} />
+              Verificada
+            </span>
+          </div>
+          <p className="mt-4 text-lg font-semibold">METALURGICA HORIZONTE LTDA</p>
+          <p className="text-sm text-white/70">CNPJ 11.222.333/0001-81</p>
+        </div>
+        <ul className="divide-y">
+          {CAMADAS.map(({ titulo, Icone }) => (
+            <li key={titulo} className="flex items-center gap-3 px-5 py-3">
+              <Icone className="size-5 shrink-0" />
+              <span className="flex-1 text-sm font-medium">{titulo}</span>
+              <IconeAprovado className="icone-sucesso size-5 shrink-0" />
+            </li>
+          ))}
+        </ul>
+        <p className="text-muted-foreground bg-muted/50 px-5 py-3 text-xs">
+          Verificada em 12/10/2026 · Atualizada a cada mudança
+        </p>
+      </div>
+
+      <Flutuante entradaMs={300} duracaoS={5.5} className="bottom-4 left-2 max-sm:hidden">
+        <div
+          className={cn(
+            FLOAT_CARD,
+            'flex w-[230px] items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-left text-sm leading-snug',
+          )}
+        >
+          <span className="bg-primary/10 flex size-8 shrink-0 items-center justify-center rounded-lg">
+            <IconeBanco className="size-5" />
+          </span>
+          <span>
+            <strong>INDÚSTRIA ALFA</strong> pagou sem conferir na mão
+          </span>
+        </div>
+      </Flutuante>
+    </div>
   );
 }
 
@@ -888,7 +917,7 @@ export function PaginaInicial() {
         <Hero />
         <ComoFunciona />
         <Seguranca />
-        <ParaQuem />
+        <Identidade />
         <Duvidas />
         <Chamada />
       </main>
