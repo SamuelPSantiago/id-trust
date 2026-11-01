@@ -9,6 +9,7 @@ import {
 import {
   IconeAprovado,
   IconeBanco,
+  IconeCarteira,
   IconeDigital,
   IconeEmpresa,
   IconeEscudo,
@@ -383,6 +384,84 @@ function IlustracaoTroca() {
   );
 }
 
+/* ---------- Slide 4: validação de boleto e conta ---------- */
+
+const LINHA_DIGITAVEL = ['23793.38128', '60082.677139', '52000.063305', '1', '98760000438000'];
+const CONFERENCIAS = [
+  { titulo: 'Beneficiário', detalhe: 'CNPJ do fornecedor', Icone: IconeEmpresa, cor: '#0284C7' },
+  { titulo: 'Banco', detalhe: 'Mesmo da conta verificada', Icone: IconeBanco, cor: '#EA580C' },
+  { titulo: 'Vencimento', detalhe: '05/11/2026, em dia', Icone: IconeCarteira, cor: '#7C3AED' },
+];
+
+function IlustracaoValidacao() {
+  const fim = 1.1 + CONFERENCIAS.length * 0.35;
+  return (
+    <>
+      <div className="absolute inset-x-0 top-0 flex justify-center">
+        <div
+          className="vt-anim vt-drop w-[440px] rounded-[28px] border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] p-5 shadow-[var(--vt-shadow)]"
+          style={atraso(0.05)}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-muted-foreground text-xs font-medium">Boleto recebido</p>
+              <p className="mt-0.5 truncate text-[17px] leading-snug font-semibold">
+                Padaria Aurora Ltda
+              </p>
+            </div>
+            <p className="shrink-0 text-[19px] font-semibold tracking-tight tabular-nums">
+              R$ 4.380,00
+            </p>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-x-2 gap-y-1 rounded-xl bg-[color-mix(in_srgb,var(--primary)_6%,white)] px-3 py-2 font-mono text-[13px] font-medium">
+            {LINHA_DIGITAVEL.map((bloco, i) => (
+              <span key={i} className="vt-anim vt-fade-up" style={atraso(0.35 + i * 0.08)}>
+                {bloco}
+              </span>
+            ))}
+          </div>
+          <div className="mt-4 space-y-3">
+            {CONFERENCIAS.map((c, i) => (
+              <div
+                key={c.titulo}
+                className="vt-anim vt-fade-up flex items-center gap-3"
+                style={atraso(0.9 + i * 0.35)}
+              >
+                <div
+                  className="grid size-11 shrink-0 place-items-center rounded-2xl"
+                  style={{ background: `color-mix(in srgb, ${c.cor} 14%, transparent)` }}
+                >
+                  <c.Icone className="size-6" style={tons(c.cor)} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] leading-tight font-medium">{c.titulo}</p>
+                  <p className="text-muted-foreground mt-0.5 text-[13px]">{c.detalhe}</p>
+                </div>
+                <span
+                  className="vt-anim vt-pop inline-flex items-center gap-1 text-sm font-semibold text-[#059669]"
+                  style={atraso(1.15 + i * 0.35)}
+                >
+                  <IconeAprovado className="icone-sucesso size-5" />
+                  Confere
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="absolute inset-x-0 top-[350px] flex justify-center">
+        <span
+          className="vt-anim vt-pop inline-flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-1.5 text-lg font-semibold tracking-tight text-white shadow-lg shadow-[#16A34A]/30"
+          style={atraso(fim)}
+        >
+          <IconeAprovado className="size-5" style={branco('#16A34A')} />
+          Pode pagar
+        </span>
+      </div>
+    </>
+  );
+}
+
 const SLIDES = [
   {
     chave: 'identidade',
@@ -416,6 +495,17 @@ const SLIDES = [
     ),
     subtitulo:
       'Mudar os dados bancários exige a passkey ou o código do autenticador do representante.',
+  },
+  {
+    chave: 'validacao',
+    Ilustracao: IlustracaoValidacao,
+    titulo: (
+      <>
+        Boleto conferido <Destaque>antes de pagar</Destaque>
+      </>
+    ),
+    subtitulo:
+      'Beneficiário, banco e chave Pix conferidos com a conta verificada do fornecedor, direto do ERP.',
   },
 ];
 
