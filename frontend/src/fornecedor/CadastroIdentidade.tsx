@@ -1,6 +1,11 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ExternalLink, Mail, RotateCw, Smartphone } from 'lucide-react';
+import {
+  IconeAtualizar,
+  IconeCelular,
+  IconeEmail,
+  IconeLinkExterno,
+} from '../compartilhado/icones/icones';
 import { ErroApi } from '../compartilhado/api';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
@@ -177,7 +182,7 @@ function FormularioCadastro() {
                 className="has-[[data-state=checked]]:border-primary rounded-md border p-3 font-normal"
               >
                 <RadioGroupItem id="canal-email" value="email" />
-                <Mail className="size-4" />
+                <IconeEmail className="size-4" />
                 E-mail
               </Label>
               <Label
@@ -185,7 +190,7 @@ function FormularioCadastro() {
                 className="has-[[data-state=checked]]:border-primary rounded-md border p-3 font-normal"
               >
                 <RadioGroupItem id="canal-telefone" value="telefone" />
-                <Smartphone className="size-4" />
+                <IconeCelular className="size-4" />
                 Celular
               </Label>
             </RadioGroup>
@@ -298,13 +303,13 @@ function EtapaCodigo({ cadastro }: { cadastro: Cadastro }) {
             onClick={handleReenviar}
             disabled={reenviar.isPending}
           >
-            <RotateCw />
+            <IconeAtualizar />
             Reenviar código
           </Button>
           <Button asChild variant="link" className="ml-auto">
             <Link to="/caixa-de-saida" target="_blank">
               Abrir a caixa de saída
-              <ExternalLink />
+              <IconeLinkExterno />
             </Link>
           </Button>
         </CardFooter>

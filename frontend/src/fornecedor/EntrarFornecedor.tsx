@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { KeyRound } from 'lucide-react';
+import { IconeChave } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
@@ -140,7 +140,7 @@ export function EntrarFornecedor() {
             <CardFooter className="flex-wrap gap-2 border-t">
               {suportaPasskey() && (
                 <Button onClick={handleEntrarComPasskey} disabled={entrarComPasskey.isPending}>
-                  <KeyRound />
+                  <IconeChave />
                   {entrarComPasskey.isPending ? 'Aguardando o navegador…' : 'Entrar com passkey'}
                 </Button>
               )}
