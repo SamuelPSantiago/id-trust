@@ -453,3 +453,97 @@ export function IconeCirculo(props: IconeProps) {
     </Icone>
   );
 }
+
+export function IconeSocios(props: IconeProps) {
+  return (
+    <Icone nome="socios" {...props}>
+      <g className="a-pop" style={atraso('.08s')}>
+        <path className="t3" d="M35 19A9 9 0 1 0 53 19A9 9 0 1 0 35 19Z" />
+        <path className="t3" d="M30 50A14 14 0 0 1 58 50V52A3 3 0 0 1 55 55H33A3 3 0 0 1 30 52Z" />
+      </g>
+      <g className="a-pop">
+        <path className="t1" d="M13 22A11 11 0 1 0 35 22A11 11 0 1 0 13 22Z" />
+        <path className="t2" d="M6 54A18 18 0 0 1 42 54V55A3 3 0 0 1 39 58H9A3 3 0 0 1 6 55Z" />
+      </g>
+    </Icone>
+  );
+}
+
+export function IconeProvaDeVida(props: IconeProps) {
+  return (
+    <Icone nome="prova-de-vida" {...props}>
+      <path
+        className="s3"
+        fill="none"
+        strokeWidth="5"
+        strokeLinecap="round"
+        d="M7 20V15A8 8 0 0 1 15 7H20M44 7H49A8 8 0 0 1 57 15V20M57 44V49A8 8 0 0 1 49 57H44M20 57H15A8 8 0 0 1 7 49V44"
+      />
+      <g className="a-pop">
+        <path className="t1" d="M16 32A16 16 0 1 0 48 32A16 16 0 1 0 16 32Z" />
+        <path
+          className="t4"
+          d="M23.5 29A2.5 2.5 0 1 0 28.5 29A2.5 2.5 0 1 0 23.5 29ZM35.5 29A2.5 2.5 0 1 0 40.5 29A2.5 2.5 0 1 0 35.5 29Z"
+        />
+        <path
+          className="s4"
+          fill="none"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          d="M25.5 37Q32 42 38.5 37"
+        />
+      </g>
+    </Icone>
+  );
+}
+
+export function IconeCarteira(props: IconeProps) {
+  return (
+    <Icone nome="carteira" {...props}>
+      <path className="t3 a-rise" d="M15 8H43A5 5 0 0 1 48 13V24H10V13A5 5 0 0 1 15 8Z" />
+      <path
+        className="t1"
+        d="M14 18H50A8 8 0 0 1 58 26V50A8 8 0 0 1 50 58H14A8 8 0 0 1 6 50V26A8 8 0 0 1 14 18Z"
+      />
+      <path className="t2" d="M42 30H58V46H42A8 8 0 0 1 42 30Z" />
+      <path className="t4 a-pop" d="M39.5 38A3.5 3.5 0 1 0 46.5 38A3.5 3.5 0 1 0 39.5 38Z" />
+    </Icone>
+  );
+}
+
+export function IconeTrilha(props: IconeProps) {
+  return (
+    <Icone nome="trilha" {...props}>
+      <path
+        className="t3"
+        d="M17 5H47A9 9 0 0 1 56 14V50A9 9 0 0 1 47 59H17A9 9 0 0 1 8 50V14A9 9 0 0 1 17 5Z"
+      />
+      <path className="s2" fill="none" strokeWidth="3" d="M20 20V44" />
+      {[18, 32, 46].map((y, i) => (
+        <g key={y} className="a-pop" style={atraso(`${i * 0.08}s`)}>
+          <path className="t1" d={`M15 ${y}A5 5 0 1 0 25 ${y}A5 5 0 1 0 15 ${y}Z`} />
+          <path
+            className="t4"
+            d={`M32.5 ${y - 2.5}H${46 - i * 3}A2.5 2.5 0 0 1 ${46 - i * 3} ${y + 2.5}H32.5A2.5 2.5 0 0 1 32.5 ${y - 2.5}Z`}
+          />
+        </g>
+      ))}
+    </Icone>
+  );
+}
+
+export function IconeSetaBaixo(props: IconeProps) {
+  return (
+    <Icone nome="seta-baixo" {...props}>
+      <g className="a-sink">
+        <path className="t2" d="M26 11V30H38V11A6 6 0 0 0 26 11Z" />
+        <path
+          className="t1 s1"
+          strokeWidth="4"
+          strokeLinejoin="round"
+          d="M26 28V36H13L32 57L51 36H38V28Z"
+        />
+      </g>
+    </Icone>
+  );
+}
