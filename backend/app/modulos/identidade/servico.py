@@ -73,16 +73,6 @@ class CanalNaoConfirmado(ErroDominio):
         super().__init__("Confirme o canal antes de seguir com a verificação.")
 
 
-class IdentidadeEmRevisao(ErroDominio):
-    status_http = 409
-    codigo = "identidade_em_revisao"
-
-    def __init__(self) -> None:
-        super().__init__(
-            "Esta identidade está em revisão e não pode seguir com a verificação."
-        )
-
-
 class EtapaAnteriorPendente(ErroDominio):
     status_http = 409
     codigo = "etapa_anterior_pendente"
@@ -275,8 +265,11 @@ def ultimas_verificacoes(
 
 def calcular_status(sessao: Session, identidade: Identidade) -> StatusIdentidade:
     """Única forma de mudar o status; não existe ativação manual.
-    Só sai de em_verificacao: em_revisao é final na v1."""
-    if identidade.status != StatusIdentidade.em_verificacao:
+    em_revisao volta para em_verificacao quando a etapa reprovada é refeita."""
+    if identidade.status not in (
+        StatusIdentidade.em_verificacao,
+        StatusIdentidade.em_revisao,
+    ):
         return identidade.status
     resultados = [
         v.resultado if v is not None else None
@@ -287,7 +280,9 @@ def calcular_status(sessao: Session, identidade: Identidade) -> StatusIdentidade
     elif all(r == ResultadoVerificacao.aprovada for r in resultados):
         novo = StatusIdentidade.ativa
     else:
-        return identidade.status
+        novo = StatusIdentidade.em_verificacao
+    if novo == identidade.status:
+        return novo
     antigo = identidade.status
     identidade.status = novo
     if novo == StatusIdentidade.ativa:
@@ -372,8 +367,24 @@ def obter_identidade_em_verificacao(
     )
     if identidade.canal_confirmado_em is None:
         raise CanalNaoConfirmado()
-    if identidade.status == StatusIdentidade.em_revisao:
-        raise IdentidadeEmRevisao()
+    return identidade
+
+
+def refazer_empresa_e_qsa(
+    sessao: Session,
+    identidade_id: UUID,
+    cadastro_id: UUID,
+    consulta_cnpj: ConsultaCnpj,
+) -> Identidade:
+    """Nova consulta à Receita depois de uma reprovação, por exemplo após o
+    QSA ser atualizado."""
+    identidade = obter_identidade_em_verificacao(sessao, identidade_id, cadastro_id)
+    ultimas = ultimas_verificacoes(sessao, identidade.id)
+    if eh_aprovada(ultimas[CamadaVerificacao.empresa]) and eh_aprovada(
+        ultimas[CamadaVerificacao.cpf_no_qsa]
+    ):
+        raise CamadaJaAprovada()
+    verificar_empresa_e_qsa(sessao, identidade, consulta_cnpj)
     return identidade
 
 
