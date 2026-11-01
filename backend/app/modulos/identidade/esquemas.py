@@ -1,4 +1,5 @@
 import re
+from datetime import datetime
 from typing import Self
 from uuid import UUID
 
@@ -14,7 +15,14 @@ from pydantic import (
 )
 
 from app.core.documentos import cnpj_valido, cpf_valido
-from app.modulos.identidade.modelos import Identidade, StatusIdentidade, TipoCanal
+from app.modulos.identidade.modelos import (
+    CamadaVerificacao,
+    Identidade,
+    ResultadoVerificacao,
+    StatusIdentidade,
+    TipoCanal,
+    Verificacao,
+)
 
 VALIDADOR_EMAIL = TypeAdapter(EmailStr)
 
@@ -105,3 +113,41 @@ class ConfirmacaoCanalSaida(BaseModel):
     motivo: str | None
     tentativas_restantes: int | None
     identidade: CadastroIdentidadeSaida
+
+
+class CamadaSaida(BaseModel):
+    camada: CamadaVerificacao
+    resultado: ResultadoVerificacao | None
+    fonte: str | None
+    verificada_em: datetime | None
+
+
+class VerificacoesSaida(BaseModel):
+    identidade_id: UUID
+    status: StatusIdentidade
+    ativada_em: datetime | None
+    camadas: list[CamadaSaida]
+
+    @classmethod
+    def de_identidade(
+        cls,
+        identidade: Identidade,
+        ultimas: dict[CamadaVerificacao, Verificacao | None],
+    ) -> Self:
+        camadas = []
+        for camada in CamadaVerificacao:
+            verificacao = ultimas.get(camada)
+            camadas.append(
+                CamadaSaida(
+                    camada=camada,
+                    resultado=verificacao.resultado if verificacao else None,
+                    fonte=verificacao.fonte if verificacao else None,
+                    verificada_em=verificacao.verificada_em if verificacao else None,
+                )
+            )
+        return cls(
+            identidade_id=identidade.id,
+            status=identidade.status,
+            ativada_em=identidade.ativada_em,
+            camadas=camadas,
+        )
