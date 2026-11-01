@@ -7,7 +7,10 @@ from webauthn import base64url_to_bytes
 from webauthn.helpers import bytes_to_base64url, options_to_json_dict
 
 from app.core.banco import SessaoBanco
+from app.core.erros import NaoAutenticado
 from app.core.seguranca import (
+    CHAVE_ACAO_ELEVACAO,
+    CHAVE_DESAFIO_ELEVACAO,
     CHAVE_DESAFIO_LOGIN,
     CHAVE_DESAFIO_REGISTRO,
     CHAVE_LOGIN_IDENTIDADE,
@@ -22,6 +25,10 @@ from app.modulos.autenticacao import servico
 from app.modulos.autenticacao.esquemas import (
     CodigoTotpEntrada,
     CredencialEntrada,
+    ElevacaoOpcoesEntrada,
+    ElevacaoSaida,
+    ElevacaoTotpEntrada,
+    ElevacaoTotpSaida,
     LoginOpcoesEntrada,
     LoginOpcoesSaida,
     LoginTotpEntrada,
@@ -29,7 +36,7 @@ from app.modulos.autenticacao.esquemas import (
     SessaoSaida,
     TotpRegistroSaida,
 )
-from app.modulos.autenticacao.modelos import Representante
+from app.modulos.autenticacao.modelos import AcaoSensivel, Representante
 from app.modulos.identidade import servico as identidade_servico
 
 router = APIRouter(prefix="/autenticacao", tags=["autenticacao"])
@@ -42,10 +49,15 @@ RepresentanteLogado = Annotated[
 
 def descrever_sessao(sessao: Session, identidade_id: UUID) -> SessaoSaida:
     identidade = identidade_servico.obter_cadastro(sessao, identidade_id)
+    fator = servico.fator_do_representante(sessao, identidade_id)
+    # A sessão só abre depois de um fator registrado; sem ele, não há acesso.
+    if fator is None:
+        raise NaoAutenticado("Sessão ausente ou expirada.")
     return SessaoSaida(
         identidade_id=identidade.id,
         cnpj=identidade.cnpj,
         razao_social=identidade.razao_social,
+        fator=fator,
     )
 
 
@@ -183,3 +195,55 @@ def obter_sessao_representante(
 def encerrar(request: Request) -> Response:
     encerrar_sessao(request)
     return Response(status_code=204)
+
+
+@router.post("/elevacao/passkey/opcoes")
+def gerar_opcoes_elevacao_passkey(
+    dados: ElevacaoOpcoesEntrada,
+    request: Request,
+    sessao: SessaoBanco,
+    usuario: RepresentanteLogado,
+) -> dict[str, Any]:
+    opcoes = servico.gerar_opcoes_elevacao_passkey(sessao, usuario.usuario_id)
+    request.session[CHAVE_DESAFIO_ELEVACAO] = bytes_to_base64url(opcoes.challenge)
+    request.session[CHAVE_ACAO_ELEVACAO] = dados.acao.value
+    return options_to_json_dict(opcoes)
+
+
+@router.post("/elevacao/passkey", response_model=ElevacaoSaida, status_code=201)
+def elevar_com_passkey(
+    dados: CredencialEntrada,
+    request: Request,
+    sessao: SessaoBanco,
+    usuario: RepresentanteLogado,
+) -> ElevacaoSaida:
+    desafio = request.session.pop(CHAVE_DESAFIO_ELEVACAO, None)
+    acao = request.session.pop(CHAVE_ACAO_ELEVACAO, None)
+    if desafio is None or acao is None:
+        raise servico.ElevacaoNaoIniciada()
+    elevacao = servico.elevar_com_passkey(
+        sessao,
+        usuario.usuario_id,
+        AcaoSensivel(acao),
+        dados.credencial,
+        base64url_to_bytes(desafio),
+    )
+    return ElevacaoSaida.model_validate(elevacao)
+
+
+@router.post("/elevacao/totp", response_model=ElevacaoTotpSaida)
+def elevar_com_totp(
+    dados: ElevacaoTotpEntrada, sessao: SessaoBanco, usuario: RepresentanteLogado
+) -> ElevacaoTotpSaida:
+    resultado = servico.elevar_com_totp(
+        sessao, usuario.usuario_id, dados.acao, dados.codigo
+    )
+    return ElevacaoTotpSaida(
+        elevado=resultado.elevacao is not None,
+        motivo=resultado.motivo,
+        elevacao=(
+            ElevacaoSaida.model_validate(resultado.elevacao)
+            if resultado.elevacao is not None
+            else None
+        ),
+    )

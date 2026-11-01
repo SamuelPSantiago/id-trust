@@ -71,6 +71,8 @@ CHAVE_CADASTRO = "cadastro_identidade_id"
 CHAVE_DESAFIO_REGISTRO = "webauthn_desafio_registro"
 CHAVE_DESAFIO_LOGIN = "webauthn_desafio_login"
 CHAVE_LOGIN_IDENTIDADE = "login_identidade_id"
+CHAVE_DESAFIO_ELEVACAO = "webauthn_desafio_elevacao"
+CHAVE_ACAO_ELEVACAO = "elevacao_acao"
 
 
 def marcar_cadastro_em_andamento(request: Request, identidade_id: UUID) -> None:
