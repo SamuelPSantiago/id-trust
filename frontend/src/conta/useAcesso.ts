@@ -41,9 +41,11 @@ const CHAVE_CADASTRO = ['cadastro-identidade'];
 
 function useAoAutenticar() {
   const clienteConsultas = useQueryClient();
+  // reset e não invalidate: o null em cache de antes do login (401/404) faria o painel,
+  // ao montar, redirecionar para /entrar antes de o refetch terminar.
   return () => {
-    void clienteConsultas.invalidateQueries({ queryKey: CHAVE_SESSAO });
-    void clienteConsultas.invalidateQueries({ queryKey: CHAVE_CADASTRO });
+    void clienteConsultas.resetQueries({ queryKey: CHAVE_SESSAO });
+    void clienteConsultas.resetQueries({ queryKey: CHAVE_CADASTRO });
   };
 }
 
