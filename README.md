@@ -71,6 +71,9 @@ uv run python -m app.seed
 | A       | `66777888000181` | INDÚSTRIA ALFA S.A. | `carla@alfa.exemplo.com.br` |
 | B       | `77888999000181` | COMÉRCIO BETA LTDA  | `paula@beta.exemplo.com.br` |
 
+No front, o pagador entra em `/pagador/entrar` com esses e-mails ou cadastra outra empresa em
+`/pagador/cadastro`. Cinco senhas erradas seguidas bloqueiam o e-mail por 15 minutos.
+
 As identidades dos fornecedores não entram no seed: na demo, o representante cria a
 identidade. Os provedores simulados (`PROVEDORES=simulado`) respondem de forma fixa para os
 dados abaixo.
