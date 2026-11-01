@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight, Building2, Landmark } from 'lucide-react';
+import { IconeBanco, IconeEmpresa, IconeSetaDireita } from './icones/icones';
 import { Cabecalho } from './Cabecalho';
 import { Card, CardDescription, CardHeader, CardTitle } from './ui/card';
 
@@ -8,13 +8,13 @@ const PERFIS = [
     caminho: '/fornecedor',
     titulo: 'Sou fornecedor',
     descricao: 'Crie e mantenha a identidade verificada da sua empresa.',
-    Icone: Building2,
+    Icone: IconeEmpresa,
   },
   {
     caminho: '/pagador',
     titulo: 'Sou pagador',
     descricao: 'Busque, vincule e acompanhe fornecedores verificados.',
-    Icone: Landmark,
+    Icone: IconeBanco,
   },
 ];
 
@@ -31,7 +31,7 @@ export function PaginaInicial() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {PERFIS.map(({ caminho, titulo, descricao, Icone }) => (
-            <Link key={caminho} to={caminho} className="group">
+            <Link key={caminho} to={caminho} className="group ic-trigger">
               <Card className="group-hover:border-foreground/20 h-full transition-colors">
                 <CardHeader>
                   <div className="bg-muted mb-2 flex size-10 items-center justify-center rounded-lg">
@@ -39,7 +39,7 @@ export function PaginaInicial() {
                   </div>
                   <CardTitle className="flex items-center gap-2">
                     {titulo}
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                    <IconeSetaDireita className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </CardTitle>
                   <CardDescription>{descricao}</CardDescription>
                 </CardHeader>
