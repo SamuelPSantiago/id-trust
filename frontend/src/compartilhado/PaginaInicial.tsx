@@ -12,7 +12,6 @@ import {
   IconeEmpresa,
   IconeEscudo,
   IconeRosto,
-  IconeSetaBaixo,
   IconeSetaDireita,
   IconeSocios,
   IconeTrilha,
@@ -23,6 +22,7 @@ import { cn } from './ui/utils';
 import './tema-glina.css';
 import molduraCelular from '../assets/mockups/iphone-frame.webp';
 import fotoContato from '../assets/fotos/contato.webp';
+import fotoHero from '../assets/fotos/hero-fornecedor.webp';
 
 // Visual inspirado no glina.tech: paleta barro + carvão, Poppins leve, rótulos em caixa-alta e seções alternando claro/escuro.
 
@@ -82,23 +82,12 @@ function useTicker<T extends HTMLElement = HTMLDivElement>(ms: number) {
   return [ref, tick] as const;
 }
 
-function BotaoPrincipal({
-  to,
-  children,
-  claro,
-}: {
-  to: string;
-  children: ReactNode;
-  claro?: boolean;
-}) {
+function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Button
       asChild
       size="lg"
-      className={cn(
-        'glina-rotulo group ic-trigger h-12 gap-2 rounded-full px-7 shadow-none',
-        claro && 'bg-[#f2efe7] text-[#2c2924] hover:bg-[#c9a48a] hover:text-[#2c2924]',
-      )}
+      className={cn('glina-rotulo group ic-trigger h-12 gap-2 rounded-full px-7 shadow-none')}
     >
       <Link to={to}>
         {children}
@@ -146,66 +135,32 @@ function Navbar() {
 
 /* ------------------------------------------------------------------ */
 
-const TITULO = 'Supplier identity,';
-
 function Hero() {
-  const palavras = TITULO.split(' ');
-  const destaqueMs = 80 + palavras.length * 55;
   return (
-    <section className="glina-claro relative flex min-h-[min(92vh,900px)] items-end overflow-hidden bg-[#2c2924]">
-      {/* Fundo: manchas de barro à deriva, no lugar da fotografia do original */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="glina-deriva absolute -top-[10%] -right-[8%] h-[70%] w-[55%] rounded-full bg-[#c9a48a]/25 blur-[120px]" />
-        <div className="glina-deriva-lenta absolute bottom-[-20%] left-[-10%] h-[60%] w-[50%] rounded-full bg-[#a0805a]/20 blur-[140px]" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2c2924] to-transparent" />
-      </div>
+    <section className="relative flex min-h-[min(88vh,860px)] items-end overflow-hidden bg-[#2c2924]">
+      {/* Foto em duotone (cinza + barro), como no original; o véu escurece o topo e o rodapé */}
+      <img
+        src={fotoHero}
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.06)_brightness(0.9)] object-cover [object-position:center_70%]"
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.64)_0%,rgba(30,26,22,.42)_38%,rgba(30,26,22,.9)_100%)]"
+      />
 
-      <div className="relative mx-auto w-full max-w-[1240px] px-6 pt-36 pb-20 lg:pb-24">
-        <div>
-          <p
-            className="glina-serifa landing-enter flex items-center gap-4 text-[#c9a48a]"
-            style={delay(80)}
-          >
-            <span className="h-px w-10 bg-[#c9a48a]" />
-            Trust for B2B payments
-          </p>
-          <h1 className="mt-7 max-w-[15ch] text-[clamp(39px,4.5vw,64px)] leading-[1.1] font-normal tracking-[-0.032em] text-[#f2efe7]">
-            {palavras.map((p, i) => (
-              <span key={i}>
-                <span className="landing-enter inline-block" style={delay(160 + i * 55)}>
-                  {p}
-                </span>{' '}
-              </span>
-            ))}
-            <span
-              className="landing-enter relative inline-block whitespace-nowrap text-[#c9a48a]"
-              style={delay(destaqueMs + 120)}
-            >
-              verified once.
-            </span>
-          </h1>
-          <p
-            className="landing-enter text-muted-foreground mt-8 max-w-md text-base leading-relaxed font-light sm:text-lg"
-            style={delay(550)}
-          >
-            Company, partner and account checked at the source. Pay only who they say they are.
-          </p>
-          <div
-            className="landing-enter mt-10 flex flex-col gap-3 sm:flex-row sm:items-center"
-            style={delay(650)}
-          >
-            <BotaoPrincipal to="/cadastro" claro>
-              Create your company identity
-            </BotaoPrincipal>
-            <a
-              href="#como-funciona"
-              className="glina-rotulo group inline-flex h-12 items-center gap-2 px-4 text-[#f2efe7] transition-colors hover:text-[#c9a48a]"
-            >
-              See how it works
-              <IconeSetaBaixo className="size-5" />
-            </a>
-          </div>
-        </div>
+      <div className="relative mx-auto w-full max-w-[1240px] px-[clamp(22px,5vw,40px)] pt-[clamp(104px,17vw,150px)] pb-[clamp(56px,8vw,76px)]">
+        <h1 className="glina-subir mt-7 max-w-[18ch] text-[clamp(39px,4.5vw,64px)] leading-[1.1] font-normal tracking-[-0.032em] text-balance text-[#f2efe7] [animation-delay:.45s]">
+          Supplier identity, verified once.
+        </h1>
+        <p className="glina-subir mt-[30px] max-w-[50ch] text-lg leading-[1.66] font-normal text-pretty text-[#f2efe7]/90 [animation-delay:.75s]">
+          Company, partner and account checked at the source, so you only pay who they say they are.
+        </p>
+        <p className="glina-subir mt-11 max-w-[60ch] border-t border-[#f2efe7]/20 pt-6 font-[Newsreader,Georgia,serif] text-[13px] leading-[1.75] tracking-[0.18em] text-[#f2efe7]/65 uppercase [animation-delay:1s]">
+          For suppliers, buyers and finance.
+        </p>
       </div>
     </section>
   );
