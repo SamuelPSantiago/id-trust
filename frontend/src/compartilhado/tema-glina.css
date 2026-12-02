@@ -14,6 +14,7 @@
   --muted-foreground: #6b6358;
   --border: #ddd8cc;
   --ring: #a0805a;
+  --brand: #c9a48a;
   font-family: 'Poppins', system-ui, sans-serif;
   background: var(--background);
   color: var(--foreground);
@@ -48,4 +49,48 @@
   --muted-foreground: #6b6358;
   --border: #ddd8cc;
   color: var(--foreground);
+}
+
+/* Ícones: todos os tons de status caem na paleta barro + carvão. */
+.tema-glina .icone.icone-mono {
+  --ic-1: #6b6358;
+  --ic-2: #9c9486;
+  --ic-3: #cfc9bb;
+  --ic-4: #eae6dc;
+}
+.tema-glina .icone.icone-sucesso {
+  --ic-1: #8a6a44;
+  --ic-2: #a0805a;
+  --ic-3: #c9a48a;
+  --ic-4: #efe6da;
+}
+.tema-glina .icone.icone-aviso {
+  --ic-1: #a0805a;
+  --ic-2: #c9a48a;
+  --ic-3: #e3cfc0;
+  --ic-4: #f4ede3;
+}
+.tema-glina .icone.icone-perigo {
+  --ic-1: #5e4630;
+  --ic-2: #8a6a44;
+  --ic-3: #c9a48a;
+  --ic-4: #efe6da;
+}
+
+/* Hero: manchas de barro à deriva lenta. */
+@media (prefers-reduced-motion: no-preference) {
+  .tema-glina .glina-deriva {
+    animation: glina-deriva 60s ease-in-out infinite alternate;
+  }
+  .tema-glina .glina-deriva-lenta {
+    animation: glina-deriva 90s ease-in-out infinite alternate-reverse;
+  }
+}
+@keyframes glina-deriva {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-6%, 8%, 0);
+  }
 }
