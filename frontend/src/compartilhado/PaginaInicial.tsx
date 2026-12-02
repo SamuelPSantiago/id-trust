@@ -35,10 +35,10 @@ const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 const EYEBROW = 'glina-serifa mb-5 inline-block text-[#a0805a]';
 
 const NAV = [
-  { rotulo: 'Como funciona', href: '#como-funciona' },
-  { rotulo: 'Segurança', href: '#seguranca' },
-  { rotulo: 'Identidade', href: '#identidade' },
-  { rotulo: 'Dúvidas', href: '#duvidas' },
+  { rotulo: 'How it works', href: '#como-funciona' },
+  { rotulo: 'Security', href: '#seguranca' },
+  { rotulo: 'Identity', href: '#identidade' },
+  { rotulo: 'FAQ', href: '#duvidas' },
 ];
 
 /** Marca `data-visible` quando o elemento entra na tela, uma vez. */
@@ -80,27 +80,6 @@ function useTicker<T extends HTMLElement = HTMLDivElement>(ms: number) {
     return () => clearInterval(id);
   }, [ativo, ms]);
   return [ref, tick] as const;
-}
-
-function Sublinhado({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <svg
-      viewBox="0 0 300 12"
-      preserveAspectRatio="none"
-      className={cn('absolute -bottom-2 left-0 h-3 w-full', className)}
-      style={style}
-      aria-hidden="true"
-    >
-      <path
-        d="M2 9 C 60 3, 140 3, 200 6 S 280 9, 298 4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        pathLength={1}
-      />
-    </svg>
-  );
 }
 
 function BotaoPrincipal({
@@ -154,10 +133,10 @@ function Navbar() {
             to="/entrar"
             className="glina-rotulo text-foreground px-2 transition-colors hover:text-[#a0805a] max-sm:hidden"
           >
-            Entrar
+            Sign in
           </Link>
           <Button asChild className="glina-rotulo h-10 rounded-full px-5 shadow-none">
-            <Link to="/cadastro">Criar identidade</Link>
+            <Link to="/cadastro">Create identity</Link>
           </Button>
         </div>
       </div>
@@ -167,7 +146,7 @@ function Navbar() {
 
 /* ------------------------------------------------------------------ */
 
-const TITULO = 'A identidade do fornecedor,';
+const TITULO = 'Supplier identity,';
 
 function Hero() {
   const palavras = TITULO.split(' ');
@@ -188,7 +167,7 @@ function Hero() {
             style={delay(80)}
           >
             <span className="h-px w-10 bg-[#c9a48a]" />
-            Identidade verificada de fornecedores
+            Trust for B2B payments
           </p>
           <h1 className="mt-7 max-w-[15ch] text-[clamp(39px,4.5vw,64px)] leading-[1.1] font-normal tracking-[-0.032em] text-[#f2efe7]">
             {palavras.map((p, i) => (
@@ -202,31 +181,27 @@ function Hero() {
               className="landing-enter relative inline-block whitespace-nowrap text-[#c9a48a]"
               style={delay(destaqueMs + 120)}
             >
-              verificada uma vez.
-              <Sublinhado
-                className="landing-draw text-[#c9a48a]/60"
-                style={{ '--draw-delay': `${destaqueMs + 570}ms` } as CSSProperties}
-              />
+              verified once.
             </span>
           </h1>
           <p
             className="landing-enter text-muted-foreground mt-8 max-w-md text-base leading-relaxed font-light sm:text-lg"
             style={delay(550)}
           >
-            Empresa, sócio e conta conferidos na origem. Pague só quem é quem diz ser.
+            Company, partner and account checked at the source. Pay only who they say they are.
           </p>
           <div
             className="landing-enter mt-10 flex flex-col gap-3 sm:flex-row sm:items-center"
             style={delay(650)}
           >
             <BotaoPrincipal to="/cadastro" claro>
-              Criar a identidade da empresa
+              Create your company identity
             </BotaoPrincipal>
             <a
               href="#como-funciona"
               className="glina-rotulo group inline-flex h-12 items-center gap-2 px-4 text-[#f2efe7] transition-colors hover:text-[#c9a48a]"
             >
-              Ver como funciona
+              See how it works
               <IconeSetaBaixo className="size-5" />
             </a>
           </div>
@@ -237,35 +212,42 @@ function Hero() {
 }
 
 const CAMADAS = [
-  { titulo: 'Empresa ativa na Receita', detalhe: 'CNPJ 11.222.333/0001-81', Icone: IconeEmpresa },
-  { titulo: 'CPF no quadro societário', detalhe: 'ANA SOUZA · ***456789**', Icone: IconeSocios },
-  { titulo: 'Prova de vida', detalhe: 'Biometria facial autorizada', Icone: IconeRosto },
-  { titulo: 'Titularidade da conta', detalhe: 'Chave Pix do próprio CNPJ', Icone: IconeCarteira },
+  {
+    titulo: 'Company active at the Revenue Service',
+    detalhe: 'CNPJ 11.222.333/0001-81',
+    Icone: IconeEmpresa,
+  },
+  { titulo: 'CPF in the partner registry', detalhe: 'ANA SOUZA · ***456789**', Icone: IconeSocios },
+  { titulo: 'Liveness check', detalhe: 'Facial biometrics authorized', Icone: IconeRosto },
+  {
+    titulo: 'Account ownership',
+    detalhe: 'Pix key of the company’s own CNPJ',
+    Icone: IconeCarteira,
+  },
 ];
 /* ------------------------------------------------------------------ */
 
 const PASSOS = [
   {
-    titulo: 'Comece pelo CNPJ',
+    titulo: 'Start with the CNPJ',
     texto:
-      'O representante informa o CNPJ e os seus dados. Se a empresa já tem identidade, avisamos na hora.',
+      'The representative enters the CNPJ and their details. If the company already has an identity, we tell you right away.',
     Icone: IconeEmpresa,
   },
   {
-    titulo: 'Confirme o canal',
-    texto: 'Um código de uso único chega por e-mail ou telefone e prova que o contato é seu.',
+    titulo: 'Confirm the channel',
+    texto: 'A one-time code arrives by email or phone and proves the contact is yours.',
     Icone: IconeEmail,
   },
   {
-    titulo: 'Passe pelas 4 camadas',
+    titulo: 'Pass the 4 layers',
     texto:
-      'Situação na Receita, CPF no QSA, prova de vida e titularidade da conta inicial, cada uma com o seu resultado.',
+      'Revenue Service status, CPF in the partner registry, liveness check and ownership of the initial account, each with its own result.',
     Icone: IconeRosto,
   },
   {
-    titulo: 'Reuse em toda a rede',
-    texto:
-      'Uma identidade por CNPJ, aceita por qualquer pagador. Sem refazer cadastro a cada cliente.',
+    titulo: 'Reuse across the network',
+    texto: 'One identity per CNPJ, accepted by any payer. No re-registering for each customer.',
     Icone: IconeBanco,
   },
 ];
@@ -277,9 +259,9 @@ function ComoFunciona() {
     <section id="como-funciona" className="scroll-mt-16 bg-[#f4f2ed] py-24">
       <div className="mx-auto max-w-[1240px] px-6">
         <div ref={cabeca} className="landing-fade-up mb-12 max-w-2xl">
-          <span className={EYEBROW}>Como funciona</span>
+          <span className={EYEBROW}>How it works</span>
           <h2 className="text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
-            Do CNPJ à identidade ativa, em quatro passos.
+            From CNPJ to active identity, in four steps.
           </h2>
         </div>
         <div ref={grade} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -310,20 +292,20 @@ function ComoFunciona() {
 /* ------------------------------------------------------------------ */
 
 const PONTOS = [
-  { rotulo: 'Passkey no lugar de senha', Icone: IconeDigital, tom: '', fundo: 'bg-primary/10' },
+  { rotulo: 'Passkey instead of a password', Icone: IconeDigital, tom: '', fundo: 'bg-primary/10' },
   {
-    rotulo: 'App autenticador (TOTP)',
+    rotulo: 'Authenticator app (TOTP)',
     Icone: IconeCelular,
     tom: 'text-[#a0805a]',
     fundo: 'bg-[#c9a48a]/20',
   },
   {
-    rotulo: 'Reautenticação por ação',
+    rotulo: 'Re-authentication per action',
     Icone: IconeEscudo,
     tom: 'text-[#8a6a44]',
     fundo: 'bg-[#8a6a44]/10',
   },
-  { rotulo: 'Trilha de cada evento', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
+  { rotulo: 'Audit trail of every event', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
 ];
 
 const CODIGO = '482913';
@@ -365,13 +347,14 @@ function Seguranca() {
     <section id="seguranca" className="scroll-mt-16 bg-white py-24">
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up">
-          <span className={EYEBROW}>Segurança</span>
+          <span className={EYEBROW}>Security</span>
           <h2 className="max-w-md text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
-            Trocar a conta exige provar quem você é.
+            Changing the account requires proving who you are.
           </h2>
           <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
-            Golpe de troca de conta começa com um e-mail convincente. Aqui, toda ação sensível pede
-            a passkey ou o código do autenticador na hora, e a conta nova precisa ser do mesmo CNPJ.
+            Account-swap fraud starts with a convincing email. Here, every sensitive action asks for
+            the passkey or authenticator code on the spot, and the new account must belong to the
+            same CNPJ.
           </p>
           <ul className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {PONTOS.map(({ rotulo, Icone, tom, fundo }) => (
@@ -554,20 +537,20 @@ function TelaConfirmacao({ passo }: { passo: number }) {
         </div>
         <div className="mt-8 text-center">
           <h3 className="text-[26px] leading-tight font-semibold tracking-tight">
-            Confirme que é você
+            Confirm it’s you
           </h3>
           <p className="text-muted-foreground mt-2 text-sm">
-            Para trocar a conta de recebimento, digite o código do seu app autenticador.
+            To change the receiving account, enter the code from your authenticator app.
           </p>
         </div>
         <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
           <IconeBanco className="size-7 shrink-0" />
           <div className="text-left text-sm">
             <p className="font-medium">Banco do Brasil · 1234 / 56789-0</p>
-            <p className="text-muted-foreground text-xs">Titular: 11.222.333/0001-81</p>
+            <p className="text-muted-foreground text-xs">Holder: 11.222.333/0001-81</p>
           </div>
         </div>
-        <p className="mt-5 mb-1.5 text-sm font-medium">Código do autenticador</p>
+        <p className="mt-5 mb-1.5 text-sm font-medium">Authenticator code</p>
         <div
           className={cn(
             'flex h-11 w-full items-center justify-center rounded-xl border font-mono text-lg tracking-[0.3em]',
@@ -587,10 +570,10 @@ function TelaConfirmacao({ passo }: { passo: number }) {
           {confirmado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
               <IconeAprovado className="size-5" />
-              Conta trocada
+              Account changed
             </span>
           ) : (
-            'Confirmar'
+            'Confirm'
           )}
         </div>
       </div>
@@ -601,9 +584,9 @@ function TelaConfirmacao({ passo }: { passo: number }) {
 /* ------------------------------------------------------------------ */
 
 const GARANTIAS = [
-  'Empresa, sócio e conta conferidos na origem',
-  'Conta de recebimento sempre no próprio CNPJ',
-  'Pagador avisado se a conta mudar',
+  'Company, partner and account checked at the source',
+  'Receiving account always under the company’s own CNPJ',
+  'Payer notified if the account changes',
 ];
 
 // 0 parado, 1–4 uma camada conferida por passo, 5–8 pagamento liberado
@@ -639,14 +622,14 @@ function Identidade() {
     <section id="identidade" className="scroll-mt-16 bg-[#f4f2ed] py-24">
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up lg:order-2">
-          <span className={EYEBROW}>Identidade da sua empresa</span>
+          <span className={EYEBROW}>Your company identity</span>
           <h2 className="max-w-md text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
-            Passe mais segurança aos seus pagadores.
+            Give your payers more confidence.
           </h2>
           <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
-            Com a identidade verificada, quem paga a sua empresa vê na hora que o CNPJ, o
-            representante e a conta são reais. Menos conferência manual, menos medo de golpe e
-            pagamento sem atraso.
+            With a verified identity, whoever pays your company sees at once that the CNPJ, the
+            representative and the account are real. Less manual checking, less fear of fraud and no
+            payment delays.
           </p>
           <ul className="mt-8 space-y-3">
             {GARANTIAS.map((g) => (
@@ -657,7 +640,7 @@ function Identidade() {
             ))}
           </ul>
           <div className="mt-9">
-            <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+            <BotaoPrincipal to="/cadastro">Create your company identity</BotaoPrincipal>
           </div>
         </div>
         <div ref={palco} className="landing-fade-up lg:order-1">
@@ -693,7 +676,7 @@ function TelaFornecedor({ passo }: { passo: number }) {
           <Logo className="text-2xl" />
         </div>
         <h3 className="mt-7 text-center text-[26px] leading-tight font-semibold tracking-tight">
-          Fornecedor verificado
+          Verified supplier
         </h3>
         <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
           <IconeEmpresa className="size-7 shrink-0" />
@@ -724,10 +707,10 @@ function TelaFornecedor({ passo }: { passo: number }) {
           {liberado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
               <IconeAprovado className="size-5" />
-              Pagamento liberado
+              Payment released
             </span>
           ) : (
-            'Pagar R$ 48.250,00'
+            'Pay R$ 48,250.00'
           )}
         </div>
       </div>
@@ -739,24 +722,24 @@ function TelaFornecedor({ passo }: { passo: number }) {
 
 const DUVIDAS = [
   {
-    p: 'Preciso refazer o cadastro para cada cliente?',
-    r: 'Não. Cada CNPJ tem uma única identidade, verificada uma vez e aceita por qualquer pagador da rede.',
+    p: 'Do I have to register again for each customer?',
+    r: 'No. Each CNPJ has a single identity, verified once and accepted by any payer in the network.',
   },
   {
-    p: 'Quem pode criar a identidade da empresa?',
-    r: 'Um representante cujo CPF esteja no quadro societário (QSA) da Receita Federal e que passe pela prova de vida.',
+    p: 'Who can create the company identity?',
+    r: 'A representative whose CPF is in the Revenue Service partner registry (QSA) and who passes the liveness check.',
   },
   {
-    p: 'Como vocês confirmam que a conta bancária é da empresa?',
-    r: 'Consultamos o titular da conta ou da chave Pix. Só é aceita uma conta cujo titular seja o próprio CNPJ.',
+    p: 'How do you confirm the bank account belongs to the company?',
+    r: 'We look up the holder of the account or Pix key. Only an account held by the company’s own CNPJ is accepted.',
   },
   {
-    p: 'E se alguém tentar trocar a conta de recebimento?',
-    r: 'A troca é uma ação sensível: exige passkey ou código do autenticador na hora, e a conta nova passa pela mesma verificação de titularidade. Tudo fica registrado na trilha.',
+    p: 'What if someone tries to change the receiving account?',
+    r: 'Changing it is a sensitive action: it requires a passkey or authenticator code on the spot, and the new account goes through the same ownership check. Everything is recorded in the audit trail.',
   },
   {
-    p: 'Preciso de senha?',
-    r: 'Não. Você entra com uma passkey (biometria ou PIN do dispositivo). Num dispositivo sem passkey, usa um app autenticador com código TOTP.',
+    p: 'Do I need a password?',
+    r: 'No. You sign in with a passkey (device biometrics or PIN). On a device without a passkey, you use an authenticator app with a TOTP code.',
   },
 ];
 
@@ -767,12 +750,12 @@ function Duvidas() {
     <section id="duvidas" className="scroll-mt-16 bg-[#fdfbf8] py-24">
       <div className="mx-auto grid max-w-[1240px] gap-10 px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <div ref={cabeca} className="landing-fade-up flex flex-col">
-          <span className={EYEBROW}>Dúvidas</span>
+          <span className={EYEBROW}>FAQ</span>
           <h2 className="mb-8 text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
-            Perguntas frequentes
+            Frequently asked questions
           </h2>
           <div>
-            <BotaoPrincipal to="/cadastro">Começar agora</BotaoPrincipal>
+            <BotaoPrincipal to="/cadastro">Get started</BotaoPrincipal>
           </div>
           <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
             <div className="relative size-24 shrink-0 sm:size-28">
@@ -789,7 +772,7 @@ function Duvidas() {
               </div>
             </div>
             <div className="bg-card relative z-10 mb-3 -ml-10 rounded-2xl px-5 py-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-transform duration-300 group-hover:translate-x-1">
-              <span className="text-sm font-semibold">Ainda com dúvida? Fale com a gente</span>
+              <span className="text-sm font-semibold">Still unsure? Talk to us</span>
             </div>
           </a>
         </div>
@@ -830,19 +813,14 @@ function Chamada() {
   return (
     <section className="bg-[#c9a48a] py-28">
       <div ref={ref} className="landing-fade-up mx-auto max-w-3xl px-6 text-center">
-        <span className="glina-serifa mb-5 inline-block text-[#2c2924]/70">Comece hoje</span>
+        <span className="glina-serifa mb-5 inline-block text-[#2c2924]/70">Start today</span>
         <h2 className="mb-6 text-3xl leading-[1.15] font-normal tracking-[-0.028em] text-[#241f1b] sm:text-4xl">
-          Pague fornecedores{' '}
-          <span className="relative inline-block whitespace-nowrap">
-            sem medo
-            <Sublinhado className="landing-underline text-[#2c2924]" />
-          </span>{' '}
-          de golpe.
+          Pay suppliers without fear of fraud.
         </h2>
         <p className="mx-auto mb-9 max-w-xl leading-relaxed font-light text-[#2c2924]/80">
-          Crie a identidade verificada da sua empresa em minutos e use em todos os seus clientes.
+          Create your company’s verified identity in minutes and use it with all your customers.
         </p>
-        <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+        <BotaoPrincipal to="/cadastro">Create your company identity</BotaoPrincipal>
       </div>
     </section>
   );
@@ -872,7 +850,7 @@ function Rodape() {
 
 export function PaginaInicial() {
   return (
-    <div className="tema-glina overflow-x-clip">
+    <div lang="en" className="tema-glina overflow-x-clip">
       <Navbar />
       <main>
         <Hero />
