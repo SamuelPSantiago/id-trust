@@ -42,16 +42,10 @@
   color: var(--foreground);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tema-glina .glina-deriva {
-    animation: glina-deriva 90s linear infinite alternate;
-  }
-}
-@keyframes glina-deriva {
-  from {
-    transform: translate3d(0, 0, 0) scale(1.08);
-  }
-  to {
-    transform: translate3d(0, -4%, 0) scale(1.08);
-  }
+/* Cartões claros dentro de uma seção escura voltam às cores normais. */
+.tema-glina .glina-escuro {
+  --foreground: #241f1b;
+  --muted-foreground: #6b6358;
+  --border: #ddd8cc;
+  color: var(--foreground);
 }

@@ -42,7 +42,7 @@ const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
 const PILL = 'glina-rotulo h-11 rounded-full border border-border bg-transparent';
 const FLOAT_CARD =
-  'rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
+  'glina-escuro rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
 const EYEBROW = 'glina-rotulo mb-5 inline-block text-[#8a6a44]';
 
 const NAV = [
@@ -255,7 +255,7 @@ function Hero() {
           >
             <a href="#como-funciona">
               Ver como funciona
-              <IconeSetaBaixo className="size-5" />
+              <IconeSetaBaixo className="size-5" style={TONS_CLAROS} />
             </a>
           </Button>
         </div>
