@@ -32,8 +32,6 @@ const EMAIL_CONTATO =
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
-const FLOAT_CARD =
-  'glina-escuro rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
 const EYEBROW = 'glina-serifa mb-5 inline-block text-[#a0805a]';
 
 const NAV = [
@@ -183,7 +181,7 @@ function Hero() {
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2c2924] to-transparent" />
       </div>
 
-      <div className="relative mx-auto grid w-full max-w-[1240px] items-end gap-14 px-6 pt-36 pb-20 lg:grid-cols-[1.2fr_0.8fr] lg:pb-24">
+      <div className="relative mx-auto w-full max-w-[1240px] px-6 pt-36 pb-20 lg:pb-24">
         <div>
           <p
             className="glina-serifa landing-enter flex items-center gap-4 text-[#c9a48a]"
@@ -233,7 +231,6 @@ function Hero() {
             </a>
           </div>
         </div>
-        <CartaoHero />
       </div>
     </section>
   );
@@ -245,61 +242,6 @@ const CAMADAS = [
   { titulo: 'Prova de vida', detalhe: 'Biometria facial autorizada', Icone: IconeRosto },
   { titulo: 'Titularidade da conta', detalhe: 'Chave Pix do próprio CNPJ', Icone: IconeCarteira },
 ];
-// 0 parado, 1–4 uma camada aprovada por passo, 5–7 identidade ativa
-const CICLO_HERO = 8;
-
-function CartaoHero() {
-  const [ref, tick] = useTicker(1100);
-  const passo = tick % CICLO_HERO;
-  const ativa = passo > CAMADAS.length;
-
-  return (
-    <div ref={ref} className="relative w-full lg:max-w-md lg:justify-self-end">
-      <div className="landing-pop-in relative" style={delay(250)}>
-        <div className={cn(FLOAT_CARD, 'overflow-hidden text-left')}>
-          <div className="flex items-center gap-3 border-b px-5 py-4">
-            <span className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
-              <IconeEmpresa className="size-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">METALURGICA HORIZONTE LTDA</p>
-              <p className="text-muted-foreground text-xs">Identidade do fornecedor</p>
-            </div>
-            <span
-              key={String(ativa)}
-              className={cn(
-                'landing-pop rounded-full px-2.5 py-1 text-xs font-medium',
-                ativa ? 'bg-[#8a6a44]/15 text-[#6b4f30]' : 'bg-[#c9a48a]/30 text-[#6b4f30]',
-              )}
-            >
-              {ativa ? 'Ativa' : 'Em verificação'}
-            </span>
-          </div>
-          <ul className="divide-y">
-            {CAMADAS.map(({ titulo, detalhe, Icone }, i) => {
-              const ok = passo > i;
-              return (
-                <li key={titulo} className="flex items-center gap-3 px-5 py-3.5">
-                  <Icone className="size-5 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{titulo}</p>
-                    <p className="text-muted-foreground truncate text-xs">{detalhe}</p>
-                  </div>
-                  {ok ? (
-                    <IconeAprovado className="text-[#8a6a44] landing-pop size-6 shrink-0" />
-                  ) : (
-                    <IconeCirculo className="text-[#aba59a] size-6 shrink-0 animate-pulse" />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 
 const PASSOS = [
