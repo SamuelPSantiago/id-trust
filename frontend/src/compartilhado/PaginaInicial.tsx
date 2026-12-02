@@ -40,7 +40,6 @@ const TONS_CLAROS = {
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
-const PILL = 'glina-rotulo h-11 rounded-full border border-border bg-transparent';
 const FLOAT_CARD =
   'glina-escuro rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
 const EYEBROW = 'glina-rotulo mb-5 inline-block text-[#8a6a44]';
@@ -114,31 +113,6 @@ function Sublinhado({ className, style }: { className?: string; style?: CSSPrope
   );
 }
 
-function Flutuante({
-  entradaMs,
-  duracaoS,
-  className,
-  children,
-}: {
-  entradaMs: number;
-  duracaoS: number;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn('absolute', className)}>
-      <div className="landing-pop-in" style={delay(entradaMs)}>
-        <div
-          className="landing-float"
-          style={{ animationDuration: `${duracaoS}s`, animationDelay: `${-duracaoS / 3}s` }}
-        >
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function BotaoPrincipal({
   to,
   children,
@@ -209,58 +183,67 @@ function Hero() {
   const palavras = TITULO.split(' ');
   const destaqueMs = 80 + palavras.length * 55;
   return (
-    <section className="glina-claro relative overflow-x-clip bg-[#2c2924] pt-32 pb-20 sm:pt-36 lg:pt-40">
-      <div className="mx-auto max-w-[1240px] px-6 text-center">
-        <h1 className="mx-auto mb-6 max-w-3xl text-4xl leading-[1.1] font-normal tracking-[-0.032em] text-[#f2efe7] sm:text-5xl lg:text-6xl">
-          {palavras.map((p, i) => (
-            <span key={i}>
-              <span className="landing-enter inline-block" style={delay(80 + i * 55)}>
-                {p}
-              </span>{' '}
+    <section className="glina-claro relative flex min-h-[min(92vh,900px)] items-end overflow-hidden bg-[#2c2924]">
+      {/* Fundo: manchas de barro à deriva e filetes verticais, no lugar da fotografia do original */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="glina-deriva absolute -top-[10%] -right-[8%] h-[70%] w-[55%] rounded-full bg-[#c9a48a]/25 blur-[120px]" />
+        <div className="glina-deriva-lenta absolute bottom-[-20%] left-[-10%] h-[60%] w-[50%] rounded-full bg-[#a0805a]/20 blur-[140px]" />
+        <div className="absolute inset-0 [background:repeating-linear-gradient(to_right,transparent_0,transparent_calc(100%/6-1px),rgba(242,239,231,0.05)_calc(100%/6-1px),rgba(242,239,231,0.05)_calc(100%/6))]" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2c2924] to-transparent" />
+      </div>
+
+      <div className="relative mx-auto grid w-full max-w-[1240px] items-end gap-14 px-6 pt-36 pb-20 lg:grid-cols-[1.2fr_0.8fr] lg:pb-24">
+        <div>
+          <p
+            className="glina-rotulo landing-enter flex items-center gap-4 text-[#c9a48a]"
+            style={delay(80)}
+          >
+            <span className="h-px w-10 bg-[#c9a48a]" />
+            Identidade verificada de fornecedores
+          </p>
+          <h1 className="mt-7 max-w-[15ch] text-[clamp(39px,4.5vw,64px)] leading-[1.1] font-normal tracking-[-0.032em] text-[#f2efe7]">
+            {palavras.map((p, i) => (
+              <span key={i}>
+                <span className="landing-enter inline-block" style={delay(160 + i * 55)}>
+                  {p}
+                </span>{' '}
+              </span>
+            ))}
+            <span
+              className="landing-enter relative inline-block whitespace-nowrap text-[#c9a48a]"
+              style={delay(destaqueMs + 120)}
+            >
+              verificada uma vez.
+              <Sublinhado
+                className="landing-draw text-[#c9a48a]/60"
+                style={{ '--draw-delay': `${destaqueMs + 570}ms` } as CSSProperties}
+              />
             </span>
-          ))}
-          <span
-            className="landing-enter relative inline-block whitespace-nowrap text-[#c9a48a]"
-            style={delay(destaqueMs)}
+          </h1>
+          <p
+            className="landing-enter text-muted-foreground mt-8 max-w-md text-base leading-relaxed font-light sm:text-lg"
+            style={delay(550)}
           >
-            verificada uma vez.
-            <Sublinhado
-              className="landing-draw text-[#c9a48a]/60"
-              style={{ '--draw-delay': `${destaqueMs + 450}ms` } as CSSProperties}
-            />
-          </span>
-        </h1>
-        <p
-          className="landing-enter text-muted-foreground mx-auto mb-9 max-w-xl text-base leading-relaxed font-light sm:text-lg"
-          style={delay(450)}
-        >
-          Empresa, sócio e conta conferidos na origem.
-          <br /> Pague só quem é quem diz ser.
-        </p>
-        <div
-          className="landing-enter flex flex-col items-center justify-center gap-3 sm:flex-row"
-          style={delay(550)}
-        >
-          <BotaoPrincipal to="/cadastro" claro>
-            Criar a identidade da empresa
-          </BotaoPrincipal>
-          <Button
-            asChild
-            variant="ghost"
-            size="lg"
-            className={cn(
-              PILL,
-              'ic-trigger h-12 gap-2 px-7 text-[#f2efe7] hover:bg-white/10 hover:text-[#f2efe7]',
-            )}
+            Empresa, sócio e conta conferidos na origem. Pague só quem é quem diz ser.
+          </p>
+          <div
+            className="landing-enter mt-10 flex flex-col gap-3 sm:flex-row sm:items-center"
+            style={delay(650)}
           >
-            <a href="#como-funciona">
+            <BotaoPrincipal to="/cadastro" claro>
+              Criar a identidade da empresa
+            </BotaoPrincipal>
+            <a
+              href="#como-funciona"
+              className="glina-rotulo group inline-flex h-12 items-center gap-2 px-4 text-[#f2efe7] transition-colors hover:text-[#c9a48a]"
+            >
               Ver como funciona
               <IconeSetaBaixo className="size-5" style={TONS_CLAROS} />
             </a>
-          </Button>
+          </div>
         </div>
+        <CartaoHero />
       </div>
-      <PalcoHero />
     </section>
   );
 }
@@ -274,20 +257,14 @@ const CAMADAS = [
 // 0 parado, 1–4 uma camada aprovada por passo, 5–7 identidade ativa
 const CICLO_HERO = 8;
 
-function PalcoHero() {
+function CartaoHero() {
   const [ref, tick] = useTicker(1100);
   const passo = tick % CICLO_HERO;
   const ativa = passo > CAMADAS.length;
 
   return (
-    <div ref={ref} className="relative mx-auto mt-14 max-w-[1240px] px-6">
-      <div
-        className="landing-pop-in absolute inset-x-6 top-[18%] bottom-0 mx-auto max-w-[880px] rounded-t-[40px] bg-gradient-to-b from-white/10 via-white/[0.04] to-transparent sm:rounded-t-[56px]"
-        style={delay(150)}
-      />
-      <div className="landing-breathe pointer-events-none absolute top-1/3 left-1/2 h-72 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-[#c9a48a]/15 blur-3xl" />
-
-      <div className="landing-pop-in relative mx-auto max-w-md" style={delay(250)}>
+    <div ref={ref} className="relative w-full lg:max-w-md lg:justify-self-end">
+      <div className="landing-pop-in relative" style={delay(250)}>
         <div className={cn(FLOAT_CARD, 'overflow-hidden text-left')}>
           <div className="flex items-center gap-3 border-b px-5 py-4">
             <span className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
@@ -301,7 +278,7 @@ function PalcoHero() {
               key={String(ativa)}
               className={cn(
                 'landing-pop rounded-full px-2.5 py-1 text-xs font-medium',
-                ativa ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700',
+                ativa ? 'bg-[#8a6a44]/15 text-[#6b4f30]' : 'bg-[#c9a48a]/30 text-[#6b4f30]',
               )}
             >
               {ativa ? 'Ativa' : 'Em verificação'}
@@ -328,41 +305,6 @@ function PalcoHero() {
           </ul>
         </div>
       </div>
-
-      <Flutuante entradaMs={700} duracaoS={5} className="top-[8%] left-[2%] max-lg:hidden">
-        <div className={cn(FLOAT_CARD, 'flex items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-sm')}>
-          <span className="bg-primary/10 flex size-8 items-center justify-center rounded-lg">
-            <IconeDigital className="size-5" />
-          </span>
-          Entrou com passkey
-        </div>
-      </Flutuante>
-      <Flutuante entradaMs={950} duracaoS={6} className="top-[46%] right-[1%] max-lg:hidden">
-        <div className={cn(FLOAT_CARD, 'w-[240px] p-3 text-left')}>
-          <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-rose-600">
-            <IconeAlerta className="icone-perigo size-5" />
-            Troca de conta barrada
-          </div>
-          <p className="text-[13px] leading-snug">
-            Itaú 4321 / 98765-4 pertence a <strong>outro CNPJ</strong>. Nenhum pagamento sai.
-          </p>
-        </div>
-      </Flutuante>
-      <Flutuante entradaMs={1150} duracaoS={5.5} className="bottom-[8%] left-[1%] max-lg:hidden">
-        <div
-          className={cn(
-            FLOAT_CARD,
-            'flex w-[230px] items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-left text-sm leading-snug',
-          )}
-        >
-          <span className="bg-primary/10 flex size-8 items-center justify-center rounded-lg">
-            <IconeBanco className="size-5" />
-          </span>
-          <span>
-            <strong>INDÚSTRIA ALFA</strong> vinculou o fornecedor
-          </span>
-        </div>
-      </Flutuante>
     </div>
   );
 }
@@ -440,13 +382,13 @@ const PONTOS = [
     rotulo: 'App autenticador (TOTP)',
     Icone: IconeCelular,
     tom: 'icone-aviso',
-    fundo: 'bg-amber-500/10',
+    fundo: 'bg-[#c9a48a]/20',
   },
   {
     rotulo: 'Reautenticação por ação',
     Icone: IconeEscudo,
     tom: 'icone-sucesso',
-    fundo: 'bg-emerald-500/10',
+    fundo: 'bg-[#8a6a44]/10',
   },
   { rotulo: 'Trilha de cada evento', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
 ];
@@ -697,7 +639,7 @@ function TelaConfirmacao({ passo }: { passo: number }) {
           className={cn(
             'flex h-11 w-full items-center justify-center rounded-xl border font-mono text-lg tracking-[0.3em]',
             digitando && 'border-primary ring-primary/30 ring-2',
-            confirmado && 'border-emerald-500',
+            confirmado && 'border-[#8a6a44]',
             !digitado && 'text-muted-foreground/50',
           )}
         >
@@ -706,14 +648,14 @@ function TelaConfirmacao({ passo }: { passo: number }) {
         <div
           className={cn(
             'mt-4 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
-            confirmado ? 'bg-emerald-600' : 'bg-primary',
+            confirmado ? 'bg-[#8a6a44]' : 'bg-primary',
           )}
         >
           {confirmado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
               <IconeAprovado
                 className="size-5"
-                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
+                style={{ ...TONS_CLAROS, '--ic-4': '#8a6a44' } as CSSProperties}
               />
               Conta trocada
             </span>
@@ -846,14 +788,14 @@ function TelaFornecedor({ passo }: { passo: number }) {
         <div
           className={cn(
             'mt-3 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
-            liberado ? 'bg-emerald-600' : 'bg-primary',
+            liberado ? 'bg-[#8a6a44]' : 'bg-primary',
           )}
         >
           {liberado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
               <IconeAprovado
                 className="size-5"
-                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
+                style={{ ...TONS_CLAROS, '--ic-4': '#8a6a44' } as CSSProperties}
               />
               Pagamento liberado
             </span>
@@ -907,7 +849,7 @@ function Duvidas() {
           </div>
           <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
             <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--primary)_80%,transparent)]" />
+              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-[#c9a48a] shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--primary)_80%,transparent)]" />
               {/* Recorta só os lados e a base, para a cabeça passar do quadro */}
               <div className="absolute inset-0 [clip-path:inset(-45%_0_0_0_round_0_0_1.5rem_1.5rem)]">
                 <img
