@@ -184,11 +184,10 @@ function Hero() {
   const destaqueMs = 80 + palavras.length * 55;
   return (
     <section className="glina-claro relative flex min-h-[min(92vh,900px)] items-end overflow-hidden bg-[#2c2924]">
-      {/* Fundo: manchas de barro à deriva e filetes verticais, no lugar da fotografia do original */}
+      {/* Fundo: manchas de barro à deriva, no lugar da fotografia do original */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <div className="glina-deriva absolute -top-[10%] -right-[8%] h-[70%] w-[55%] rounded-full bg-[#c9a48a]/25 blur-[120px]" />
         <div className="glina-deriva-lenta absolute bottom-[-20%] left-[-10%] h-[60%] w-[50%] rounded-full bg-[#a0805a]/20 blur-[140px]" />
-        <div className="absolute inset-0 [background:repeating-linear-gradient(to_right,transparent_0,transparent_calc(100%/6-1px),rgba(242,239,231,0.05)_calc(100%/6-1px),rgba(242,239,231,0.05)_calc(100%/6))]" />
         <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#2c2924] to-transparent" />
       </div>
 
