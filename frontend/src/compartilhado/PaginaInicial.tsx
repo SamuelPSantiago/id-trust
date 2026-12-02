@@ -16,7 +16,7 @@ import {
   IconeSetaDireita,
   IconeSocios,
   IconeTrilha,
-} from './icones/icones';
+} from './icones/IconesLinha';
 import { Logo } from './Logo';
 import { Button } from './ui/button';
 import { cn } from './ui/utils';
@@ -30,19 +30,11 @@ import fotoContato from '../assets/fotos/contato.webp';
 const EMAIL_CONTATO =
   (import.meta.env.VITE_EMAIL_CONTATO as string | undefined) || 'contato@idtrust.com.br';
 
-// Ícones sobre fundo escuro (cartão do pagador e botão verde).
-const TONS_CLAROS = {
-  '--ic-1': '#ffffff',
-  '--ic-2': 'rgba(255,255,255,.75)',
-  '--ic-3': 'rgba(255,255,255,.45)',
-  '--ic-4': 'rgba(255,255,255,.2)',
-} as CSSProperties;
-
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
 const FLOAT_CARD =
   'glina-escuro rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
-const EYEBROW = 'glina-rotulo mb-5 inline-block text-[#8a6a44]';
+const EYEBROW = 'glina-serifa mb-5 inline-block text-[#a0805a]';
 
 const NAV = [
   { rotulo: 'Como funciona', href: '#como-funciona' },
@@ -194,7 +186,7 @@ function Hero() {
       <div className="relative mx-auto grid w-full max-w-[1240px] items-end gap-14 px-6 pt-36 pb-20 lg:grid-cols-[1.2fr_0.8fr] lg:pb-24">
         <div>
           <p
-            className="glina-rotulo landing-enter flex items-center gap-4 text-[#c9a48a]"
+            className="glina-serifa landing-enter flex items-center gap-4 text-[#c9a48a]"
             style={delay(80)}
           >
             <span className="h-px w-10 bg-[#c9a48a]" />
@@ -237,7 +229,7 @@ function Hero() {
               className="glina-rotulo group inline-flex h-12 items-center gap-2 px-4 text-[#f2efe7] transition-colors hover:text-[#c9a48a]"
             >
               Ver como funciona
-              <IconeSetaBaixo className="size-5" style={TONS_CLAROS} />
+              <IconeSetaBaixo className="size-5" />
             </a>
           </div>
         </div>
@@ -294,9 +286,9 @@ function CartaoHero() {
                     <p className="text-muted-foreground truncate text-xs">{detalhe}</p>
                   </div>
                   {ok ? (
-                    <IconeAprovado className="icone-sucesso landing-pop size-6 shrink-0" />
+                    <IconeAprovado className="text-[#8a6a44] landing-pop size-6 shrink-0" />
                   ) : (
-                    <IconeCirculo className="icone-mono size-6 shrink-0 animate-pulse" />
+                    <IconeCirculo className="text-[#aba59a] size-6 shrink-0 animate-pulse" />
                   )}
                 </li>
               );
@@ -380,13 +372,13 @@ const PONTOS = [
   {
     rotulo: 'App autenticador (TOTP)',
     Icone: IconeCelular,
-    tom: 'icone-aviso',
+    tom: 'text-[#a0805a]',
     fundo: 'bg-[#c9a48a]/20',
   },
   {
     rotulo: 'Reautenticação por ação',
     Icone: IconeEscudo,
-    tom: 'icone-sucesso',
+    tom: 'text-[#8a6a44]',
     fundo: 'bg-[#8a6a44]/10',
   },
   { rotulo: 'Trilha de cada evento', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
@@ -402,7 +394,7 @@ type Fase = 'digitando' | 'confirmado';
 const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   {
     Icone: IconeEscudo,
-    tom: 'icone-sucesso',
+    tom: 'text-[#8a6a44]',
     pos: 'left-[2%] top-[8%] sm:left-[4%]',
     grande: true,
     fase: 'confirmado',
@@ -410,7 +402,7 @@ const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   { Icone: IconeDigital, pos: 'right-[3%] top-[4%] sm:right-[4%]' },
   {
     Icone: IconeCelular,
-    tom: 'icone-aviso',
+    tom: 'text-[#a0805a]',
     pos: 'right-[1%] top-[36%] sm:right-[2%]',
     grande: true,
     fase: 'digitando',
@@ -418,7 +410,7 @@ const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   { Icone: IconeTrilha, pos: 'left-[2%] top-[38%] max-sm:hidden' },
   {
     Icone: IconeAlerta,
-    tom: 'icone-perigo',
+    tom: 'text-[#5e4630]',
     pos: 'left-[2%] top-[66%] sm:left-[4%]',
     grande: true,
   },
@@ -652,10 +644,7 @@ function TelaConfirmacao({ passo }: { passo: number }) {
         >
           {confirmado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
-              <IconeAprovado
-                className="size-5"
-                style={{ ...TONS_CLAROS, '--ic-4': '#8a6a44' } as CSSProperties}
-              />
+              <IconeAprovado className="size-5" />
               Conta trocada
             </span>
           ) : (
@@ -681,7 +670,7 @@ const CICLO_ID = 9;
 const SIMBOLOS_ID: (Simbolo & { liberado?: boolean })[] = [
   {
     Icone: IconeEscudo,
-    tom: 'icone-sucesso',
+    tom: 'text-[#8a6a44]',
     pos: 'right-[3%] top-[8%] sm:right-[4%]',
     grande: true,
     liberado: true,
@@ -720,7 +709,7 @@ function Identidade() {
           <ul className="mt-8 space-y-3">
             {GARANTIAS.map((g) => (
               <li key={g} className="text-foreground/80 flex items-center gap-3 text-[15px]">
-                <IconeAprovado className="icone-sucesso size-6 shrink-0" />
+                <IconeAprovado className="text-[#8a6a44] size-6 shrink-0" />
                 {g}
               </li>
             ))}
@@ -777,9 +766,9 @@ function TelaFornecedor({ passo }: { passo: number }) {
               <Icone className="size-5 shrink-0" />
               <span className="flex-1 text-sm font-medium">{titulo}</span>
               {passo > i ? (
-                <IconeAprovado className="icone-sucesso landing-pop size-6 shrink-0" />
+                <IconeAprovado className="text-[#8a6a44] landing-pop size-6 shrink-0" />
               ) : (
-                <IconeCirculo className="icone-mono size-6 shrink-0 animate-pulse" />
+                <IconeCirculo className="text-[#aba59a] size-6 shrink-0 animate-pulse" />
               )}
             </li>
           ))}
@@ -792,10 +781,7 @@ function TelaFornecedor({ passo }: { passo: number }) {
         >
           {liberado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
-              <IconeAprovado
-                className="size-5"
-                style={{ ...TONS_CLAROS, '--ic-4': '#8a6a44' } as CSSProperties}
-              />
+              <IconeAprovado className="size-5" />
               Pagamento liberado
             </span>
           ) : (
@@ -902,7 +888,7 @@ function Chamada() {
   return (
     <section className="bg-[#c9a48a] py-28">
       <div ref={ref} className="landing-fade-up mx-auto max-w-3xl px-6 text-center">
-        <span className="glina-rotulo mb-5 inline-block text-[#2c2924]/70">Comece hoje</span>
+        <span className="glina-serifa mb-5 inline-block text-[#2c2924]/70">Comece hoje</span>
         <h2 className="mb-6 text-3xl leading-[1.15] font-normal tracking-[-0.028em] text-[#241f1b] sm:text-4xl">
           Pague fornecedores{' '}
           <span className="relative inline-block whitespace-nowrap">
