@@ -20,10 +20,11 @@ import {
 import { Logo } from './Logo';
 import { Button } from './ui/button';
 import { cn } from './ui/utils';
+import './tema-glina.css';
 import molduraCelular from '../assets/mockups/iphone-frame.webp';
 import fotoContato from '../assets/fotos/contato.webp';
 
-// Inspirada na LP do mypockt: pílulas, entrada palavra a palavra, cenas animadas e fade-up no scroll.
+// Visual inspirado no glina.tech: paleta barro + carvão, Poppins leve, rótulos em caixa-alta e seções alternando claro/escuro.
 
 // shortcut: e-mail de contato provisório; defina VITE_EMAIL_CONTATO quando houver o endereço real.
 const EMAIL_CONTATO =
@@ -39,10 +40,10 @@ const TONS_CLAROS = {
 
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
-const PILL = 'h-11 rounded-full border border-border/60 bg-background shadow-sm';
+const PILL = 'glina-rotulo h-11 rounded-full border border-border bg-transparent';
 const FLOAT_CARD =
   'rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
-const EYEBROW = 'mb-4 inline-block text-sm font-semibold uppercase tracking-[0.2em] text-primary';
+const EYEBROW = 'glina-rotulo mb-5 inline-block text-[#8a6a44]';
 
 const NAV = [
   { rotulo: 'Como funciona', href: '#como-funciona' },
@@ -138,12 +139,23 @@ function Flutuante({
   );
 }
 
-function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
+function BotaoPrincipal({
+  to,
+  children,
+  claro,
+}: {
+  to: string;
+  children: ReactNode;
+  claro?: boolean;
+}) {
   return (
     <Button
       asChild
       size="lg"
-      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--primary)_70%,transparent)]"
+      className={cn(
+        'glina-rotulo group ic-trigger h-12 gap-2 rounded-full px-7 shadow-none',
+        claro && 'bg-[#f2efe7] text-[#2c2924] hover:bg-[#c9a48a] hover:text-[#2c2924]',
+      )}
     >
       <Link to={to}>
         {children}
@@ -157,27 +169,30 @@ function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
 
 function Navbar() {
   return (
-    <nav className="fixed inset-x-0 top-0 z-50 pt-3 pb-3 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-      <div className="mx-auto flex max-w-[1038px] items-center justify-between gap-2 px-4 sm:px-6">
-        <a href="#" className={cn(PILL, 'flex items-center px-4')}>
+    <nav className="border-border fixed inset-x-0 top-0 z-50 border-b bg-[#f4f2ed]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-8 px-6">
+        <a href="#" aria-label="ID trust">
           <Logo />
         </a>
-        <div className={cn(PILL, 'hidden items-center px-1.5 lg:flex')}>
+        <div className="ml-auto hidden items-center gap-7 lg:flex">
           {NAV.map(({ rotulo, href }) => (
             <a
               key={href}
               href={href}
-              className="text-muted-foreground rounded-full px-4 py-2 text-sm font-medium transition-colors hover:text-primary"
+              className="glina-rotulo text-foreground transition-colors hover:text-[#a0805a]"
             >
               {rotulo}
             </a>
           ))}
         </div>
-        <div className="flex gap-2">
-          <Button asChild variant="ghost" className={cn(PILL, 'px-4 max-sm:hidden sm:px-5')}>
-            <Link to="/entrar">Entrar</Link>
-          </Button>
-          <Button asChild className="h-11 rounded-full px-4 shadow-sm sm:px-5">
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <Link
+            to="/entrar"
+            className="glina-rotulo text-foreground px-2 transition-colors hover:text-[#a0805a] max-sm:hidden"
+          >
+            Entrar
+          </Link>
+          <Button asChild className="glina-rotulo h-10 rounded-full px-5 shadow-none">
             <Link to="/cadastro">Criar identidade</Link>
           </Button>
         </div>
@@ -194,9 +209,9 @@ function Hero() {
   const palavras = TITULO.split(' ');
   const destaqueMs = 80 + palavras.length * 55;
   return (
-    <section className="relative overflow-x-clip pt-32 pb-12 sm:pt-36 lg:pt-40">
-      <div className="mx-auto max-w-[1038px] px-6 text-center">
-        <h1 className="mx-auto mb-5 max-w-3xl text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl">
+    <section className="glina-claro relative overflow-x-clip bg-[#2c2924] pt-32 pb-20 sm:pt-36 lg:pt-40">
+      <div className="mx-auto max-w-[1240px] px-6 text-center">
+        <h1 className="mx-auto mb-6 max-w-3xl text-4xl leading-[1.1] font-normal tracking-[-0.032em] text-[#f2efe7] sm:text-5xl lg:text-6xl">
           {palavras.map((p, i) => (
             <span key={i}>
               <span className="landing-enter inline-block" style={delay(80 + i * 55)}>
@@ -205,18 +220,18 @@ function Hero() {
             </span>
           ))}
           <span
-            className="landing-enter relative inline-block whitespace-nowrap text-primary"
+            className="landing-enter relative inline-block whitespace-nowrap text-[#c9a48a]"
             style={delay(destaqueMs)}
           >
             verificada uma vez.
             <Sublinhado
-              className="landing-draw text-primary/60"
+              className="landing-draw text-[#c9a48a]/60"
               style={{ '--draw-delay': `${destaqueMs + 450}ms` } as CSSProperties}
             />
           </span>
         </h1>
         <p
-          className="landing-enter text-muted-foreground mx-auto mb-8 max-w-xl text-base leading-relaxed sm:text-lg"
+          className="landing-enter text-muted-foreground mx-auto mb-9 max-w-xl text-base leading-relaxed font-light sm:text-lg"
           style={delay(450)}
         >
           Empresa, sócio e conta conferidos na origem.
@@ -226,12 +241,17 @@ function Hero() {
           className="landing-enter flex flex-col items-center justify-center gap-3 sm:flex-row"
           style={delay(550)}
         >
-          <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+          <BotaoPrincipal to="/cadastro" claro>
+            Criar a identidade da empresa
+          </BotaoPrincipal>
           <Button
             asChild
             variant="ghost"
             size="lg"
-            className={cn(PILL, 'ic-trigger h-12 gap-2 px-6 text-base')}
+            className={cn(
+              PILL,
+              'ic-trigger h-12 gap-2 px-7 text-[#f2efe7] hover:bg-white/10 hover:text-[#f2efe7]',
+            )}
           >
             <a href="#como-funciona">
               Ver como funciona
@@ -260,12 +280,12 @@ function PalcoHero() {
   const ativa = passo > CAMADAS.length;
 
   return (
-    <div ref={ref} className="relative mx-auto mt-14 max-w-[1038px] px-6">
+    <div ref={ref} className="relative mx-auto mt-14 max-w-[1240px] px-6">
       <div
-        className="landing-pop-in absolute inset-x-6 top-[18%] bottom-0 mx-auto max-w-[880px] rounded-t-[40px] bg-gradient-to-b from-primary/10 via-primary/[0.04] to-transparent sm:rounded-t-[56px]"
+        className="landing-pop-in absolute inset-x-6 top-[18%] bottom-0 mx-auto max-w-[880px] rounded-t-[40px] bg-gradient-to-b from-white/10 via-white/[0.04] to-transparent sm:rounded-t-[56px]"
         style={delay(150)}
       />
-      <div className="landing-breathe pointer-events-none absolute top-1/3 left-1/2 h-72 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
+      <div className="landing-breathe pointer-events-none absolute top-1/3 left-1/2 h-72 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-[#c9a48a]/15 blur-3xl" />
 
       <div className="landing-pop-in relative mx-auto max-w-md" style={delay(250)}>
         <div className={cn(FLOAT_CARD, 'overflow-hidden text-left')}>
@@ -379,11 +399,11 @@ function ComoFunciona() {
   const cabeca = useVisivel();
   const grade = useVisivel();
   return (
-    <section id="como-funciona" className="border-border/50 scroll-mt-16 border-t py-20">
-      <div className="mx-auto max-w-[1038px] px-6">
+    <section id="como-funciona" className="scroll-mt-16 bg-[#f4f2ed] py-24">
+      <div className="mx-auto max-w-[1240px] px-6">
         <div ref={cabeca} className="landing-fade-up mb-12 max-w-2xl">
           <span className={EYEBROW}>Como funciona</span>
-          <h2 className="text-4xl font-bold tracking-tight">
+          <h2 className="text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
             Do CNPJ à identidade ativa, em quatro passos.
           </h2>
         </div>
@@ -391,18 +411,18 @@ function ComoFunciona() {
           {PASSOS.map(({ titulo, texto, Icone }, i) => (
             <div
               key={titulo}
-              className="landing-fade-up group ic-trigger rounded-3xl border border-primary/5 bg-primary/[0.04] p-6"
+              className="landing-fade-up group ic-trigger rounded-2xl border border-border bg-white p-6"
               style={{ transitionDelay: `${i * 90}ms` }}
             >
               <div className="mb-8 flex items-center justify-between">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-white shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-[#f4f2ed] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <Icone className="size-7" />
                 </span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
+                <span className="glina-rotulo text-[#8a6a44] tabular-nums">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>
-              <h3 className="mb-1.5 font-semibold tracking-tight">{titulo}</h3>
+              <h3 className="mb-1.5 text-[17px] font-medium text-[#8a6a44]">{titulo}</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">{texto}</p>
             </div>
           ))}
@@ -467,11 +487,11 @@ function Seguranca() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
-    <section id="seguranca" className="border-border/50 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <section id="seguranca" className="scroll-mt-16 bg-white py-24">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up">
           <span className={EYEBROW}>Segurança</span>
-          <h2 className="max-w-md text-4xl font-bold tracking-tight">
+          <h2 className="max-w-md text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
             Trocar a conta exige provar quem você é.
           </h2>
           <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
@@ -744,11 +764,11 @@ function Identidade() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
-    <section id="identidade" className="border-border/50 scroll-mt-16 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+    <section id="identidade" className="scroll-mt-16 bg-[#f4f2ed] py-24">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up lg:order-2">
           <span className={EYEBROW}>Identidade da sua empresa</span>
-          <h2 className="max-w-md text-4xl font-bold tracking-tight">
+          <h2 className="max-w-md text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
             Passe mais segurança aos seus pagadores.
           </h2>
           <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
@@ -875,11 +895,13 @@ function Duvidas() {
   const cabeca = useVisivel();
   const lista = useVisivel();
   return (
-    <section id="duvidas" className="border-border/50 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] gap-10 px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
+    <section id="duvidas" className="scroll-mt-16 bg-[#fdfbf8] py-24">
+      <div className="mx-auto grid max-w-[1240px] gap-10 px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
         <div ref={cabeca} className="landing-fade-up flex flex-col">
           <span className={EYEBROW}>Dúvidas</span>
-          <h2 className="mb-8 text-4xl font-bold tracking-tight">Perguntas frequentes</h2>
+          <h2 className="mb-8 text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
+            Perguntas frequentes
+          </h2>
           <div>
             <BotaoPrincipal to="/cadastro">Começar agora</BotaoPrincipal>
           </div>
@@ -911,14 +933,12 @@ function Duvidas() {
               style={{ transitionDelay: `${i * 70}ms` }}
             >
               <summary className="flex cursor-pointer list-none items-baseline gap-3.5 rounded-md py-6 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
-                <span className="text-sm font-semibold text-primary tabular-nums">
+                <span className="glina-rotulo text-[#8a6a44] tabular-nums">
                   {String(i + 1).padStart(2, '0')}.
                 </span>
-                <span className="flex-1 text-lg font-medium">
-                  {p}
-                </span>
+                <span className="flex-1 text-lg font-normal">{p}</span>
                 <span
-                  className="relative size-4 shrink-0 self-center text-primary"
+                  className="relative size-4 shrink-0 self-center text-[#8a6a44]"
                   aria-hidden="true"
                 >
                   <span className="absolute top-1/2 left-0 h-0.5 w-4 -translate-y-1/2 rounded-full bg-current" />
@@ -939,18 +959,18 @@ function Duvidas() {
 function Chamada() {
   const ref = useVisivel();
   return (
-    <section className="border-border/50 border-t py-24">
+    <section className="bg-[#c9a48a] py-28">
       <div ref={ref} className="landing-fade-up mx-auto max-w-3xl px-6 text-center">
-        <span className={EYEBROW}>Comece hoje</span>
-        <h2 className="mb-6 text-4xl leading-[1.1] font-bold tracking-tight">
+        <span className="glina-rotulo mb-5 inline-block text-[#2c2924]/70">Comece hoje</span>
+        <h2 className="mb-6 text-3xl leading-[1.15] font-normal tracking-[-0.028em] text-[#241f1b] sm:text-4xl">
           Pague fornecedores{' '}
           <span className="relative inline-block whitespace-nowrap">
             sem medo
-            <Sublinhado className="landing-underline text-primary" />
+            <Sublinhado className="landing-underline text-[#2c2924]" />
           </span>{' '}
           de golpe.
         </h2>
-        <p className="text-muted-foreground mx-auto mb-9 max-w-xl leading-relaxed">
+        <p className="mx-auto mb-9 max-w-xl leading-relaxed font-light text-[#2c2924]/80">
           Crie a identidade verificada da sua empresa em minutos e use em todos os seus clientes.
         </p>
         <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
@@ -961,10 +981,21 @@ function Chamada() {
 
 function Rodape() {
   return (
-    <footer className="border-border/40 border-t">
-      <div className="text-muted-foreground mx-auto flex max-w-[1038px] flex-col items-center justify-between gap-3 px-6 py-8 text-sm sm:flex-row">
-        <Logo className="text-foreground text-base" />
-        <span>© {new Date().getFullYear()} ID trust · Identidades verificadas de fornecedores</span>
+    <footer className="glina-claro bg-[#2c2924]">
+      <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-4 px-6 py-10 sm:flex-row">
+        <Logo className="text-base" />
+        <nav className="flex flex-wrap justify-center gap-x-7 gap-y-3">
+          {NAV.map(({ rotulo, href }) => (
+            <a
+              key={href}
+              href={href}
+              className="glina-rotulo transition-colors hover:text-[#c9a48a]"
+            >
+              {rotulo}
+            </a>
+          ))}
+        </nav>
+        <span className="text-muted-foreground text-xs">© {new Date().getFullYear()} ID trust</span>
       </div>
     </footer>
   );
@@ -972,7 +1003,7 @@ function Rodape() {
 
 export function PaginaInicial() {
   return (
-    <div className="overflow-x-clip">
+    <div className="tema-glina overflow-x-clip">
       <Navbar />
       <main>
         <Hero />
