@@ -1,0 +1,57 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&display=swap');
+
+/* Tema da landing: paleta quente (barro + carvão), Poppins leve e rótulos em caixa-alta.
+   Escopo só na landing; o app continua com o tema padrão de estilos.css. */
+.tema-glina {
+  --background: #f4f2ed;
+  --foreground: #241f1b;
+  --card: #ffffff;
+  --card-foreground: #241f1b;
+  --primary: #2c2924;
+  --primary-foreground: #f2efe7;
+  --primary-hover: #8a6a44;
+  --muted: #eae6dc;
+  --muted-foreground: #6b6358;
+  --border: #ddd8cc;
+  --ring: #a0805a;
+  font-family: 'Poppins', system-ui, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.tema-glina h1,
+.tema-glina h2,
+.tema-glina h3 {
+  font-family: 'Poppins', system-ui, sans-serif;
+  letter-spacing: -0.028em;
+}
+
+/* Rótulo pequeno em caixa-alta, usado no menu, botões e eyebrows. */
+.tema-glina .glina-rotulo {
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.tema-glina .glina-claro {
+  --foreground: #f2efe7;
+  --muted-foreground: #b9b2a4;
+  --border: rgba(242, 239, 231, 0.14);
+  color: var(--foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tema-glina .glina-deriva {
+    animation: glina-deriva 90s linear infinite alternate;
+  }
+}
+@keyframes glina-deriva {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(0, -4%, 0) scale(1.08);
+  }
+}
