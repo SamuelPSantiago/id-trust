@@ -86,20 +86,22 @@
   --ic-4: #efe6da;
 }
 
-/* Hero: manchas de barro à deriva lenta. */
-@media (prefers-reduced-motion: no-preference) {
-  .tema-glina .glina-deriva {
-    animation: glina-deriva 60s ease-in-out infinite alternate;
-  }
-  .tema-glina .glina-deriva-lenta {
-    animation: glina-deriva 90s ease-in-out infinite alternate-reverse;
-  }
+/* Entrada do hero: sobe 14px com fade, em sequência. */
+.tema-glina .glina-subir {
+  animation: glina-subir 1.3s cubic-bezier(0.22, 0.6, 0.25, 1) both;
 }
-@keyframes glina-deriva {
+@keyframes glina-subir {
   from {
-    transform: translate3d(0, 0, 0);
+    opacity: 0;
+    transform: translateY(14px);
   }
   to {
-    transform: translate3d(-6%, 8%, 0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tema-glina .glina-subir {
+    animation: none;
   }
 }
