@@ -8,7 +8,6 @@ import {
   IconeCelular,
   IconeCirculo,
   IconeDigital,
-  IconeEmail,
   IconeEmpresa,
   IconeEscudo,
   IconeRosto,
@@ -21,7 +20,6 @@ import { Button } from './ui/button';
 import { cn } from './ui/utils';
 import './tema-glina.css';
 import molduraCelular from '../assets/mockups/iphone-frame.webp';
-import fotoContato from '../assets/fotos/contato.webp';
 import fotoHero from '../assets/fotos/hero-fornecedor.webp';
 
 // Visual inspirado no glina.tech: paleta barro + carvão, Poppins leve, rótulos em caixa-alta e seções alternando claro/escuro.
@@ -187,23 +185,19 @@ const PASSOS = [
     titulo: 'Start with the CNPJ',
     texto:
       'The representative enters the CNPJ and their details. If the company already has an identity, we tell you right away.',
-    Icone: IconeEmpresa,
   },
   {
     titulo: 'Confirm the channel',
     texto: 'A one-time code arrives by email or phone and proves the contact is yours.',
-    Icone: IconeEmail,
   },
   {
     titulo: 'Pass the 4 layers',
     texto:
       'Revenue Service status, CPF in the partner registry, liveness check and ownership of the initial account, each with its own result.',
-    Icone: IconeRosto,
   },
   {
     titulo: 'Reuse across the network',
     texto: 'One identity per CNPJ, accepted by any payer. No re-registering for each customer.',
-    Icone: IconeBanco,
   },
 ];
 
@@ -211,31 +205,31 @@ function ComoFunciona() {
   const cabeca = useVisivel();
   const grade = useVisivel();
   return (
-    <section id="como-funciona" className="scroll-mt-16 bg-[#f4f2ed] py-24">
-      <div className="mx-auto max-w-[1240px] px-6">
-        <div ref={cabeca} className="landing-fade-up mb-12 max-w-2xl">
-          <span className={EYEBROW}>How it works</span>
-          <h2 className="text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
+    <section id="como-funciona" className="scroll-mt-16 bg-white">
+      <div className="mx-auto max-w-[1240px] px-[clamp(22px,5vw,40px)] py-[clamp(64px,9vw,104px)]">
+        <div ref={cabeca} className="landing-fade-up">
+          <span className="glina-serifa block text-[#a0805a]">How it works</span>
+          <h2 className="mt-[22px] max-w-[28ch] text-[clamp(28px,2.8vw,38px)] leading-[1.22] font-normal tracking-[-0.028em] text-balance text-[#241f1b]">
             From CNPJ to active identity, in four steps.
           </h2>
+          <p className="mt-7 max-w-[68ch] text-[16.5px] leading-[1.76] text-pretty text-[#6c6a66]">
+            Everything is checked at the source, once. The result is a single identity that any
+            payer in the network can rely on.
+          </p>
         </div>
-        <div ref={grade} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PASSOS.map(({ titulo, texto, Icone }, i) => (
+        <div
+          ref={grade}
+          className="landing-fade-up mt-[72px] grid border-t border-[#e4dbce] pt-9 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {PASSOS.map(({ titulo, texto }) => (
             <div
               key={titulo}
-              className="landing-fade-up group ic-trigger rounded-2xl border border-border bg-white p-6"
-              style={{ transitionDelay: `${i * 90}ms` }}
+              className="border-[#e4dbce] py-4 sm:px-8 sm:first:pl-0 lg:border-l lg:px-11 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
             >
-              <div className="mb-8 flex items-center justify-between">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-[#f4f2ed] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                  <Icone className="size-7" />
-                </span>
-                <span className="glina-rotulo text-[#8a6a44] tabular-nums">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
-              <h3 className="mb-1.5 text-[17px] font-medium text-[#8a6a44]">{titulo}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{texto}</p>
+              <h3 className="mb-2.5 text-[17.5px] leading-[1.38] font-medium tracking-[-0.014em] text-[#a0805a]">
+                {titulo}
+              </h3>
+              <p className="text-[14.5px] leading-[1.74] text-[#6c6a66]">{texto}</p>
             </div>
           ))}
         </div>
@@ -299,7 +293,7 @@ function Seguranca() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
-    <section id="seguranca" className="scroll-mt-16 bg-white py-24">
+    <section id="seguranca" className="scroll-mt-16 bg-[#f4f2ed] py-24">
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up">
           <span className={EYEBROW}>Security</span>
@@ -574,7 +568,7 @@ function Identidade() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
-    <section id="identidade" className="scroll-mt-16 bg-[#f4f2ed] py-24">
+    <section id="identidade" className="scroll-mt-16 bg-white py-24">
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up lg:order-2">
           <span className={EYEBROW}>Your company identity</span>
@@ -677,84 +671,81 @@ function TelaFornecedor({ passo }: { passo: number }) {
 
 const DUVIDAS = [
   {
+    t: 'Registration',
     p: 'Do I have to register again for each customer?',
     r: 'No. Each CNPJ has a single identity, verified once and accepted by any payer in the network.',
   },
   {
+    t: 'Who can apply',
     p: 'Who can create the company identity?',
     r: 'A representative whose CPF is in the Revenue Service partner registry (QSA) and who passes the liveness check.',
   },
   {
+    t: 'Bank account',
     p: 'How do you confirm the bank account belongs to the company?',
     r: 'We look up the holder of the account or Pix key. Only an account held by the company’s own CNPJ is accepted.',
   },
   {
+    t: 'Account changes',
     p: 'What if someone tries to change the receiving account?',
     r: 'Changing it is a sensitive action: it requires a passkey or authenticator code on the spot, and the new account goes through the same ownership check. Everything is recorded in the audit trail.',
   },
   {
+    t: 'Sign-in',
     p: 'Do I need a password?',
     r: 'No. You sign in with a passkey (device biometrics or PIN). On a device without a passkey, you use an authenticator app with a TOTP code.',
   },
 ];
 
 function Duvidas() {
-  const cabeca = useVisivel();
+  const foto = useVisivel();
   const lista = useVisivel();
   return (
-    <section id="duvidas" className="scroll-mt-16 bg-[#fdfbf8] py-24">
-      <div className="mx-auto grid max-w-[1240px] gap-10 px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-        <div ref={cabeca} className="landing-fade-up flex flex-col">
-          <span className={EYEBROW}>FAQ</span>
-          <h2 className="mb-8 text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
-            Frequently asked questions
-          </h2>
-          <div>
-            <BotaoPrincipal to="/cadastro">Get started</BotaoPrincipal>
-          </div>
-          <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
-            <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-[#c9a48a] shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--primary)_80%,transparent)]" />
-              {/* Recorta só os lados e a base, para a cabeça passar do quadro */}
-              <div className="absolute inset-0 [clip-path:inset(-45%_0_0_0_round_0_0_1.5rem_1.5rem)]">
-                <img
-                  src={fotoContato}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  className="absolute bottom-0 left-1/2 w-[125%] max-w-none origin-bottom -translate-x-1/2 transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              </div>
-            </div>
-            <div className="bg-card relative z-10 mb-3 -ml-10 rounded-2xl px-5 py-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-transform duration-300 group-hover:translate-x-1">
-              <span className="text-sm font-semibold">Still unsure? Talk to us</span>
-            </div>
-          </a>
+    <section id="duvidas" className="scroll-mt-16 bg-[#fdfbf8]">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-[clamp(22px,5vw,40px)] py-[clamp(64px,9vw,104px)] lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-20">
+        <div
+          ref={foto}
+          className="landing-fade-up relative h-[clamp(360px,52vw,640px)] overflow-hidden rounded-[18px] bg-[#2c2924]"
+        >
+          <img
+            src={fotoHero}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.08)_brightness(0.78)] object-cover [object-position:56%_60%]"
+          />
+          <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.35)_0%,rgba(30,26,22,.1)_45%,rgba(30,26,22,.55)_100%)]"
+          />
         </div>
-        <div ref={lista}>
-          {DUVIDAS.map(({ p, r }, i) => (
-            <details
-              key={p}
-              open={i === 0}
-              className="landing-fade-up group border-b"
-              style={{ transitionDelay: `${i * 70}ms` }}
+        <div ref={lista} className="landing-fade-up">
+          <span className="glina-serifa block text-[#a0805a]">FAQ</span>
+          <h2 className="mt-[22px] max-w-[26ch] text-[clamp(28px,2.8vw,38px)] leading-[1.22] font-normal tracking-[-0.028em] text-balance text-[#241f1b]">
+            Questions suppliers and payers ask first.
+          </h2>
+          <div className="mt-12">
+            {DUVIDAS.map(({ t, p, r }, i) => (
+              <div key={p} className="border-t border-[#e4dbce] py-9">
+                <span className="glina-serifa block text-[#a0805a]">
+                  {String(i + 1).padStart(2, '0')} · {t}
+                </span>
+                <h3 className="mt-5 max-w-[34ch] text-[clamp(18px,1.5vw,20px)] leading-[1.5] font-normal tracking-normal text-pretty text-[#241f1b]">
+                  {p}
+                </h3>
+                <p className="mt-3 max-w-[56ch] text-[15px] leading-[1.74] text-[#6c6a66]">{r}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[#e4dbce] pt-9">
+            <BotaoPrincipal to="/cadastro">Get started</BotaoPrincipal>
+            <a
+              href={`mailto:${EMAIL_CONTATO}`}
+              className="glina-rotulo text-foreground transition-colors hover:text-[#a0805a]"
             >
-              <summary className="flex cursor-pointer list-none items-baseline gap-3.5 rounded-md py-6 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
-                <span className="glina-rotulo text-[#8a6a44] tabular-nums">
-                  {String(i + 1).padStart(2, '0')}.
-                </span>
-                <span className="flex-1 text-lg font-normal">{p}</span>
-                <span
-                  className="relative size-4 shrink-0 self-center text-[#8a6a44]"
-                  aria-hidden="true"
-                >
-                  <span className="absolute top-1/2 left-0 h-0.5 w-4 -translate-y-1/2 rounded-full bg-current" />
-                  <span className="absolute top-0 left-1/2 h-4 w-0.5 -translate-x-1/2 rounded-full bg-current transition-transform duration-300 group-open:scale-y-0" />
-                </span>
-              </summary>
-              <p className="text-muted-foreground pr-8 pb-6 pl-8 text-sm leading-relaxed">{r}</p>
-            </details>
-          ))}
+              Still unsure? Talk to us
+            </a>
+          </div>
         </div>
       </div>
     </section>
