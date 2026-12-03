@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { TituloPagina } from '../compartilhado/TituloPagina';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../compartilhado/api';
 import { IconeBanco, IconeChave } from '../compartilhado/icones/icones';
@@ -375,35 +376,32 @@ export function ValidarPainel() {
 
   // 4. Render
   return (
-    <div className="grid grid-cols-1 gap-6">
-      <h1 className="flex min-h-9 items-center text-[28px] leading-tight font-normal tracking-[-0.028em]">
-        Validar
-      </h1>
-      <div
-        role="tablist"
-        className="bg-muted flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl p-1"
-      >
-        {ABAS.map(({ valor, rotulo }) => (
-          <button
-            key={valor}
-            type="button"
-            role="tab"
-            aria-selected={aba === valor}
-            onClick={() => setAba(valor)}
-            className={cn(
-              'rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
-              aba === valor
-                ? 'bg-card text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {rotulo}
-          </button>
-        ))}
+    <div className="grid grid-cols-1 gap-12">
+      <TituloPagina numero="03" titulo="Validar" />
+      <div>
+        <div role="tablist" className="flex max-w-full gap-8 overflow-x-auto">
+          {ABAS.map(({ valor, rotulo }) => (
+            <button
+              key={valor}
+              type="button"
+              role="tab"
+              aria-selected={aba === valor}
+              onClick={() => setAba(valor)}
+              className={cn(
+                'glina-rotulo -mb-px border-b py-4 whitespace-nowrap transition-colors',
+                aba === valor
+                  ? 'border-foreground text-foreground'
+                  : 'text-muted-foreground hover:text-foreground border-transparent',
+              )}
+            >
+              {rotulo}
+            </button>
+          ))}
+        </div>
+        {aba === 'boleto' && <ValidacaoBoleto />}
+        {aba === 'conta' && <ValidacaoConta />}
+        {aba === 'planilha' && <ValidacaoPlanilha />}
       </div>
-      {aba === 'boleto' && <ValidacaoBoleto />}
-      {aba === 'conta' && <ValidacaoConta />}
-      {aba === 'planilha' && <ValidacaoPlanilha />}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { MensagemErro } from '../compartilhado/MensagemErro';
+import { TituloPagina } from '../compartilhado/TituloPagina';
 import {
   Card,
   CardContent,
@@ -23,12 +24,10 @@ export function IdentidadePainel() {
 
   // 4. Render
   return (
-    <div className="grid gap-6">
-      <h1 className="flex min-h-9 items-center text-[28px] leading-tight font-normal tracking-[-0.028em]">
-        Identidade
-      </h1>
+    <div className="grid gap-12">
+      <TituloPagina numero="02" titulo="Identidade" />
       <CartaoIdentidade cadastro={cadastro} ativadaEm={verificacoes.data?.ativada_em} />
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
+      <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
         <Card>
           <CardHeader>
             <CardTitle>Verificações</CardTitle>

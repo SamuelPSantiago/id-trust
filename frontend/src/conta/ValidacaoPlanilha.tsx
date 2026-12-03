@@ -145,7 +145,7 @@ export function ValidacaoPlanilha() {
             onDragLeave={() => setArrastando(false)}
             onDrop={handleSoltar}
             className={cn(
-              'border-border hover:bg-sidebar-accent/50 focus-within:ring-ring flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2',
+              'border-border hover:bg-accent/50 focus-within:ring-ring flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2',
               arrastando && 'border-primary bg-primary/5',
             )}
           >

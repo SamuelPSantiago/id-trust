@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { TituloPagina } from '../compartilhado/TituloPagina';
 import { IconeLinkExterno } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { Button } from '../compartilhado/ui/button';
@@ -86,10 +87,8 @@ export function IntegracoesPainel() {
     integracoes.data?.webhooks.find((w) => w.destino === destino);
 
   return (
-    <div className="grid gap-6">
-      <h1 className="flex min-h-9 items-center text-[28px] leading-tight font-normal tracking-[-0.028em]">
-        Integrações
-      </h1>
+    <div className="grid gap-12">
+      <TituloPagina numero="04" titulo="Integrações" />
       {pendente && (
         <Reautenticacao
           acao="gerenciar_integracoes"
@@ -103,7 +102,7 @@ export function IntegracoesPainel() {
       ) : !integracoes.data ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-x-12 gap-y-4 lg:grid-cols-3">
           <CartaoApi
             chave={integracoes.data.chave_api}
             ocupado={!!pendente || gerarChave.isPending || revogarChave.isPending}
