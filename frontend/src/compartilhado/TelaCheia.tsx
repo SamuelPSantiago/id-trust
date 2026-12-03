@@ -18,6 +18,8 @@ interface Props {
   foto: string;
   /** object-position da foto, para enquadrar o rosto no painel estreito. */
   enquadramento?: string;
+  /** Texto sobre a foto: rótulo em serifa, frase principal e linha de apoio. */
+  painel: { rotulo: string; frase: string; apoio: string };
   children: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export function TelaCheia({
   rodape,
   foto,
   enquadramento = 'center',
+  painel,
   children,
 }: Props) {
   return (
@@ -76,12 +79,12 @@ export function TelaCheia({
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.55)_0%,rgba(30,26,22,.5)_45%,rgba(30,26,22,.94)_100%)]"
         />
         <div className="glina-claro absolute inset-x-0 bottom-0 px-[clamp(32px,5vw,64px)] pb-14">
-          <p className="glina-serifa text-[#c9a48a]">ID trust</p>
+          <p className="glina-serifa text-[#c9a48a]">{painel.rotulo}</p>
           <p className="mt-6 max-w-[18ch] text-[clamp(30px,3vw,44px)] leading-[1.12] font-normal tracking-[-0.03em] text-balance">
-            Identidade do fornecedor, verificada uma vez.
+            {painel.frase}
           </p>
           <p className="mt-10 max-w-[52ch] border-t border-[#f2efe7]/20 pt-6 font-[Newsreader,Georgia,serif] text-[13px] leading-[1.75] tracking-[0.18em] text-[#f2efe7]/65 uppercase">
-            Empresa, sócio e conta conferidos na fonte.
+            {painel.apoio}
           </p>
         </div>
       </aside>
