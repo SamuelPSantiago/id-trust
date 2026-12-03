@@ -183,21 +183,19 @@ const CAMADAS = [
 const PASSOS = [
   {
     titulo: 'Start with the CNPJ',
-    texto:
-      'The representative enters the CNPJ and their details. If the company already has an identity, we tell you right away.',
+    texto: 'Enter the CNPJ and your details. We flag existing identities.',
   },
   {
     titulo: 'Confirm the channel',
-    texto: 'A one-time code arrives by email or phone and proves the contact is yours.',
+    texto: 'A one-time code by email or phone proves the contact is yours.',
   },
   {
     titulo: 'Pass the 4 layers',
-    texto:
-      'Revenue Service status, CPF in the partner registry, liveness check and ownership of the initial account, each with its own result.',
+    texto: 'Revenue status, partner CPF, liveness check and account owner.',
   },
   {
     titulo: 'Reuse across the network',
-    texto: 'One identity per CNPJ, accepted by any payer. No re-registering for each customer.',
+    texto: 'One identity per CNPJ, accepted by any payer in the network.',
   },
 ];
 
@@ -673,27 +671,17 @@ const DUVIDAS = [
   {
     t: 'Registration',
     p: 'Do I have to register again for each customer?',
-    r: 'No. Each CNPJ has a single identity, verified once and accepted by any payer in the network.',
-  },
-  {
-    t: 'Who can apply',
-    p: 'Who can create the company identity?',
-    r: 'A representative whose CPF is in the Revenue Service partner registry (QSA) and who passes the liveness check.',
+    r: 'No. Each CNPJ has one identity, verified once and accepted by any payer.',
   },
   {
     t: 'Bank account',
-    p: 'How do you confirm the bank account belongs to the company?',
-    r: 'We look up the holder of the account or Pix key. Only an account held by the company’s own CNPJ is accepted.',
+    p: 'How do you confirm the account belongs to the company?',
+    r: 'We check the holder of the account or Pix key. It must be the company’s own CNPJ.',
   },
   {
     t: 'Account changes',
     p: 'What if someone tries to change the receiving account?',
-    r: 'Changing it is a sensitive action: it requires a passkey or authenticator code on the spot, and the new account goes through the same ownership check. Everything is recorded in the audit trail.',
-  },
-  {
-    t: 'Sign-in',
-    p: 'Do I need a password?',
-    r: 'No. You sign in with a passkey (device biometrics or PIN). On a device without a passkey, you use an authenticator app with a TOTP code.',
+    r: 'It needs a passkey or authenticator code, and the new account is checked again.',
   },
 ];
 
@@ -705,13 +693,13 @@ function Duvidas() {
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-[clamp(22px,5vw,40px)] py-[clamp(64px,9vw,104px)] lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-20">
         <div
           ref={foto}
-          className="landing-fade-up relative h-[clamp(360px,52vw,640px)] overflow-hidden rounded-[18px] bg-[#2c2924]"
+          className="landing-fade-up relative h-[clamp(360px,52vw,640px)] lg:h-auto lg:self-stretch overflow-hidden rounded-[18px] bg-[#2c2924]"
         >
           <img
             src={fotoHero}
             alt=""
             loading="lazy"
-            className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.08)_brightness(0.78)] object-cover [object-position:56%_60%]"
+            className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.08)_brightness(0.78)] object-cover [object-position:72%_60%]"
           />
           <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
           <div
@@ -724,9 +712,9 @@ function Duvidas() {
           <h2 className="mt-[22px] max-w-[26ch] text-[clamp(28px,2.8vw,38px)] leading-[1.22] font-normal tracking-[-0.028em] text-balance text-[#241f1b]">
             Questions suppliers and payers ask first.
           </h2>
-          <div className="mt-12">
+          <div className="mt-9">
             {DUVIDAS.map(({ t, p, r }, i) => (
-              <div key={p} className="border-t border-[#e4dbce] py-9">
+              <div key={p} className="border-t border-[#e4dbce] py-7">
                 <span className="glina-serifa block text-[#a0805a]">
                   {String(i + 1).padStart(2, '0')} · {t}
                 </span>
@@ -737,7 +725,7 @@ function Duvidas() {
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[#e4dbce] pt-9">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[#e4dbce] pt-7">
             <BotaoPrincipal to="/cadastro">Get started</BotaoPrincipal>
             <a
               href={`mailto:${EMAIL_CONTATO}`}
@@ -773,22 +761,42 @@ function Chamada() {
 }
 
 function Rodape() {
+  const titulo = 'glina-serifa-sm block text-[#aba59a]';
+  const link = 'text-[13px] leading-none text-[#eae6dc] transition-colors hover:text-[#c9a48a]';
   return (
-    <footer className="glina-claro bg-[#2c2924]">
-      <div className="mx-auto flex max-w-[1240px] flex-col items-center justify-between gap-4 px-6 py-10 sm:flex-row">
-        <Logo className="text-base" />
-        <nav className="flex flex-wrap justify-center gap-x-7 gap-y-3">
-          {NAV.map(({ rotulo, href }) => (
-            <a
-              key={href}
-              href={href}
-              className="glina-rotulo transition-colors hover:text-[#c9a48a]"
-            >
-              {rotulo}
+    <footer className="bg-[#2c2924]">
+      <div className="mx-auto max-w-[1240px] px-[clamp(22px,5vw,40px)] pt-[clamp(52px,8vw,72px)] pb-[clamp(28px,5vw,40px)]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+          <div>
+            <Logo className="text-xl text-[#f2efe7]" />
+            <p className="mt-[18px] max-w-[30ch] text-sm leading-[1.68] text-[#aba59a]">
+              Verified supplier identity.
+            </p>
+          </div>
+          <nav className="flex flex-col gap-3">
+            <span className={cn(titulo, 'mb-1.5')}>Site</span>
+            {NAV.map(({ rotulo, href }) => (
+              <a key={href} href={href} className={link}>
+                {rotulo}
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-3">
+            <span className={cn(titulo, 'mb-1.5')}>Contact</span>
+            <a href={`mailto:${EMAIL_CONTATO}`} className={link}>
+              {EMAIL_CONTATO}
             </a>
-          ))}
-        </nav>
-        <span className="text-muted-foreground text-xs">© {new Date().getFullYear()} ID trust</span>
+            <Link to="/entrar" className={link}>
+              Sign in
+            </Link>
+            <Link to="/cadastro" className={link}>
+              Create identity
+            </Link>
+          </div>
+        </div>
+        <p className="mt-14 border-t border-[#aba59a]/20 pt-6 text-xs leading-[1.76] text-[#aba59a]">
+          © {new Date().getFullYear()} ID trust. All rights reserved.
+        </p>
       </div>
     </footer>
   );
