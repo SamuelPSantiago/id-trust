@@ -48,11 +48,11 @@ const ABAS: { valor: Aba; rotulo: string }[] = [
 ];
 
 const RESULTADO: Record<Resultado, { rotulo: string; classe: string }> = {
-  confere: { rotulo: 'Confere', classe: 'bg-emerald-500/10 text-emerald-700' },
-  atencao: { rotulo: 'Atenção', classe: 'bg-amber-500/10 text-amber-700' },
+  confere: { rotulo: 'Confere', classe: 'bg-sucesso/10 text-sucesso' },
+  atencao: { rotulo: 'Atenção', classe: 'bg-aviso/10 text-aviso' },
   diverge: { rotulo: 'Não confere', classe: 'bg-destructive/10 text-destructive' },
   nao_comparavel: { rotulo: 'Não dá para comparar', classe: 'bg-muted text-muted-foreground' },
-  nao_verificado: { rotulo: 'Fornecedor não verificado', classe: 'bg-amber-500/10 text-amber-700' },
+  nao_verificado: { rotulo: 'Fornecedor não verificado', classe: 'bg-aviso/10 text-aviso' },
   invalido: { rotulo: 'Boleto inválido', classe: 'bg-destructive/10 text-destructive' },
 };
 
@@ -106,7 +106,7 @@ function ResultadoValidacao({ validacao }: { validacao: Validacao }) {
       <CardHeader>
         <span
           className={cn(
-            'w-fit rounded-full px-2.5 py-0.5 text-xs font-semibold',
+            'w-fit rounded-full px-2.5 py-0.5 text-xs font-medium',
             RESULTADO[resultado].classe,
           )}
         >
@@ -376,7 +376,9 @@ export function ValidarPainel() {
   // 4. Render
   return (
     <div className="grid grid-cols-1 gap-6">
-      <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">Validar</h1>
+      <h1 className="flex min-h-9 items-center text-[28px] leading-tight font-normal tracking-[-0.028em]">
+        Validar
+      </h1>
       <div
         role="tablist"
         className="bg-muted flex w-fit max-w-full gap-1 overflow-x-auto rounded-xl p-1"
@@ -391,7 +393,7 @@ export function ValidarPainel() {
             className={cn(
               'rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
               aba === valor
-                ? 'bg-card text-foreground shadow-xs'
+                ? 'bg-card text-foreground'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >

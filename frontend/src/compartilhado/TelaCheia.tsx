@@ -5,7 +5,7 @@ import { Vitrine } from './Vitrine';
 
 // Estilo dos campos e do botão principal das telas de acesso do mypockt.
 export const CAMPO_TELA_CHEIA = 'h-11 rounded-xl';
-export const BOTAO_TELA_CHEIA = 'h-11 w-full rounded-xl text-base';
+export const BOTAO_TELA_CHEIA = 'h-11 w-full';
 export const LINK_TELA_CHEIA =
   'text-primary hover:text-primary-hover font-medium underline underline-offset-4';
 
@@ -31,7 +31,7 @@ export function TelaCheia({ titulo, subtitulo, rodape, children }: Props) {
           </div>
           <div className="mt-10 text-center">
             <h1
-              className="vt-anim vt-fade-up text-[32px] leading-tight font-semibold tracking-tight"
+              className="vt-anim vt-fade-up text-[34px] leading-[1.15] font-normal tracking-[-0.028em]"
               style={escalonar(1)}
             >
               {titulo}

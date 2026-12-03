@@ -98,10 +98,10 @@ function Destaque({ children }: { children: ReactNode }) {
 
 const CENTRO = { x: 260, y: 200 };
 const PAGADORES = [
-  { nome: 'Rede de varejo', Icone: IconeEmpresa, de: '#38BDF8', ate: '#0284C7', x: 78, y: 62 },
-  { nome: 'Indústria', Icone: IconeEmpresa, de: '#A78BFA', ate: '#7C3AED', x: 442, y: 62 },
-  { nome: 'Hospital', Icone: IconeEmpresa, de: '#34D399', ate: '#059669', x: 78, y: 318 },
-  { nome: 'Prefeitura', Icone: IconeBanco, de: '#FBBF24', ate: '#EA580C', x: 442, y: 318 },
+  { nome: 'Rede de varejo', Icone: IconeEmpresa, de: '#c9a48a', ate: '#8a6a44', x: 78, y: 62 },
+  { nome: 'Indústria', Icone: IconeEmpresa, de: '#9c9486', ate: '#5e4630', x: 442, y: 62 },
+  { nome: 'Hospital', Icone: IconeEmpresa, de: '#c9a48a', ate: '#4f5a37', x: 78, y: 318 },
+  { nome: 'Prefeitura', Icone: IconeBanco, de: '#e3cfc0', ate: '#a0805a', x: 442, y: 318 },
 ].map((p) => {
   // A linha sai do centro e chega embaixo do rótulo (linha de cima) ou em cima do bloco (linha de baixo).
   const fimY = p.y < CENTRO.y ? p.y + 92 : p.y - 44;
@@ -165,7 +165,7 @@ function IlustracaoIdentidade() {
           <div className="vt-anim vt-fade-up mt-2 text-center" style={atraso(0.45 + i * 0.1)}>
             <p className="text-muted-foreground text-xs font-medium whitespace-nowrap">{p.nome}</p>
             <p
-              className="vt-anim vt-pop inline-flex items-center gap-1 text-sm font-semibold text-[#059669]"
+              className="vt-anim vt-pop inline-flex items-center gap-1 text-sm font-medium text-[#4f5a37]"
               style={atraso(1.8 + i * 0.15)}
             >
               <IconeAprovado className="icone-sucesso size-4" />
@@ -183,17 +183,17 @@ function IlustracaoIdentidade() {
             className="vt-hub-pulse border-brand/60 absolute inset-0 rounded-[28px] border-2"
             style={atraso(2.2)}
           />
-          <div className="relative flex w-[220px] flex-col items-center rounded-[28px] border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] px-5 py-4 shadow-[0_24px_50px_-18px_rgba(8,94,138,0.55)]">
+          <div className="relative flex w-[220px] flex-col items-center rounded-[28px] border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] px-5 py-4 shadow-[0_24px_50px_-18px_rgba(44,41,36,0.45)]">
             <div className="text-muted-foreground flex items-center gap-1.5 text-[13px] font-medium">
               <LogoIcone className="text-foreground size-4" />
               Identidade verificada
             </div>
-            <p className="mt-1.5 text-[19px] leading-tight font-semibold tracking-tight">
+            <p className="mt-1.5 text-[19px] leading-tight font-medium tracking-tight">
               Padaria Aurora Ltda
             </p>
             <p className="text-muted-foreground mt-0.5 text-xs tabular-nums">12.345.678/0001-90</p>
             <span
-              className="vt-anim vt-pop mt-2 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]"
+              className="vt-anim vt-pop mt-2 rounded-full bg-[#e8eadf] px-2.5 py-0.5 text-xs font-medium text-[#4f5a37]"
               style={atraso(1.6)}
             >
               4 de 4 camadas
@@ -212,25 +212,25 @@ const CAMADAS = [
     titulo: 'Empresa ativa',
     detalhe: 'CNPJ na Receita Federal',
     Icone: IconeEmpresa,
-    cor: '#0284C7',
+    cor: '#8a6a44',
   },
   {
     titulo: 'CPF no quadro societário',
     detalhe: 'QSA da empresa',
     Icone: IconeSocios,
-    cor: '#7C3AED',
+    cor: '#5e4630',
   },
   {
     titulo: 'Prova de vida',
     detalhe: 'Validação facial no gov.br',
     Icone: IconeRosto,
-    cor: '#059669',
+    cor: '#4f5a37',
   },
   {
     titulo: 'Titularidade da conta',
     detalhe: 'Conta no CNPJ da empresa',
     Icone: IconeBanco,
-    cor: '#EA580C',
+    cor: '#a0805a',
   },
 ];
 
@@ -243,9 +243,9 @@ function IlustracaoCamadas() {
           style={atraso(0.05)}
         >
           <div className="flex items-center justify-between">
-            <p className="text-[17px] font-semibold">Verificação da identidade</p>
+            <p className="text-[17px] font-medium">Verificação da identidade</p>
             <span
-              className="vt-anim vt-pop rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#15803D]"
+              className="vt-anim vt-pop rounded-full bg-[#e8eadf] px-2.5 py-0.5 text-xs font-medium text-[#4f5a37]"
               style={atraso(0.4 + CAMADAS.length * 0.35)}
             >
               Aprovada
@@ -287,13 +287,13 @@ function IlustracaoCamadas() {
         style={
           {
             '--vt-rot': '-8deg',
-            background: 'linear-gradient(135deg, #38BDF8, #0A78A8)',
-            boxShadow: '0 18px 34px -14px #0A78A8',
+            background: 'linear-gradient(135deg, #c9a48a, #8a6a44)',
+            boxShadow: '0 18px 34px -14px #8a6a44',
             animationDelay: '1.9s, 2.6s',
           } as CSSProperties
         }
       >
-        <IconeEscudo className="size-12" style={branco('#0A78A8')} />
+        <IconeEscudo className="size-12" style={branco('#8a6a44')} />
       </div>
     </>
   );
@@ -311,14 +311,12 @@ function IlustracaoTroca() {
           className="vt-anim vt-drop flex w-[460px] items-start gap-4 rounded-[28px] border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] p-5 shadow-[var(--vt-shadow)]"
           style={atraso(0.15)}
         >
-          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-b from-[#FBBF24] to-[#EA580C] text-white shadow-md shadow-[#EA580C]/30">
-            <IconeTroca className="size-8" style={branco('#EA580C')} />
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-b from-[#e3cfc0] to-[#a0805a] text-white shadow-md shadow-[#a0805a]/30">
+            <IconeTroca className="size-8" style={branco('#a0805a')} />
           </div>
           <div>
             <p className="text-muted-foreground text-xs font-medium">Portal do fornecedor</p>
-            <p className="mt-0.5 text-[17px] leading-snug font-semibold">
-              Pedido de troca de conta
-            </p>
+            <p className="mt-0.5 text-[17px] leading-snug font-medium">Pedido de troca de conta</p>
             <p className="text-muted-foreground mt-1 text-sm leading-relaxed">
               Para mudar a conta de recebimento, confirme que é você.
             </p>
@@ -336,15 +334,15 @@ function IlustracaoTroca() {
             <div
               className="vt-anim vt-pop relative grid size-[92px] place-items-center rounded-[28%] border-4 border-[var(--vt-surface-border)] text-white"
               style={{
-                background: 'linear-gradient(135deg, #38BDF8, #0A78A8)',
-                boxShadow: '0 18px 34px -14px #0A78A8',
+                background: 'linear-gradient(135deg, #c9a48a, #8a6a44)',
+                boxShadow: '0 18px 34px -14px #8a6a44',
                 ...atraso(0.6),
               }}
             >
-              <IconeDigital className="size-12" style={branco('#0A78A8')} />
+              <IconeDigital className="size-12" style={branco('#8a6a44')} />
             </div>
           </div>
-          <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(0.8)}>
+          <p className="vt-anim vt-fade-up mt-2.5 text-sm font-medium" style={atraso(0.8)}>
             Passkey
           </p>
         </div>
@@ -359,24 +357,24 @@ function IlustracaoTroca() {
             {CODIGO.split('').map((digito, i) => (
               <span
                 key={i}
-                className="vt-anim vt-pop grid h-[50px] w-[38px] place-items-center rounded-xl border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] font-mono text-[22px] font-semibold shadow-[var(--vt-shadow)]"
+                className="vt-anim vt-pop grid h-[50px] w-[38px] place-items-center rounded-xl border border-[var(--vt-surface-border)] bg-[var(--vt-surface)] font-mono text-[22px] font-medium shadow-[var(--vt-shadow)]"
                 style={atraso(1 + i * 0.12)}
               >
                 {digito}
               </span>
             ))}
           </div>
-          <p className="vt-anim vt-fade-up mt-2.5 text-sm font-semibold" style={atraso(1.1)}>
+          <p className="vt-anim vt-fade-up mt-2.5 text-sm font-medium" style={atraso(1.1)}>
             Código do autenticador
           </p>
         </div>
       </div>
       <div className="absolute inset-x-0 top-[340px] flex justify-center">
         <span
-          className="vt-anim vt-pop inline-flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-1.5 text-lg font-semibold tracking-tight text-white shadow-lg shadow-[#16A34A]/30"
+          className="vt-anim vt-pop inline-flex items-center gap-1.5 rounded-lg bg-[#2c2924] px-3 py-1.5 text-lg font-medium tracking-tight text-white shadow-lg shadow-[#2c2924]/30"
           style={atraso(2.1)}
         >
-          <IconeAprovado className="size-5" style={branco('#16A34A')} />
+          <IconeAprovado className="size-5" style={branco('#2c2924')} />
           Troca confirmada
         </span>
       </div>
@@ -388,9 +386,9 @@ function IlustracaoTroca() {
 
 const LINHA_DIGITAVEL = ['23793.38128', '60082.677139', '52000.063305', '1', '98760000438000'];
 const CONFERENCIAS = [
-  { titulo: 'Beneficiário', detalhe: 'CNPJ do fornecedor', Icone: IconeEmpresa, cor: '#0284C7' },
-  { titulo: 'Banco', detalhe: 'Mesmo da conta verificada', Icone: IconeBanco, cor: '#EA580C' },
-  { titulo: 'Vencimento', detalhe: '05/11/2026, em dia', Icone: IconeCarteira, cor: '#7C3AED' },
+  { titulo: 'Beneficiário', detalhe: 'CNPJ do fornecedor', Icone: IconeEmpresa, cor: '#8a6a44' },
+  { titulo: 'Banco', detalhe: 'Mesmo da conta verificada', Icone: IconeBanco, cor: '#a0805a' },
+  { titulo: 'Vencimento', detalhe: '05/11/2026, em dia', Icone: IconeCarteira, cor: '#5e4630' },
 ];
 
 function IlustracaoValidacao() {
@@ -405,11 +403,11 @@ function IlustracaoValidacao() {
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="text-muted-foreground text-xs font-medium">Boleto recebido</p>
-              <p className="mt-0.5 truncate text-[17px] leading-snug font-semibold">
+              <p className="mt-0.5 truncate text-[17px] leading-snug font-medium">
                 Padaria Aurora Ltda
               </p>
             </div>
-            <p className="shrink-0 text-[19px] font-semibold tracking-tight tabular-nums">
+            <p className="shrink-0 text-[19px] font-medium tracking-tight tabular-nums">
               R$ 4.380,00
             </p>
           </div>
@@ -438,7 +436,7 @@ function IlustracaoValidacao() {
                   <p className="text-muted-foreground mt-0.5 text-[13px]">{c.detalhe}</p>
                 </div>
                 <span
-                  className="vt-anim vt-pop inline-flex items-center gap-1 text-sm font-semibold text-[#059669]"
+                  className="vt-anim vt-pop inline-flex items-center gap-1 text-sm font-medium text-[#4f5a37]"
                   style={atraso(1.15 + i * 0.35)}
                 >
                   <IconeAprovado className="icone-sucesso size-5" />
@@ -451,10 +449,10 @@ function IlustracaoValidacao() {
       </div>
       <div className="absolute inset-x-0 top-[350px] flex justify-center">
         <span
-          className="vt-anim vt-pop inline-flex items-center gap-1.5 rounded-lg bg-[#16A34A] px-3 py-1.5 text-lg font-semibold tracking-tight text-white shadow-lg shadow-[#16A34A]/30"
+          className="vt-anim vt-pop inline-flex items-center gap-1.5 rounded-lg bg-[#2c2924] px-3 py-1.5 text-lg font-medium tracking-tight text-white shadow-lg shadow-[#2c2924]/30"
           style={atraso(fim)}
         >
-          <IconeAprovado className="size-5" style={branco('#16A34A')} />
+          <IconeAprovado className="size-5" style={branco('#2c2924')} />
           Pode pagar
         </span>
       </div>
@@ -586,7 +584,7 @@ export function Vitrine() {
                 <Ilustracao />
               </div>
               <div className="vt-slide-texto mt-12 flex min-h-[160px] max-w-[480px] flex-col items-center text-center">
-                <h2 className="text-foreground text-[32px] leading-[1.18] font-semibold tracking-tight text-balance">
+                <h2 className="text-foreground text-[32px] leading-[1.18] font-normal tracking-[-0.028em] text-balance">
                   {titulo}
                 </h2>
                 <p

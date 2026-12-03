@@ -18,7 +18,6 @@ import {
 import { Logo } from './Logo';
 import { Button } from './ui/button';
 import { cn } from './ui/utils';
-import './tema-glina.css';
 import molduraCelular from '../assets/mockups/iphone-frame.webp';
 import fotoHero from '../assets/fotos/hero-fornecedor.webp';
 
@@ -804,7 +803,7 @@ function Rodape() {
 
 export function PaginaInicial() {
   return (
-    <div lang="en" className="tema-glina overflow-x-clip">
+    <div lang="en" className="overflow-x-clip">
       <Navbar />
       <main>
         <Hero />
