@@ -1,48 +1,48 @@
-import type { ComponentType } from 'react';
 import { Link } from 'react-router';
-import {
-  IconeEscudo,
-  IconeSetaDireita,
-  IconeTroca,
-  type IconeProps,
-} from '../compartilhado/icones/icones';
+import { IconeSetaDireita } from '../compartilhado/icones/IconesLinha';
+import { TituloPagina } from '../compartilhado/TituloPagina';
 
-const ATALHOS: { para: string; titulo: string; texto: string; Icone: ComponentType<IconeProps> }[] =
-  [
-    {
-      para: '/painel/identidade',
-      titulo: 'Verificações e dados',
-      texto: 'Confira cada camada aprovada, a fonte e quando foi verificada.',
-      Icone: IconeEscudo,
-    },
-    {
-      para: '/painel/integracoes',
-      titulo: 'Integrações',
-      texto: 'Conecte a sua identidade à API, ao ERP e ao CRM da empresa.',
-      Icone: IconeTroca,
-    },
-  ];
+// Linhas numeradas com filete no topo, como a lista "01 · The partner" do glina.tech.
+const ATALHOS = [
+  {
+    para: '/painel/identidade',
+    rotulo: 'Identidade',
+    titulo: 'Verificações e dados',
+    texto: 'Confira cada camada aprovada, a fonte e quando foi verificada.',
+  },
+  {
+    para: '/painel/integracoes',
+    rotulo: 'Integrações',
+    titulo: 'Conecte o seu sistema',
+    texto: 'Leve a sua identidade à API, ao ERP e ao CRM da empresa.',
+  },
+];
 
 export function InicioPainel() {
   // 4. Render
   return (
-    <div className="grid gap-6">
-      <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">Início</h1>
-      <div className="grid gap-3 md:grid-cols-2">
-        {ATALHOS.map(({ para, titulo, texto, Icone }) => (
+    <div className="grid gap-12">
+      <TituloPagina numero="01" titulo="Início" />
+      <div className="grid gap-x-12 md:grid-cols-2">
+        {ATALHOS.map(({ para, rotulo, titulo, texto }, i) => (
           <Link
             key={para}
             to={para}
-            className="ic-trigger bg-card border-border-subtle hover:bg-sidebar-accent/50 flex items-start gap-4 rounded-2xl border p-5 shadow-xs transition-colors"
+            className="group border-border flex flex-col gap-4 border-t pt-7 pb-8"
           >
-            <span className="bg-brand/10 flex size-10 shrink-0 items-center justify-center rounded-xl">
-              <Icone className="size-5" />
+            <span className="glina-serifa-sm text-[#a0805a]">
+              0{i + 1} · {rotulo}
             </span>
-            <span className="grid flex-1 gap-1">
-              <span className="font-semibold">{titulo}</span>
-              <span className="text-muted-foreground text-sm">{texto}</span>
+            <span className="max-w-[26ch] text-[21px] leading-snug tracking-[-0.018em]">
+              {titulo}
             </span>
-            <IconeSetaDireita className="icone-mono mt-1 size-4 shrink-0" />
+            <span className="text-muted-foreground max-w-[44ch] text-[14.5px] leading-relaxed">
+              {texto}
+            </span>
+            <span className="glina-rotulo text-foreground mt-2 inline-flex items-center gap-2">
+              Abrir
+              <IconeSetaDireita className="size-4 transition-transform group-hover:translate-x-1" />
+            </span>
           </Link>
         ))}
       </div>

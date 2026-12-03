@@ -1,3 +1,4 @@
+import fotoEntrar from '../assets/fotos/entrar-assinatura.webp';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { IconeChave } from '../compartilhado/icones/icones';
@@ -80,6 +81,13 @@ export function Entrar() {
   // 4. Render
   return (
     <TelaCheia
+      foto={fotoEntrar}
+      enquadramento="50% 22%"
+      painel={{
+        rotulo: 'Acesso da empresa',
+        frase: 'Sua identidade, pronta para cada pagamento.',
+        apoio: 'Só entra quem tem o fator de acesso cadastrado.',
+      }}
       titulo="Entrar no portal"
       subtitulo={
         opcoes
