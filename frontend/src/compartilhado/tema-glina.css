@@ -45,6 +45,15 @@
   text-transform: uppercase;
 }
 
+.tema-glina .glina-serifa-sm {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
 .tema-glina .glina-claro {
   --foreground: #f2efe7;
   --muted-foreground: #b9b2a4;
