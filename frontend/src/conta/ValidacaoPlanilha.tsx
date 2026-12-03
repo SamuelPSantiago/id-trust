@@ -28,15 +28,15 @@ const MODELO =
   'cnpj;chave_pix;banco;agencia;conta\n11.222.333/0001-81;11.222.333/0001-81;;;\n44.555.666/0001-81;;341;4321;98765-4\n';
 
 const SITUACAO: Record<LinhaResultado['situacao'], { rotulo: string; classe: string }> = {
-  verificada: { rotulo: 'Verificada', classe: 'bg-emerald-500/10 text-emerald-700' },
-  nao_verificada: { rotulo: 'Não verificada', classe: 'bg-amber-500/10 text-amber-700' },
+  verificada: { rotulo: 'Verificada', classe: 'bg-sucesso/10 text-sucesso' },
+  nao_verificada: { rotulo: 'Não verificada', classe: 'bg-aviso/10 text-aviso' },
   nao_cadastrado: { rotulo: 'Sem cadastro', classe: 'bg-muted text-muted-foreground' },
   cnpj_invalido: { rotulo: 'CNPJ inválido', classe: 'bg-destructive/10 text-destructive' },
 };
 
 const CONTA: Record<NonNullable<LinhaResultado['conta']>, { rotulo: string; classe: string }> = {
-  confere: { rotulo: 'Confere', classe: 'text-emerald-700' },
-  diverge: { rotulo: 'Não confere', classe: 'text-destructive font-semibold' },
+  confere: { rotulo: 'Confere', classe: 'text-sucesso' },
+  diverge: { rotulo: 'Não confere', classe: 'text-destructive font-medium' },
 };
 
 function normalizarCabecalho(texto: string): string {
@@ -145,7 +145,7 @@ export function ValidacaoPlanilha() {
             onDragLeave={() => setArrastando(false)}
             onDrop={handleSoltar}
             className={cn(
-              'border-border hover:bg-sidebar-accent/50 focus-within:ring-ring flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2',
+              'border-border hover:bg-accent/50 focus-within:ring-ring flex cursor-pointer flex-col items-center gap-1 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-2',
               arrastando && 'border-primary bg-primary/5',
             )}
           >
@@ -155,7 +155,7 @@ export function ValidacaoPlanilha() {
               className="sr-only"
               onChange={handleEscolher}
             />
-            <span className="font-semibold">
+            <span className="font-medium">
               {validar.isPending ? 'Validando…' : 'Arraste o CSV aqui ou clique para escolher'}
             </span>
             <span className="text-muted-foreground text-sm">
@@ -203,7 +203,7 @@ export function ValidacaoPlanilha() {
                     <td className="py-2 pr-4">
                       <span
                         className={cn(
-                          'rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
+                          'rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap',
                           SITUACAO[linha.situacao].classe,
                         )}
                       >
