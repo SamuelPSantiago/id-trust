@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Link } from 'react-router';
-import fotoHero from '../assets/fotos/hero-fornecedor.webp';
 import { Logo } from './Logo';
 
 // Campos e botão principal das telas de acesso.
@@ -15,11 +14,22 @@ interface Props {
   titulo: string;
   subtitulo: ReactNode;
   rodape?: ReactNode;
+  /** Foto do painel direito; cada tela tem a sua, sempre em duotone. */
+  foto: string;
+  /** object-position da foto, para enquadrar o rosto no painel estreito. */
+  enquadramento?: string;
   children: ReactNode;
 }
 
-// Formulário à esquerda e, à direita, a foto em duotone do hero da landing (padrão glina).
-export function TelaCheia({ titulo, subtitulo, rodape, children }: Props) {
+// Formulário à esquerda e, à direita, uma foto em duotone no tratamento do hero da landing (padrão glina).
+export function TelaCheia({
+  titulo,
+  subtitulo,
+  rodape,
+  foto,
+  enquadramento = 'center',
+  children,
+}: Props) {
   return (
     <div className="bg-background grid min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <main className="flex flex-col px-[clamp(24px,6vw,72px)] py-10">
@@ -55,9 +65,10 @@ export function TelaCheia({ titulo, subtitulo, rodape, children }: Props) {
 
       <aside className="relative hidden overflow-hidden bg-[#2c2924] lg:block">
         <img
-          src={fotoHero}
+          src={foto}
           alt=""
-          className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.06)_brightness(0.6)] object-cover [object-position:60%_70%]"
+          style={{ objectPosition: enquadramento }}
+          className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.06)_brightness(0.6)] object-cover"
         />
         <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
         <div

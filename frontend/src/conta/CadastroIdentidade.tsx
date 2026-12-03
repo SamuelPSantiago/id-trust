@@ -1,3 +1,4 @@
+import fotoCadastro from '../assets/fotos/cadastro-armazem.webp';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { IconeAtualizar, IconeCelular, IconeEmail } from '../compartilhado/icones/icones';
@@ -302,6 +303,8 @@ export function CadastroIdentidade() {
 
   return (
     <TelaCheia
+      foto={fotoCadastro}
+      enquadramento="50% 30%"
       titulo="Criar a identidade da empresa"
       subtitulo={
         cadastro ? cadastro.razao_social : 'Verifique uma vez e receba de qualquer pagador.'
