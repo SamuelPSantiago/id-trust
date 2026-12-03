@@ -4,7 +4,7 @@
 
 /* Paleta do glina.tech (barro + carvão), a mesma da landing; vale para o app todo. */
 :root {
-  --radius: 0.625rem;
+  --radius: 0.25rem;
   --background: #f4f2ed;
   --foreground: #241f1b;
   --card: #ffffff;
@@ -30,11 +30,11 @@
   --border-subtle: rgba(36, 31, 27, 0.08);
   --input: #ddd8cc;
   --ring: #a0805a;
-  --sidebar: #f4f2ed;
-  --sidebar-foreground: #241f1b;
-  --sidebar-accent: #eae6dc;
-  --sidebar-border: #ddd8cc;
-  --sidebar-muted: #6b6358;
+  --sidebar: #2c2924;
+  --sidebar-foreground: #f2efe7;
+  --sidebar-accent: rgba(242, 239, 231, 0.06);
+  --sidebar-border: rgba(242, 239, 231, 0.12);
+  --sidebar-muted: #b9b2a4;
 }
 
 @theme inline {

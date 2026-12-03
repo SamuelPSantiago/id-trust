@@ -1,4 +1,4 @@
-import { IconeEscudo } from './icones/icones';
+import { IconeEscudo } from './icones/IconesLinha';
 import { cn } from './ui/utils';
 
 // Declarado aqui para que compartilhado/ não dependa de conta/.
@@ -15,12 +15,9 @@ export function SeloVerificado({ status, className }: Props) {
   return (
     <span
       title="Todas as camadas de verificação foram aprovadas"
-      className={cn(
-        'inline-flex w-fit items-center gap-1.5 rounded-full border border-sucesso/25 bg-sucesso/10 px-2.5 py-0.5 text-xs font-medium text-sucesso',
-        className,
-      )}
+      className={cn('glina-serifa-sm text-brand inline-flex w-fit items-center gap-2', className)}
     >
-      <IconeEscudo className="icone-sucesso size-3.5" aria-hidden />
+      <IconeEscudo className="size-3.5" aria-hidden />
       Verificado pelo ID trust
     </span>
   );

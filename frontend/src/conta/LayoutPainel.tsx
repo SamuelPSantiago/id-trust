@@ -1,33 +1,20 @@
-import { useState, type ComponentType } from 'react';
+import { useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useNavigate } from 'react-router';
-import {
-  IconeEmpresa,
-  IconeEscudo,
-  IconeMenu,
-  IconeSair,
-  IconeTrilha,
-  IconeTroca,
-  type IconeProps,
-} from '../compartilhado/icones/icones';
 import { Logo } from '../compartilhado/Logo';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { cn } from '../compartilhado/ui/utils';
 import { useSair, useSessaoRepresentante } from './useAcesso';
 import { useCadastroEmAndamento } from './useCadastroIdentidade';
 
-const NAVEGACAO: {
-  para: string;
-  rotulo: string;
-  Icone: ComponentType<IconeProps>;
-  fim?: boolean;
-}[] = [
-  { para: '/painel', rotulo: 'Início', Icone: IconeEmpresa, fim: true },
-  { para: '/painel/identidade', rotulo: 'Identidade', Icone: IconeEscudo },
-  { para: '/painel/validar', rotulo: 'Validar', Icone: IconeTrilha },
-  { para: '/painel/integracoes', rotulo: 'Integrações', Icone: IconeTroca },
+// Numeração em serifa, como as seções do glina.tech (01 · The partner).
+const NAVEGACAO: { para: string; rotulo: string; numero: string; fim?: boolean }[] = [
+  { para: '/painel', rotulo: 'Início', numero: '01', fim: true },
+  { para: '/painel/identidade', rotulo: 'Identidade', numero: '02' },
+  { para: '/painel/validar', rotulo: 'Validar', numero: '03' },
+  { para: '/painel/integracoes', rotulo: 'Integrações', numero: '04' },
 ];
 
-// Mesmo shell do mypockt (components/sidebar): sidebar fixa no desktop, deslizante no celular.
+// Sidebar em carvão, fixa no desktop e deslizante no celular; menu só em texto, como o do glina.tech.
 export function LayoutPainel() {
   // 1. Hooks
   const navigate = useNavigate();
@@ -54,24 +41,23 @@ export function LayoutPainel() {
   if (cadastro.data?.status !== 'ativa') return <Navigate to="/cadastro" replace />;
 
   const { razao_social } = sessao.data;
-  const inicial = razao_social.charAt(0).toUpperCase();
 
   // 4. Render
   return (
     <div className="bg-background min-h-screen">
-      <header className="bg-sidebar border-sidebar-border sticky top-0 z-40 flex h-14 items-center gap-3 border-b px-4 lg:hidden">
+      <header className="bg-sidebar border-sidebar-border text-sidebar-foreground sticky top-0 z-40 flex h-14 items-center justify-between border-b px-5 lg:hidden">
+        <Link to="/painel" className="flex items-center">
+          <Logo />
+        </Link>
         <button
           type="button"
           onClick={() => setMenuAberto(!menuAberto)}
-          className="ic-trigger text-sidebar-muted hover:text-sidebar-foreground transition-colors"
+          className="glina-rotulo text-sidebar-muted hover:text-sidebar-foreground transition-colors"
           aria-label="Abrir menu"
           aria-expanded={menuAberto}
         >
-          <IconeMenu className="icone-mono size-[22px]" />
+          Menu
         </button>
-        <Link to="/painel" className="text-sidebar-foreground flex items-center">
-          <Logo />
-        </Link>
       </header>
 
       {menuAberto && (
@@ -83,17 +69,18 @@ export function LayoutPainel() {
 
       <aside
         className={cn(
-          'bg-sidebar border-sidebar-border fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r transition-transform duration-200 ease-out lg:translate-x-0',
+          'bg-sidebar text-sidebar-foreground fixed inset-y-0 left-0 z-50 flex w-64 flex-col transition-transform duration-200 ease-out lg:translate-x-0',
           menuAberto ? 'translate-x-0' : '-translate-x-full',
         )}
       >
-        <div className="border-sidebar-border text-sidebar-foreground flex h-16 shrink-0 items-center border-b px-5">
+        <div className="flex h-20 shrink-0 items-center px-7">
           <Link to="/painel">
             <Logo />
           </Link>
         </div>
 
-        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-3">
+        <p className="glina-serifa-sm text-sidebar-muted mt-6 px-7">Painel</p>
+        <nav className="mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
           {NAVEGACAO.map((item) => (
             <NavLink
               key={item.para}
@@ -102,49 +89,48 @@ export function LayoutPainel() {
               onClick={() => setMenuAberto(false)}
               className={({ isActive }) =>
                 cn(
-                  'ic-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] transition-all',
+                  'glina-rotulo flex items-center gap-4 border-l px-3 py-3.5 transition-colors',
                   isActive
-                    ? 'bg-primary/10 text-primary font-medium'
-                    : 'text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground font-medium',
+                    ? 'border-brand text-sidebar-foreground'
+                    : 'text-sidebar-muted hover:text-sidebar-foreground border-transparent',
                 )
               }
             >
               {({ isActive }) => (
                 <>
-                  <item.Icone className={cn('size-5 shrink-0', !isActive && 'icone-mono')} />
-                  <span className="flex-1">{item.rotulo}</span>
+                  <span
+                    className={cn(
+                      'font-[Newsreader,Georgia,serif] text-[12px] tracking-[0.12em]',
+                      isActive ? 'text-brand' : 'text-sidebar-muted/60',
+                    )}
+                  >
+                    {item.numero}
+                  </span>
+                  {item.rotulo}
                 </>
               )}
             </NavLink>
           ))}
         </nav>
 
-        <div className="border-sidebar-border mx-3 mb-3 grid gap-1 border-t pt-3">
-          <div className="flex min-w-0 items-center gap-3 px-3 py-1.5">
-            <span className="bg-primary/20 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium">
-              {inicial}
-            </span>
-            <span
-              className="text-sidebar-muted min-w-0 flex-1 truncate text-xs"
-              title={razao_social}
-            >
-              {razao_social}
-            </span>
-          </div>
+        <div className="border-sidebar-border mx-7 mb-7 grid gap-4 border-t pt-6">
+          <p className="text-sidebar-muted truncate text-xs leading-relaxed" title={razao_social}>
+            <span className="glina-serifa-sm text-brand mb-2 block">Empresa</span>
+            {razao_social}
+          </p>
           <button
             type="button"
             onClick={handleSair}
             disabled={sair.isPending}
-            className="ic-trigger text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] font-medium transition-all disabled:opacity-50"
+            className="glina-rotulo text-sidebar-muted hover:text-sidebar-foreground w-fit transition-colors disabled:opacity-50"
           >
-            <IconeSair className="icone-mono size-5 shrink-0" />
             Sair
           </button>
         </div>
       </aside>
 
-      <main className="min-h-[calc(100vh-3.5rem)] overflow-x-hidden lg:ml-60 lg:min-h-screen">
-        <div className="mx-auto max-w-7xl p-6">
+      <main className="min-h-[calc(100vh-3.5rem)] overflow-x-hidden lg:ml-64 lg:min-h-screen">
+        <div className="mx-auto max-w-6xl px-[clamp(20px,4vw,56px)] py-[clamp(32px,5vw,64px)]">
           <Outlet />
         </div>
       </main>
