@@ -305,6 +305,11 @@ export function CadastroIdentidade() {
     <TelaCheia
       foto={fotoCadastro}
       enquadramento="50% 30%"
+      painel={{
+        rotulo: 'Nova identidade',
+        frase: 'Uma identidade que todo pagador aceita.',
+        apoio: 'Empresa, sócio, prova de vida e conta conferidos na fonte.',
+      }}
       titulo="Criar a identidade da empresa"
       subtitulo={
         cadastro ? cadastro.razao_social : 'Verifique uma vez e receba de qualquer pagador.'

@@ -83,6 +83,11 @@ export function Entrar() {
     <TelaCheia
       foto={fotoEntrar}
       enquadramento="50% 22%"
+      painel={{
+        rotulo: 'Acesso da empresa',
+        frase: 'Sua identidade, pronta para cada pagamento.',
+        apoio: 'Só entra quem tem o fator de acesso cadastrado.',
+      }}
       titulo="Entrar no portal"
       subtitulo={
         opcoes
