@@ -104,7 +104,7 @@ export function LayoutPainel() {
                 cn(
                   'ic-trigger flex items-center gap-3 rounded-xl px-3 py-2 text-[14.5px] transition-all',
                   isActive
-                    ? 'bg-primary/10 text-primary font-semibold'
+                    ? 'bg-primary/10 text-primary font-medium'
                     : 'text-sidebar-muted hover:bg-sidebar-accent hover:text-sidebar-foreground font-medium',
                 )
               }
@@ -121,7 +121,7 @@ export function LayoutPainel() {
 
         <div className="border-sidebar-border mx-3 mb-3 grid gap-1 border-t pt-3">
           <div className="flex min-w-0 items-center gap-3 px-3 py-1.5">
-            <span className="bg-primary/20 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+            <span className="bg-primary/20 text-primary flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium">
               {inicial}
             </span>
             <span

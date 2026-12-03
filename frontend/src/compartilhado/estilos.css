@@ -1,39 +1,40 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
 
-/* Paleta do mypockt; o azul vira o ciano da logo. */
+/* Paleta do glina.tech (barro + carvão), a mesma da landing; vale para o app todo. */
 :root {
   --radius: 0.625rem;
-  --background: #f8f9fb;
-  --foreground: #0f172a;
+  --background: #f4f2ed;
+  --foreground: #241f1b;
   --card: #ffffff;
-  --card-foreground: #0f172a;
+  --card-foreground: #241f1b;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  /* --brand é o ciano exato da logo; --primary é o azul da marca (texto branco passa AA, 6,6:1). */
-  --brand: #11b9ef;
-  --primary: #0052d6;
-  --primary-foreground: #ffffff;
-  --primary-hover: #0044b3;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #f4f4f5;
-  --accent-foreground: #0f172a;
-  --destructive: #f43f5e;
-  --border: #e8ecf1;
-  --border-subtle: rgba(15, 23, 42, 0.06);
-  --input: #e8ecf1;
-  --ring: #11b9ef;
-  /* Sidebar do painel, mesmos tons do mypockt. */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #0f172a;
-  --sidebar-accent: #f4f4f5;
-  --sidebar-border: #e8ecf1;
-  --sidebar-muted: #6b6b6b;
+  --popover-foreground: #241f1b;
+  --brand: #c9a48a;
+  /* Carvão com texto claro passa AA (13:1). */
+  --primary: #2c2924;
+  --primary-foreground: #f2efe7;
+  --primary-hover: #8a6a44;
+  --secondary: #eae6dc;
+  --secondary-foreground: #241f1b;
+  --muted: #eae6dc;
+  --muted-foreground: #6b6358;
+  --accent: #eae6dc;
+  --accent-foreground: #241f1b;
+  --destructive: #b0452f;
+  /* Estados no tom terroso: oliva = confere, ocre = atenção (ambos AA sobre o fundo claro). */
+  --sucesso: #4f5a37;
+  --aviso: #8f5f1c;
+  --border: #ddd8cc;
+  --border-subtle: rgba(36, 31, 27, 0.08);
+  --input: #ddd8cc;
+  --ring: #a0805a;
+  --sidebar: #f4f2ed;
+  --sidebar-foreground: #241f1b;
+  --sidebar-accent: #eae6dc;
+  --sidebar-border: #ddd8cc;
+  --sidebar-muted: #6b6358;
 }
 
 @theme inline {
@@ -60,6 +61,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-sucesso: var(--sucesso);
+  --color-aviso: var(--aviso);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -83,19 +86,13 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family:
-      'Geist',
-      'Inter',
-      system-ui,
-      -apple-system,
-      sans-serif;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-family: 'Poppins', system-ui, sans-serif;
   }
 
   h1,
   h2,
   h3 {
-    letter-spacing: -0.035em;
+    letter-spacing: -0.028em;
   }
 }
 

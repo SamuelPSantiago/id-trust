@@ -87,7 +87,9 @@ export function IntegracoesPainel() {
 
   return (
     <div className="grid gap-6">
-      <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">Integrações</h1>
+      <h1 className="flex min-h-9 items-center text-[28px] leading-tight font-normal tracking-[-0.028em]">
+        Integrações
+      </h1>
       {pendente && (
         <Reautenticacao
           acao="gerenciar_integracoes"
@@ -147,7 +149,7 @@ function CartaoIntegracao({
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-lg">{titulo}</CardTitle>
           {conectado && (
-            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-semibold">
+            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">
               Conectado
             </span>
           )}
@@ -313,7 +315,7 @@ function CartaoWebhook({
           <span
             className={cn(
               'size-2 rounded-full',
-              envio.tom === 'ok' && 'bg-emerald-500',
+              envio.tom === 'ok' && 'bg-sucesso',
               envio.tom === 'falha' && 'bg-destructive',
               envio.tom === 'neutro' && 'bg-muted-foreground/40',
             )}

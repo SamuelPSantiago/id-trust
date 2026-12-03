@@ -16,7 +16,7 @@ export function SeloVerificado({ status, className }: Props) {
     <span
       title="Todas as camadas de verificação foram aprovadas"
       className={cn(
-        'inline-flex w-fit items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800',
+        'inline-flex w-fit items-center gap-1.5 rounded-full border border-sucesso/25 bg-sucesso/10 px-2.5 py-0.5 text-xs font-medium text-sucesso',
         className,
       )}
     >

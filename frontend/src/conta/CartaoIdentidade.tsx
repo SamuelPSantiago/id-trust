@@ -28,12 +28,12 @@ export function CartaoIdentidade({ cadastro, ativadaEm }: Props) {
 
   // 4. Render
   return (
-    <div className="bg-card border-border-subtle relative overflow-hidden rounded-2xl border p-6 shadow-xs">
+    <div className="bg-card border-border relative overflow-hidden rounded-2xl border p-6">
       <LogoIcone className="text-brand/10 pointer-events-none absolute -top-6 -right-6 size-40" />
       <div className="relative grid gap-5">
         <div className="grid gap-2">
           <SeloVerificado status={cadastro.status} />
-          <h2 className="text-2xl font-bold tracking-tight">{cadastro.razao_social}</h2>
+          <h2 className="text-2xl font-medium tracking-tight">{cadastro.razao_social}</h2>
           <p className="text-muted-foreground font-mono text-sm tabular-nums">
             CNPJ {formatarCnpj(cadastro.cnpj)}
           </p>
