@@ -143,12 +143,12 @@ function Hero() {
         src={fotoHero}
         alt=""
         fetchPriority="high"
-        className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.06)_brightness(0.9)] object-cover [object-position:center_70%]"
+        className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.06)_brightness(0.6)] object-cover [object-position:center_70%]"
       />
       <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.64)_0%,rgba(30,26,22,.42)_38%,rgba(30,26,22,.9)_100%)]"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.82)_0%,rgba(30,26,22,.68)_38%,rgba(30,26,22,.94)_100%)]"
       />
 
       <div className="relative mx-auto w-full max-w-[1240px] px-[clamp(22px,5vw,40px)] pt-[clamp(104px,17vw,150px)] pb-[clamp(56px,8vw,76px)]">
