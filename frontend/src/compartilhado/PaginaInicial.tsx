@@ -116,12 +116,6 @@ function Navbar() {
         </div>
         <div className="ml-auto flex items-center gap-3 lg:ml-0">
           <Link
-            to="/oficial"
-            className="glina-rotulo text-foreground px-2 transition-colors hover:text-[#a0805a]"
-          >
-            Is it official?
-          </Link>
-          <Link
             to="/entrar"
             className="glina-rotulo text-foreground px-2 transition-colors hover:text-[#a0805a] max-sm:hidden"
           >

@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Fragment, useState, type FormEvent, type ReactNode } from 'react';
 import { api } from '../compartilhado/api';
-import { Cabecalho } from '../compartilhado/Cabecalho';
+import { TituloPagina } from '../compartilhado/TituloPagina';
 import { IconeAlerta, IconeAprovado, IconeLinkExterno } from '../compartilhado/icones/icones';
 import { LinaDica } from '../compartilhado/Lina';
 import { MensagemErro } from '../compartilhado/MensagemErro';
@@ -356,7 +356,8 @@ function Placar({ avaliacao }: { avaliacao: Avaliacao }) {
   );
 }
 
-export function PaginaOficial() {
+// Só no painel: quem checa também é checado (identidade ativa), formando a base verificada.
+export function OficialPainel() {
   const avaliacao = useQuery({
     queryKey: ['oficial', 'avaliacao'],
     queryFn: () => api.get<Avaliacao>('/oficial/avaliacao'),
@@ -368,38 +369,36 @@ export function PaginaOficial() {
   const casos = avaliacao.data?.casos ?? [];
 
   return (
-    <>
-      <Cabecalho secao="Isto é oficial?" />
-      <main className="mx-auto grid max-w-5xl gap-6 px-4 py-10">
-        <LinaDica>
-          Golpista copia logo, PDF e até voz. Antes de clicar, pagar ou assinar, confira aqui: leva
-          menos de 10 segundos.
-        </LinaDica>
-        <Verificador casos={casos.filter((c) => c.entrada.valor !== undefined)} />
-        <Decodificador casos={casos.filter((c) => c.entrada.para !== undefined)} />
-        {avaliacao.data && <Placar avaliacao={avaliacao.data} />}
-        {registro.data && (
-          <p className="text-muted-foreground text-xs leading-relaxed break-all">
-            Registro assinado pela carteira oficial {abreviar(registro.data.assinante)} (EIP-191).
-            Confira você mesmo em <code>/api/oficial/registro</code>
-            {registro.data.contrato && (
-              <>
-                {' '}
-                e no{' '}
-                <a
-                  href={registro.data.contrato}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline"
-                >
-                  contrato na Sepolia
-                </a>
-              </>
-            )}
-            .
-          </p>
-        )}
-      </main>
-    </>
+    <div className="grid grid-cols-1 gap-6">
+      <TituloPagina titulo="Isto é oficial?" />
+      <LinaDica>
+        Golpista copia logo, PDF e até voz. Antes de clicar, pagar ou assinar, confira aqui: leva
+        menos de 10 segundos.
+      </LinaDica>
+      <Verificador casos={casos.filter((c) => c.entrada.valor !== undefined)} />
+      <Decodificador casos={casos.filter((c) => c.entrada.para !== undefined)} />
+      {avaliacao.data && <Placar avaliacao={avaliacao.data} />}
+      {registro.data && (
+        <p className="text-muted-foreground text-xs leading-relaxed break-all">
+          Registro assinado pela carteira oficial {abreviar(registro.data.assinante)} (EIP-191).
+          Confira você mesmo em <code>/api/oficial/registro</code>
+          {registro.data.contrato && (
+            <>
+              {' '}
+              e no{' '}
+              <a
+                href={registro.data.contrato}
+                target="_blank"
+                rel="noreferrer"
+                className="underline"
+              >
+                contrato na Sepolia
+              </a>
+            </>
+          )}
+          .
+        </p>
+      )}
+    </div>
   );
 }

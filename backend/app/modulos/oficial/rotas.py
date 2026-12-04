@@ -5,10 +5,12 @@ from pydantic import BaseModel, Field
 
 from app.core.erros import ErroDominio, NaoEncontrado
 from app.core.limite import limitar
+from app.modulos.identidade.rotas import ConsultanteAtivo
 from app.modulos.oficial import rede, servico
 from app.modulos.oficial.registro import registro_assinado
 
-# Público: o investidor confere sem login. O limite segura força bruta e sobrecarga.
+# Quem checa também é checado: verificar e decodificar exigem identidade ativa.
+# Só o registro assinado é público, porque é a prova que qualquer um confere.
 router = APIRouter(
     prefix="/oficial", tags=["oficial"], dependencies=[Depends(limitar(30, 60))]
 )
@@ -36,12 +38,14 @@ def obter_registro() -> dict[str, Any]:
 
 
 @router.post("/verificar")
-def verificar(dados: VerificarEntrada) -> dict[str, Any]:
+def verificar(dados: VerificarEntrada, _usuario: ConsultanteAtivo) -> dict[str, Any]:
     return servico.verificar(dados.valor)
 
 
 @router.post("/decodificar")
-def decodificar(dados: DecodificarEntrada) -> dict[str, Any]:
+def decodificar(
+    dados: DecodificarEntrada, _usuario: ConsultanteAtivo
+) -> dict[str, Any]:
     if dados.hash:
         try:
             resultado = servico.decodificar_hash(dados.hash)
@@ -58,5 +62,5 @@ def decodificar(dados: DecodificarEntrada) -> dict[str, Any]:
 
 
 @router.get("/avaliacao")
-def avaliar() -> dict[str, Any]:
+def avaliar(_usuario: ConsultanteAtivo) -> dict[str, Any]:
     return servico.avaliar()

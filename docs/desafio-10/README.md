@@ -1,9 +1,15 @@
 # Desafio 10: "Não caia no golpe nem deixe invadir"
 
 O ID Trust já verificava identidade (CNPJ, QSA, prova de vida e titularidade da conta). Para
-o desafio 10, acrescentamos o lado do investidor: verificar em 10 segundos se algo é oficial
+o desafio 10, acrescentamos o lado de quem recebe a mensagem: verificar em 10 segundos se algo é oficial
 e entender uma transação antes de assinar. Também abrimos o próprio sistema como
 laboratório de segurança.
+
+**Quem checa também é checado.** As verificações ficam no painel e só funcionam para quem
+está logado com identidade ativa, ou seja, aprovada nas 4 camadas. Cada consulta vem de
+alguém verificado, e quem quer se proteger entra na base de público verificado. Só o
+registro assinado (`GET /api/oficial/registro`) é público, porque é a prova que qualquer
+pessoa confere.
 
 ## Requisitos e entregas
 
@@ -12,13 +18,13 @@ laboratório de segurança.
 | Verificação de identidade | Fluxo de cadastro existente (`/cadastro`) |
 | Prevenção de falsificação de identidade | QSA, prova de vida e titularidade (existente) |
 | Validação de dados financeiros | Painel "Validar" (boleto, conta e planilha) |
-| Verificação em 10 segundos | Página pública **`/oficial`**: colar e receber a resposta |
-| Verificação de links e comunicados oficiais | `/oficial`: domínio parecido, homógrafo, `@`, encurtador, http e código `IDT-XXXX-XXXX` |
-| Verificação de carteiras blockchain | `/oficial`: carteira oficial e golpe de endereço envenenado |
+| Verificação em 10 segundos | Aba **Isto é oficial?** do painel (`/painel/oficial`): colar e receber a resposta |
+| Verificação de links e comunicados oficiais | Painel, aba Isto é oficial?: domínio parecido, homógrafo, `@`, encurtador, http e código `IDT-XXXX-XXXX` |
+| Verificação de carteiras blockchain | Painel, aba Isto é oficial?: carteira oficial e golpe de endereço envenenado |
 | Registro com assinatura verificável | `GET /api/oficial/registro`, assinado pela carteira oficial (EIP-191), mais o contrato `RegistroOficial` na Sepolia |
 | Decodificação de transações Web3 | "Antes de assinar": `approve`, `increaseAllowance`, `transfer`, `transferFrom` e `setApprovalForAll`, por hash da Sepolia ou por calldata |
 | Classificação de risco com a Lina | baixo / atenção / perigo, com motivo e resumo em português |
-| Casos legítimos e maliciosos, com falsos positivos | Placar ao vivo em `/oficial` e `GET /api/oficial/avaliacao`: 18 casos, 0 falsos positivos e 0 falsos negativos |
+| Casos legítimos e maliciosos, com falsos positivos | Placar ao vivo no painel e `GET /api/oficial/avaliacao`: 18 casos, 0 falsos positivos e 0 falsos negativos |
 | Protocolo de resposta em 30 minutos | [protocolo-30-minutos.md](protocolo-30-minutos.md) |
 | Laboratório de segurança | [laboratorio.md](laboratorio.md): 9 achados ordenados por gravidade |
 | Correção de vulnerabilidades com testes | `backend/tests/test_laboratorio.py` e `test_oficial.py` |
@@ -41,7 +47,7 @@ registro.json ──► backend assina (EIP-191, carteira oficial) ──► GET
       │
       └──► scripts/publicar.js ──► RegistroOficial (Sepolia): keccak256("dominio:idtrust.com.br"), …
                                          ▲
-/oficial ── verificar ── eth_call consultar(id) ─┘   revogar(id) no incidente → "revogado" na hora
+painel ── verificar ── eth_call consultar(id) ─┘   revogar(id) no incidente → "revogado" na hora
 ```
 
 - **Nenhum dado pessoal vai para a blockchain.** O contrato guarda só hashes do tipo
@@ -72,7 +78,7 @@ cd contratos && npm install && npm test
    https://sepoliafaucet.com.
 3. Rode `npm run publicar:sepolia`. O script publica o contrato, registra os hashes e
    imprime o `REGISTRO_CONTRATO=0x…`.
-4. Coloque essa linha no `backend/.env` e reinicie a API. A partir daí, `/oficial` mostra
+4. Coloque essa linha no `backend/.env` e reinicie a API. A partir daí, o painel mostra
    "Confirmado no contrato RegistroOficial (Sepolia)" com o link do explorador.
 
 ## Limitações conhecidas
