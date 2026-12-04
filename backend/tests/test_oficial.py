@@ -5,8 +5,49 @@ from eth_account import Account
 from eth_account.messages import encode_defunct
 from fastapi.testclient import TestClient
 
+from app import seed
 from app.modulos.oficial import rede, servico
 from app.modulos.oficial.registro import assinante_de, id_onchain, serializar
+from tests.cenarios import CENARIO_APROVADO, CENARIO_FORA_DO_QSA
+from tests.test_laboratorio import entrar_com_totp
+
+
+@pytest.fixture(autouse=True)
+def consultante_verificado(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Quem checa é checado: os testes usam uma empresa com identidade ativa.
+    seed.main(com_cenarios=True)
+    entrar_com_totp(cliente, CENARIO_APROVADO.cnpj)
+    # Sem internet nos testes; quem precisa da blockchain simula a resposta.
+    monkeypatch.setattr(rede, "consultar_registro", lambda _id: None)
+
+
+def test_sem_login_nao_verifica(cliente: TestClient) -> None:
+    cliente.post("/api/autenticacao/sessao/encerrar")
+
+    resposta = cliente.post("/api/oficial/verificar", json={"valor": "IDT-0000-0000"})
+
+    assert resposta.status_code == 401
+
+
+def test_empresa_nao_verificada_nao_verifica(cliente: TestClient) -> None:
+    cliente.post("/api/autenticacao/sessao/encerrar")
+    entrar_com_totp(cliente, CENARIO_FORA_DO_QSA.cnpj)
+
+    verificacao = cliente.post("/api/oficial/verificar", json={"valor": "x.com"})
+    decodificacao = cliente.post(
+        "/api/oficial/decodificar", json={"para": servico.TOKEN, "dados": "0x"}
+    )
+
+    assert verificacao.status_code == 409
+    assert decodificacao.status_code == 409
+
+
+def test_registro_assinado_continua_publico(cliente: TestClient) -> None:
+    cliente.post("/api/autenticacao/sessao/encerrar")
+
+    assert cliente.get("/api/oficial/registro").status_code == 200
 
 
 def verificar(cliente: TestClient, valor: str) -> dict:

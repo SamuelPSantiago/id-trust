@@ -23,7 +23,7 @@ Cada correção tem um teste automatizado que repete o ataque e prova que a port
 | 6 | Média | Segredo de exemplo aceito em produção e atalho de demo ligado no exemplo | **Corrigida + teste** |
 | 7 | Baixa | Qualquer um trava o login TOTP de outra empresa / força bruta | **Mitigada + teste** (limite por IP) |
 | 8 | Baixa | Semente TOTP da demo fixa e sem cabeçalhos contra clickjacking | Encontrada |
-| 9 | — | Falta de limite de requisições (negação de serviço) nas rotas públicas | **Corrigida + teste** |
+| 9 | — | Falta de limite de requisições (negação de serviço) | **Corrigida + teste** |
 
 Os testes ficam em `backend/tests/test_laboratorio.py` e `backend/tests/test_oficial.py`.
 
@@ -89,7 +89,7 @@ Os testes ficam em `backend/tests/test_laboratorio.py` e `backend/tests/test_ofi
 ### 9. Sobrecarga e negação de serviço — corrigida
 - **Onde:** não havia nenhum limite de requisições no sistema.
 - **Correção:** `app/core/limite.py`, com janela deslizante por IP e rota. Fica em 30 por
-  minuto nas rotas públicas `/api/oficial/*` e em 10 por minuto no login e no cadastro.
+  minuto nas rotas `/api/oficial/*` e em 10 por minuto no login e no cadastro.
   Também foram limitados os tamanhos de entrada: 500 caracteres no verificador e 10 KB de
   calldata. Cada estouro gera um log `INCIDENTE limite excedido rota=… ip=…`, que é o
   gatilho do alerta de incidente.
