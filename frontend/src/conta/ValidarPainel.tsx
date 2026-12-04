@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { LinaDica } from '../compartilhado/Lina';
 import { TituloPagina } from '../compartilhado/TituloPagina';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../compartilhado/api';
@@ -42,10 +43,22 @@ interface Validacao {
   } | null;
 }
 
-const ABAS: { valor: Aba; rotulo: string }[] = [
-  { valor: 'boleto', rotulo: 'Boleto' },
-  { valor: 'conta', rotulo: 'Dados bancários' },
-  { valor: 'planilha', rotulo: 'Planilha' },
+const ABAS: { valor: Aba; rotulo: string; dica: string }[] = [
+  {
+    valor: 'boleto',
+    rotulo: 'Boleto',
+    dica: 'Antes de pagar, confira se o boleto é mesmo do fornecedor.',
+  },
+  {
+    valor: 'conta',
+    rotulo: 'Dados bancários',
+    dica: 'Conta ou Pix novo no e-mail? Confira aqui antes de cadastrar.',
+  },
+  {
+    valor: 'planilha',
+    rotulo: 'Planilha',
+    dica: 'Muitos pagamentos de uma vez? Envie a planilha e confira todos juntos.',
+  },
 ];
 
 const RESULTADO: Record<Resultado, { rotulo: string; classe: string }> = {
@@ -378,6 +391,7 @@ export function ValidarPainel() {
   return (
     <div className="grid grid-cols-1 gap-12">
       <TituloPagina numero="03" titulo="Validar" />
+      <LinaDica>{ABAS.find((a) => a.valor === aba)!.dica}</LinaDica>
       <div>
         <div role="tablist" className="flex max-w-full gap-8 overflow-x-auto">
           {ABAS.map(({ valor, rotulo }) => (
