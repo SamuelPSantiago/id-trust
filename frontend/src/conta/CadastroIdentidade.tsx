@@ -9,6 +9,7 @@ import {
   LINK_TELA_CHEIA,
   TelaCheia,
 } from '../compartilhado/TelaCheia';
+import { LinaDica } from '../compartilhado/Lina';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { somenteDigitos } from '../compartilhado/somenteDigitos';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
@@ -293,13 +294,22 @@ export function CadastroIdentidade() {
 
   // 4. Render
   let etapa: ReactNode;
+  let dica: string | undefined;
   if (isPending) etapa = <p className="text-muted-foreground text-center">Carregando…</p>;
   else if (error) etapa = <MensagemErro erro={error} />;
-  else if (cadastro === null) etapa = <FormularioCadastro />;
-  else if (cadastro.canal_confirmado && cadastro.status !== 'em_revisao' && !cadastro.tem_fator)
+  else if (cadastro === null) {
+    etapa = <FormularioCadastro />;
+    dica = 'Comece pelo CNPJ. Os dados da empresa são conferidos direto na fonte.';
+  } else if (cadastro.canal_confirmado && cadastro.status !== 'em_revisao' && !cadastro.tem_fator) {
     etapa = <ProtecaoAcesso cadastro={cadastro} />;
-  else if (cadastro.canal_confirmado) etapa = <VerificacaoIdentidade cadastro={cadastro} />;
-  else etapa = <EtapaCodigo cadastro={cadastro} />;
+    dica = 'Agora proteja o acesso, para que só a empresa entre no painel.';
+  } else if (cadastro.canal_confirmado) {
+    etapa = <VerificacaoIdentidade cadastro={cadastro} />;
+    dica = 'Cada etapa é conferida na fonte. Acompanhe o resultado logo abaixo.';
+  } else {
+    etapa = <EtapaCodigo cadastro={cadastro} />;
+    dica = 'Digite o código que enviamos para confirmar o contato da empresa.';
+  }
 
   return (
     <TelaCheia
@@ -325,6 +335,7 @@ export function CadastroIdentidade() {
         )
       }
     >
+      {dica && <LinaDica className="mb-8">{dica}</LinaDica>}
       {etapa}
     </TelaCheia>
   );
