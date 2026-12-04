@@ -36,7 +36,7 @@ services:
       SEED_CENARIOS: ${SEED_CENARIOS:-false}
       # Desafio 10: carteira oficial (assina o registro) e contrato RegistroOficial na Sepolia.
       CHAVE_PRIVADA_SEPOLIA: ${CHAVE_PRIVADA_SEPOLIA:-}
-      REGISTRO_CONTRATO: ${REGISTRO_CONTRATO:-}
+      REGISTRO_CONTRATO: ${REGISTRO_CONTRATO:-0x1a42BE54B9558A6E8b5E653a28D7538CEe0B52Ff}
       SEPOLIA_RPC_URL: ${SEPOLIA_RPC_URL:-https://ethereum-sepolia-rpc.publicnode.com}
     depends_on:
       idtrust-db:

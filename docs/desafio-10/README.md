@@ -24,6 +24,16 @@ laboratório de segurança.
 | Correção de vulnerabilidades com testes | `backend/tests/test_laboratorio.py` e `test_oficial.py` |
 | Limite de requisições e alerta de incidente | `app/core/limite.py`, com log `INCIDENTE` |
 
+## Na Sepolia
+
+- **Contrato `RegistroOficial`:** [`0x1a42BE54B9558A6E8b5E653a28D7538CEe0B52Ff`](https://sepolia.etherscan.io/address/0x1a42BE54B9558A6E8b5E653a28D7538CEe0B52Ff)
+- **Carteira oficial (dona do contrato e assinante do registro):** [`0x7C0344923480698a0628FBe90d5749345D2c63b3`](https://sepolia.etherscan.io/address/0x7C0344923480698a0628FBe90d5749345D2c63b3)
+- **Registros gravados:** 1 domínio, 3 carteiras, 1 contrato e 3 comunicados, só como hashes. Transações:
+  [domínios](https://sepolia.etherscan.io/tx/0x773cf84c1a0def22f20d5e75d3808131d6773b9a98db35984fbfe9c68cefc5a5) ·
+  [carteiras](https://sepolia.etherscan.io/tx/0xb7a0317336c50c6ee057d538e529429c135a688d2a2d41f3e4d24a64b689b0dc) ·
+  [contratos](https://sepolia.etherscan.io/tx/0xb24ed2cf5f99fc9407c552b3025ef07311aaf2785cf5dac76ad287a3b34dfc5d) ·
+  [comunicados](https://sepolia.etherscan.io/tx/0x3eb5f21db02e6111e7b34a868a2d75cdaf80680bec4bb6b384eaf4eca5f1ba8e)
+
 ## Como a parte Web3 funciona
 
 ```
