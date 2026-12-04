@@ -8,6 +8,7 @@ import { InicioPainel } from './conta/InicioPainel';
 import { IntegracoesPainel } from './conta/IntegracoesPainel';
 import { LayoutPainel } from './conta/LayoutPainel';
 import { ValidarPainel } from './conta/ValidarPainel';
+import { PaginaOficial } from './oficial/PaginaOficial';
 
 // Uma conta só: a identidade do CNPJ recebe como fornecedor e consulta como pagador.
 export const roteador = createBrowserRouter([
@@ -15,6 +16,8 @@ export const roteador = createBrowserRouter([
   // Tela cheia, sem o cabeçalho do painel: formulário à esquerda e vitrine à direita.
   { path: '/cadastro', element: <CadastroIdentidade /> },
   { path: '/entrar', element: <Entrar /> },
+  // Público: o investidor confere link, comunicado, carteira ou transação sem login.
+  { path: '/oficial', element: <PaginaOficial /> },
   {
     path: '/painel',
     element: <LayoutPainel />,
