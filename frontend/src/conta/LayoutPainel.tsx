@@ -79,8 +79,7 @@ export function LayoutPainel() {
           </Link>
         </div>
 
-        <p className="glina-serifa-sm text-sidebar-muted mt-6 px-7">Painel</p>
-        <nav className="mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
+        <nav className="mt-6flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
           {NAVEGACAO.map((item) => (
             <NavLink
               key={item.para}
