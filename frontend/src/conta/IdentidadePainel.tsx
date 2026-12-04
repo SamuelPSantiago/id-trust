@@ -1,4 +1,5 @@
 import { MensagemErro } from '../compartilhado/MensagemErro';
+import { LinaDica } from '../compartilhado/Lina';
 import { TituloPagina } from '../compartilhado/TituloPagina';
 import {
   Card,
@@ -26,6 +27,9 @@ export function IdentidadePainel() {
   return (
     <div className="grid gap-12">
       <TituloPagina titulo="Identidade" />
+      <LinaDica>
+        Aqui fica o que foi conferido na empresa. Mostre este selo a quem precisa confiar em você.
+      </LinaDica>
       <CartaoIdentidade cadastro={cadastro} ativadaEm={verificacoes.data?.ativada_em} />
       <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
         <Card>
