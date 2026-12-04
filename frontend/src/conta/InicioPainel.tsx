@@ -23,7 +23,7 @@ export function InicioPainel() {
   return (
     <div className="grid gap-12">
       <TituloPagina numero="01" titulo="Início" />
-      <div className="grid gap-x-12 md:grid-cols-2">
+      <div className="grid">
         {ATALHOS.map(({ para, rotulo, titulo, texto }, i) => (
           <Link
             key={para}
