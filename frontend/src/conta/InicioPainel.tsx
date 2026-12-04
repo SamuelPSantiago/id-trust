@@ -36,7 +36,7 @@ export function InicioPainel() {
             <span className="max-w-[26ch] text-[21px] leading-snug tracking-[-0.018em]">
               {titulo}
             </span>
-            <span className="text-muted-foreground max-w-[44ch] text-[14.5px] leading-relaxed">
+            <span className="text-muted-foreground text-[14.5px] leading-relaxed">
               {texto}
             </span>
             <span className="glina-rotulo text-foreground mt-2 inline-flex items-center gap-2">
