@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { IconeSetaDireita } from '../compartilhado/icones/IconesLinha';
+import { LinaDica } from '../compartilhado/Lina';
 import { TituloPagina } from '../compartilhado/TituloPagina';
 
 // Linhas numeradas com filete no topo, como a lista "01 · The partner" do glina.tech.
@@ -23,6 +24,9 @@ export function InicioPainel() {
   return (
     <div className="grid gap-12">
       <TituloPagina numero="01" titulo="Início" />
+      <LinaDica>
+        Por aqui você acompanha a identidade da empresa e leva a verificação para os seus sistemas.
+      </LinaDica>
       <div className="grid">
         {ATALHOS.map(({ para, rotulo, titulo, texto }, i) => (
           <Link
@@ -36,9 +40,7 @@ export function InicioPainel() {
             <span className="max-w-[26ch] text-[21px] leading-snug tracking-[-0.018em]">
               {titulo}
             </span>
-            <span className="text-muted-foreground text-[14.5px] leading-relaxed">
-              {texto}
-            </span>
+            <span className="text-muted-foreground text-[14.5px] leading-relaxed">{texto}</span>
             <span className="glina-rotulo text-foreground mt-2 inline-flex items-center gap-2">
               Abrir
               <IconeSetaDireita className="size-4 transition-transform group-hover:translate-x-1" />
