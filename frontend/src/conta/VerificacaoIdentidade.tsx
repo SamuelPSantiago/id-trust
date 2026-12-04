@@ -42,7 +42,7 @@ import {
 const ROTULOS_CAMADA: Record<CamadaVerificacao, string> = {
   empresa: 'Empresa ativa na Receita Federal',
   cpf_no_qsa: 'Seu CPF no quadro de sócios (QSA)',
-  prova_de_vida: 'Prova de vida no gov.br',
+  prova_de_vida: 'Prova de vida e documento do representante',
   titularidade: 'Conta ou chave Pix em nome do CNPJ',
 };
 
@@ -56,7 +56,8 @@ const ROTULOS_RESULTADO: Record<ResultadoVerificacao | 'null', string> = {
 const MOTIVOS_REPROVACAO: Record<CamadaVerificacao, string> = {
   empresa: 'A Receita Federal não informa a empresa como ativa.',
   cpf_no_qsa: 'Seu nome e CPF não constam no quadro de sócios e administradores do CNPJ.',
-  prova_de_vida: 'A prova de vida no gov.br foi negada ou cancelada.',
+  prova_de_vida:
+    'A prova de vida foi negada, cancelada ou o documento não traz o CPF do representante.',
   titularidade: 'A conta ou chave Pix informada não está em nome deste CNPJ.',
 };
 
@@ -118,8 +119,8 @@ function EtapaProvaDeVida({ pendente, reprovada, erro, enviando, onFazer }: Prop
         <CardTitle className="text-xl">Prova de vida</CardTitle>
         <CardDescription>
           {pendente
-            ? 'A prova de vida ainda está pendente no gov.br. Conclua a validação no aplicativo gov.br e consulte de novo.'
-            : 'Vamos pedir ao gov.br a validação facial do representante. O ID trust guarda só o resultado, nunca a imagem.'}
+            ? 'A prova de vida ainda está em análise. Se não concluiu a validação, consulte de novo para retomá-la.'
+            : 'Vamos validar um documento com foto e uma selfie ao vivo do representante, conferindo o CPF. O ID trust guarda só o resultado, nunca a imagem.'}
         </CardDescription>
       </CardHeader>
       {erro && (

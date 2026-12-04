@@ -129,6 +129,8 @@ class VerificacoesSaida(BaseModel):
     status: StatusIdentidade
     ativada_em: datetime | None
     camadas: list[CamadaSaida]
+    # Só na resposta da prova de vida, quando o representante precisa ir ao provedor
+    url_prova_de_vida: str | None = None
 
     @classmethod
     def de_identidade(

@@ -19,6 +19,9 @@ class Configuracao(BaseSettings):
     provedores: str = "simulado"
     elevacao_ttl_segundos: int = 300
     codigo_livre_demo: bool = False
+    didit_api_key: str = ""
+    didit_workflow_id: str = ""
+    didit_callback_url: str = "http://localhost:5173/cadastro"
 
     @field_validator("chave_criptografia")
     @classmethod
