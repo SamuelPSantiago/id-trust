@@ -401,9 +401,10 @@ def verificar_prova_de_vida(
     identidade_id: UUID,
     cadastro_id: UUID,
     prova_de_vida: ProvaDeVida,
-) -> Identidade:
+) -> tuple[Identidade, str | None]:
     """Exige empresa e QSA aprovadas. Pendente não reprova: o representante
-    ainda pode concluir no gov.br, e a próxima chamada consulta a mesma transação."""
+    ainda pode concluir no provedor, e a próxima chamada consulta a mesma
+    transação. Devolve também a URL onde fazer a prova, se ainda não começou."""
     identidade = obter_identidade_em_verificacao(sessao, identidade_id, cadastro_id)
     if not autenticacao.tem_fator(sessao, identidade.id):
         raise FatorNaoRegistrado()
@@ -440,7 +441,7 @@ def verificar_prova_de_vida(
         {"transacao_id": transacao.id, "status_provedor": transacao.status.value},
     )
     calcular_status(sessao, identidade)
-    return identidade
+    return identidade, transacao.url
 
 
 def verificar_conta_inicial(
