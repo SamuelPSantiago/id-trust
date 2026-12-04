@@ -88,7 +88,7 @@ export function IntegracoesPainel() {
 
   return (
     <div className="grid gap-12">
-      <TituloPagina numero="04" titulo="Integrações" />
+      <TituloPagina titulo="Integrações" />
       {pendente && (
         <Reautenticacao
           acao="gerenciar_integracoes"
