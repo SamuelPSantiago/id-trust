@@ -390,7 +390,7 @@ export function ValidarPainel() {
   // 4. Render
   return (
     <div className="grid grid-cols-1 gap-12">
-      <TituloPagina numero="03" titulo="Validar" />
+      <TituloPagina titulo="Validar" />
       <LinaDica>{ABAS.find((a) => a.valor === aba)!.dica}</LinaDica>
       <div>
         <div role="tablist" className="flex max-w-full gap-8 overflow-x-auto">

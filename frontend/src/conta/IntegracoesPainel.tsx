@@ -89,7 +89,7 @@ export function IntegracoesPainel() {
 
   return (
     <div className="grid gap-12">
-      <TituloPagina numero="04" titulo="Integrações" />
+      <TituloPagina titulo="Integrações" />
       <LinaDica>
         Leve a verificação para os seus sistemas. Gerar chaves ou conectar webhooks pede uma nova
         confirmação de acesso.
