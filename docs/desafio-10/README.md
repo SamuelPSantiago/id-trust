@@ -18,15 +18,15 @@ pessoa confere.
 | Verificação de identidade | Fluxo de cadastro existente (`/cadastro`) |
 | Prevenção de falsificação de identidade | QSA, prova de vida e titularidade (existente) |
 | Validação de dados financeiros | Painel "Validar" (boleto, conta e planilha) |
-| Verificação em 10 segundos | Aba **Isto é oficial?** do painel (`/painel/oficial`): colar e receber a resposta |
-| Verificação de links e comunicados oficiais | Painel, aba Isto é oficial?: domínio parecido, homógrafo, `@`, encurtador, http e código `IDT-XXXX-XXXX` |
-| Verificação de carteiras blockchain | Painel, aba Isto é oficial?: carteira oficial e golpe de endereço envenenado |
+| Verificação em 10 segundos | Tela **Validar**, aba **Isto é oficial?**: colar e receber a resposta |
+| Verificação de links e comunicados oficiais | Validar, aba Isto é oficial?: domínio parecido, homógrafo, `@`, encurtador, http e código `IDT-XXXX-XXXX` |
+| Verificação de carteiras blockchain | Validar, aba Isto é oficial?: carteira oficial e golpe de endereço envenenado |
 | Registro com assinatura verificável | `GET /api/oficial/registro`, assinado pela carteira oficial (EIP-191), mais o contrato `RegistroOficial` na Sepolia |
-| Decodificação de transações Web3 | "Antes de assinar": `approve`, `increaseAllowance`, `transfer`, `transferFrom` e `setApprovalForAll`, por hash da Sepolia ou por calldata |
+| Decodificação de transações Web3 | Validar, aba "Antes de assinar": `approve`, `increaseAllowance`, `transfer`, `transferFrom` e `setApprovalForAll`, por hash da Sepolia ou por calldata |
 | Classificação de risco com a Lina | baixo / atenção / perigo, com motivo e resumo em português |
-| Casos legítimos e maliciosos, com falsos positivos | Placar ao vivo no painel e `GET /api/oficial/avaliacao`: 18 casos, 0 falsos positivos e 0 falsos negativos |
+| Casos legítimos e maliciosos, com falsos positivos | Aba **Laboratório** do painel (`/painel/laboratorio`) e `GET /api/oficial/avaliacao`: 18 casos, 0 falsos positivos e 0 falsos negativos |
 | Protocolo de resposta em 30 minutos | [protocolo-30-minutos.md](protocolo-30-minutos.md) |
-| Laboratório de segurança | [laboratorio.md](laboratorio.md): 9 achados ordenados por gravidade |
+| Laboratório de segurança | Aba **Laboratório** do painel e [laboratorio.md](laboratorio.md): 9 achados ordenados por gravidade |
 | Correção de vulnerabilidades com testes | `backend/tests/test_laboratorio.py` e `test_oficial.py` |
 | Limite de requisições e alerta de incidente | `app/core/limite.py`, com log `INCIDENTE` |
 

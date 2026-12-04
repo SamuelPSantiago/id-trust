@@ -6,7 +6,7 @@ from eth_account.messages import encode_defunct
 from fastapi.testclient import TestClient
 
 from app import seed
-from app.modulos.oficial import rede, servico
+from app.modulos.oficial import demonstracao, rede
 from app.modulos.oficial.registro import assinante_de, id_onchain, serializar
 from tests.cenarios import CENARIO_APROVADO, CENARIO_FORA_DO_QSA
 from tests.test_laboratorio import entrar_com_totp
@@ -37,7 +37,7 @@ def test_empresa_nao_verificada_nao_verifica(cliente: TestClient) -> None:
 
     verificacao = cliente.post("/api/oficial/verificar", json={"valor": "x.com"})
     decodificacao = cliente.post(
-        "/api/oficial/decodificar", json={"para": servico.TOKEN, "dados": "0x"}
+        "/api/oficial/decodificar", json={"para": demonstracao.TOKEN, "dados": "0x"}
     )
 
     assert verificacao.status_code == 409
@@ -124,10 +124,10 @@ def test_sem_rede_responde_pelo_registro_assinado(
 
 
 def test_decodifica_aprovacao_ilimitada_como_perigo(cliente: TestClient) -> None:
-    dados = servico.chamada("095ea7b3", servico.GOLPISTA, 2**256 - 1)
+    dados = demonstracao.chamada("095ea7b3", demonstracao.GOLPISTA, 2**256 - 1)
 
     resposta = cliente.post(
-        "/api/oficial/decodificar", json={"para": servico.TOKEN, "dados": dados}
+        "/api/oficial/decodificar", json={"para": demonstracao.TOKEN, "dados": dados}
     )
 
     corpo = resposta.json()
@@ -143,9 +143,9 @@ def test_decodifica_transacao_buscada_pelo_hash(
         rede,
         "buscar_transacao",
         lambda _h: {
-            "de": servico.GOLPISTA,
-            "para": servico.TOKEN,
-            "dados": servico.chamada("a22cb465", servico.GOLPISTA, 1),
+            "de": demonstracao.GOLPISTA,
+            "para": demonstracao.TOKEN,
+            "dados": demonstracao.chamada("a22cb465", demonstracao.GOLPISTA, 1),
         },
     )
 
@@ -158,7 +158,7 @@ def test_decodifica_transacao_buscada_pelo_hash(
 def test_entrada_malformada_e_recusada(cliente: TestClient) -> None:
     sem_destino = cliente.post("/api/oficial/decodificar", json={"dados": "0x"})
     hex_invalido = cliente.post(
-        "/api/oficial/decodificar", json={"para": servico.TOKEN, "dados": "0xzz"}
+        "/api/oficial/decodificar", json={"para": demonstracao.TOKEN, "dados": "0xzz"}
     )
     grande_demais = cliente.post("/api/oficial/verificar", json={"valor": "a" * 501})
 
