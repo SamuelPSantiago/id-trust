@@ -1,9 +1,11 @@
-// Publica o RegistroOficial e grava nele os hashes do backend/app/modulos/oficial/registro.json.
+// Publica o RegistroOficial e grava nele os canais da própria ID Trust
+// (backend/app/modulos/oficial/registro.json). Os das empresas o backend grava
+// quando cada uma cadastra o seu no painel.
 const { ethers, network } = require('hardhat');
 const registro = require('../../backend/app/modulos/oficial/registro.json');
 
 const id = (texto) => ethers.keccak256(ethers.toUtf8Bytes(texto));
-const Tipo = { Dominio: 0, Carteira: 1, Contrato: 2, Comunicado: 3 };
+const Tipo = { Dominio: 0, Carteira: 1, Contrato: 2, Comunicado: 3, Perfil: 4 };
 
 async function main() {
   const [dono] = await ethers.getSigners();
@@ -18,10 +20,13 @@ async function main() {
     [Tipo.Dominio, registro.dominios.map((d) => id(`dominio:${d}`))],
     [
       Tipo.Carteira,
-      [...Object.keys(registro.carteiras), dono.address].map((c) => id(`carteira:${c.toLowerCase()}`)),
+      [...Object.keys(registro.carteiras), dono.address].map((c) =>
+        id(`carteira:${c.toLowerCase()}`),
+      ),
     ],
     [Tipo.Contrato, Object.keys(registro.contratos).map((c) => id(`contrato:${c.toLowerCase()}`))],
     [Tipo.Comunicado, Object.keys(registro.comunicados).map((c) => id(`comunicado:${c}`))],
+    [Tipo.Perfil, registro.perfis.map((p) => id(`perfil:${p}`))],
   ];
   for (const [tipo, ids] of lotes) {
     const tx = await contrato.registrar(ids, tipo);

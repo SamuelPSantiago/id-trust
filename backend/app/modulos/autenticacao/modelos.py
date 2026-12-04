@@ -12,6 +12,7 @@ from app.core.seguranca import CampoCifrado
 class AcaoSensivel(StrEnum):
     troca_conta = "troca_conta"
     gerenciar_integracoes = "gerenciar_integracoes"
+    gerenciar_canais = "gerenciar_canais"
 
 
 class FatorAutenticacao(StrEnum):

@@ -15,15 +15,19 @@ import {
 import { Input } from '../compartilhado/ui/input';
 import { Label } from '../compartilhado/ui/label';
 import { cn } from '../compartilhado/ui/utils';
+import { PLATAFORMAS } from './plataformas';
 import { RISCO, type Risco } from './riscoOficial';
 
-// Abas "Isto é oficial?" e "Antes de assinar" da tela Validar (desafio 10).
+// Abas Link, Perfil @, Carteira, Comunicado e Antes de assinar da tela Validar (desafio 10).
+
+export type TipoVerificacao = 'link' | 'perfil' | 'carteira' | 'comunicado';
 
 interface Verificacao {
-  tipo: 'link' | 'carteira' | 'codigo' | 'desconhecido';
+  tipo: TipoVerificacao;
   oficial: boolean;
   titulo: string;
   alertas: string[];
+  empresa: { nome: string; cnpj: string | null } | null;
   onchain: { confirmado: boolean; link: string | null } | null;
 }
 
@@ -36,6 +40,43 @@ interface Decodificacao {
   motivos: string[];
   link?: string;
 }
+
+const TEXTOS: Record<
+  TipoVerificacao,
+  { titulo: string; descricao: string; rotulo: string; exemplo: string }
+> = {
+  link: {
+    titulo: 'Confira o link antes de clicar',
+    descricao:
+      'Cole o link que chegou por mensagem, e-mail ou anúncio. Dizemos de qual empresa verificada ele é, ou se imita uma.',
+    rotulo: 'Link',
+    exemplo: 'https://…',
+  },
+  perfil: {
+    titulo: 'Confira o perfil antes de negociar',
+    descricao:
+      'Escolha a rede social e cole o @ ou o link do perfil que falou com você. Perfil falso de suporte é um dos golpes mais comuns.',
+    rotulo: 'Perfil',
+    exemplo: '@empresa ou link do perfil',
+  },
+  carteira: {
+    titulo: 'Confira a carteira antes de enviar',
+    descricao:
+      'Cole o endereço inteiro da carteira de destino. Pegamos também o endereço envenenado, que só copia o começo e o fim.',
+    rotulo: 'Endereço da carteira',
+    exemplo: '0x…',
+  },
+  comunicado: {
+    titulo: 'Confira o código do comunicado',
+    descricao:
+      'Empresas verificadas colocam um código IDT-XXXX-XXXX em cada comunicado oficial. Cole o código para ver quem emitiu.',
+    rotulo: 'Código do comunicado',
+    exemplo: 'IDT-XXXX-XXXX',
+  },
+};
+
+const formatarCnpj = (cnpj: string) =>
+  cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 
 export function Selo({ ok, children }: { ok: boolean; children: ReactNode }) {
   return (
@@ -51,38 +92,57 @@ export function Selo({ ok, children }: { ok: boolean; children: ReactNode }) {
   );
 }
 
-export function VerificacaoOficial() {
+export function VerificacaoOficial({ tipo }: { tipo: TipoVerificacao }) {
   const [valor, setValor] = useState('');
+  const [plataforma, setPlataforma] = useState('instagram');
   const verificar = useMutation({
-    mutationFn: (v: string) => api.post<Verificacao>('/oficial/verificar', { valor: v }),
+    mutationFn: (corpo: object) => api.post<Verificacao>('/oficial/verificar', corpo),
   });
   const r = verificar.data;
+  const texto = TEXTOS[tipo];
 
   function enviar(e: FormEvent) {
     e.preventDefault();
-    if (valor.trim()) verificar.mutate(valor.trim());
+    if (!valor.trim()) return;
+    verificar.mutate({ tipo, valor: valor.trim(), ...(tipo === 'perfil' && { plataforma }) });
   }
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Confira se é oficial antes de clicar ou pagar</CardTitle>
-        <CardDescription>
-          Cole o link, o código do comunicado (IDT-XXXX-XXXX) ou o endereço da carteira que você
-          recebeu. A resposta sai do registro assinado e da blockchain.
-        </CardDescription>
+        <CardTitle className="text-lg">{texto.titulo}</CardTitle>
+        <CardDescription>{texto.descricao}</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-5">
         <form onSubmit={enviar} className="flex gap-2 max-sm:flex-col">
+          {tipo === 'perfil' && (
+            <>
+              <Label htmlFor="plataforma-oficial" className="sr-only">
+                Rede social
+              </Label>
+              <select
+                id="plataforma-oficial"
+                value={plataforma}
+                onChange={(e) => setPlataforma(e.target.value)}
+                className="border-input bg-background h-11 rounded-md border px-3 text-sm"
+              >
+                {PLATAFORMAS.map((p) => (
+                  <option key={p.valor} value={p.valor}>
+                    {p.rotulo}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           <Label htmlFor="valor-oficial" className="sr-only">
-            Link, código ou carteira
+            {texto.rotulo}
           </Label>
           <Input
             id="valor-oficial"
             value={valor}
             maxLength={500}
             onChange={(e) => setValor(e.target.value)}
-            placeholder="https://… · IDT-XXXX-XXXX · 0x…"
+            placeholder={texto.exemplo}
             className="h-11"
           />
           <Button type="submit" className="h-11" disabled={verificar.isPending}>
@@ -96,6 +156,13 @@ export function VerificacaoOficial() {
               <Selo ok={r.oficial}>{r.oficial ? 'Oficial' : 'Não reconhecido'}</Selo>
               <span className="text-[15px]">{r.titulo}</span>
             </div>
+            {r.empresa && (
+              <p className="text-muted-foreground text-sm">
+                {r.empresa.nome}
+                {r.empresa.cnpj &&
+                  ` · CNPJ ${formatarCnpj(r.empresa.cnpj)} verificado pela ID Trust`}
+              </p>
+            )}
             {r.alertas.length > 0 && (
               <ul className="text-muted-foreground list-disc pl-5 text-sm">
                 {r.alertas.map((a) => (
@@ -117,8 +184,8 @@ export function VerificacaoOficial() {
             )}
             <LinaDica>
               {r.oficial
-                ? 'Pode seguir: isso é nosso, conferido no registro assinado.'
-                : 'Pare aqui. Não reconheço isso como nosso: não clique, não pague e não passe códigos. Fale com a gente só pelo idtrust.com.br.'}
+                ? `Pode seguir: é de ${r.empresa?.nome ?? 'uma empresa verificada'}, conferido no registro assinado.`
+                : 'Pare aqui. Isso não é de nenhuma empresa verificada: não clique, não pague e não passe códigos. Procure a empresa por um canal que você já conhece.'}
             </LinaDica>
           </div>
         )}
