@@ -26,7 +26,6 @@ pessoa confere.
 | Classificação de risco com a Lina | baixo / atenção / perigo, com motivo e resumo em português |
 | Casos legítimos e maliciosos, com falsos positivos | Aba **Laboratório** do painel (`/painel/laboratorio`) e `GET /api/oficial/avaliacao`: 18 casos, 0 falsos positivos e 0 falsos negativos |
 | Protocolo de resposta em 30 minutos | [protocolo-30-minutos.md](protocolo-30-minutos.md) |
-| Laboratório de segurança | Aba **Laboratório** do painel e [laboratorio.md](laboratorio.md): 9 achados ordenados por gravidade |
 | Correção de vulnerabilidades com testes | `backend/tests/test_laboratorio.py` e `test_oficial.py` |
 | Limite de requisições e alerta de incidente | `app/core/limite.py`, com log `INCIDENTE` |
 

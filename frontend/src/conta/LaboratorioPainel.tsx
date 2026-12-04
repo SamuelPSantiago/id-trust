@@ -14,7 +14,7 @@ import { cn } from '../compartilhado/ui/utils';
 import { RISCO, type Risco } from './riscoOficial';
 import { Selo } from './VerificacaoOficial';
 
-// Área de demonstração do desafio 10: casos de teste ao vivo e o laboratório de segurança.
+// Área de demonstração do desafio 10: casos legítimos e de golpe rodando ao vivo.
 // Fica separada do Validar para os dados de teste não se misturarem com o uso real.
 
 interface Caso {
@@ -40,64 +40,6 @@ interface Registro {
   contrato: string | null;
 }
 
-// Espelha docs/desafio-10/laboratorio.md.
-const FALHAS: { gravidade: string; falha: string; situacao: string; corrigida: boolean }[] = [
-  {
-    gravidade: 'Alta',
-    falha: 'Ocupar o CNPJ de outra empresa sem login',
-    situacao: 'Limite por IP',
-    corrigida: false,
-  },
-  {
-    gravidade: 'Alta',
-    falha: 'Chave de API legível no painel sem reautenticação',
-    situacao: 'Correção proposta',
-    corrigida: false,
-  },
-  {
-    gravidade: 'Média',
-    falha: 'Logout não invalida o cookie de sessão',
-    situacao: 'Correção proposta',
-    corrigida: false,
-  },
-  {
-    gravidade: 'Média',
-    falha: 'Reenvio ilimitado do código de confirmação',
-    situacao: 'Corrigida + teste',
-    corrigida: true,
-  },
-  {
-    gravidade: 'Média',
-    falha: 'Empresa não verificada consultava contas de fornecedores',
-    situacao: 'Corrigida + teste',
-    corrigida: true,
-  },
-  {
-    gravidade: 'Média',
-    falha: 'Segredo de exemplo aceito em produção',
-    situacao: 'Corrigida + teste',
-    corrigida: true,
-  },
-  {
-    gravidade: 'Baixa',
-    falha: 'Força bruta e bloqueio do login de terceiros',
-    situacao: 'Corrigida + teste',
-    corrigida: true,
-  },
-  {
-    gravidade: 'Baixa',
-    falha: 'Semente TOTP da demo fixa e sem cabeçalhos anti-clickjacking',
-    situacao: 'Documentada',
-    corrigida: false,
-  },
-  {
-    gravidade: '—',
-    falha: 'Sem limite de requisições (negação de serviço)',
-    situacao: 'Corrigida + teste',
-    corrigida: true,
-  },
-];
-
 const pct = (n: number, d: number) => `${Math.round((100 * n) / Math.max(d, 1))}%`;
 const abreviar = (e: string) => `${e.slice(0, 8)}…${e.slice(-6)}`;
 
@@ -121,13 +63,44 @@ function Obtido({ resultado }: { resultado: Caso['resultado'] }) {
   return <Selo ok={!!resultado.oficial}>{resultado.oficial ? 'Oficial' : 'Não reconhecido'}</Selo>;
 }
 
+function Bloco({ className }: { className: string }) {
+  return <div className={cn('bg-muted animate-pulse rounded-md', className)} />;
+}
+
+// Mesmo formato do conteúdo final: o placar e a tabela não "pulam" ao carregar.
+function Carregando() {
+  return (
+    <Card aria-busy="true" aria-label="Rodando os casos">
+      <CardHeader>
+        <CardTitle className="text-lg">Casos legítimos e de golpe, rodados agora</CardTitle>
+        <CardDescription>Rodando cada caso pelas regras do Validar…</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-6">
+        <div className="grid gap-4 sm:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid gap-2">
+              <Bloco className="h-9 w-20" />
+              <Bloco className="h-4 w-40" />
+            </div>
+          ))}
+        </div>
+        <div className="grid gap-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <Bloco key={i} className="h-6 w-full" />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function CasosAoVivo({ avaliacao }: { avaliacao: Avaliacao }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle className="text-lg">Casos legítimos e de golpe, rodados agora</CardTitle>
         <CardDescription>
-          As mesmas regras das abas "Isto é oficial?" e "Antes de assinar" do Validar.
+          As mesmas regras das abas do Validar, aplicadas a exemplos conhecidos.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6">
@@ -188,43 +161,6 @@ function CasosAoVivo({ avaliacao }: { avaliacao: Avaliacao }) {
   );
 }
 
-function LaboratorioSeguranca() {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Laboratório de segurança</CardTitle>
-        <CardDescription>
-          Falhas encontradas na nossa própria cópia do sistema, por gravidade. Cada correção tem um
-          teste automatizado que repete o ataque. Relatório completo em
-          docs/desafio-10/laboratorio.md.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-muted-foreground border-b text-xs">
-            <tr>
-              <th className="py-2 pr-4 font-normal">Gravidade</th>
-              <th className="py-2 pr-4 font-normal">Falha</th>
-              <th className="py-2 font-normal">Situação</th>
-            </tr>
-          </thead>
-          <tbody>
-            {FALHAS.map((f) => (
-              <tr key={f.falha} className="border-b last:border-0">
-                <td className="py-2.5 pr-4">{f.gravidade}</td>
-                <td className="py-2.5 pr-4">{f.falha}</td>
-                <td className={cn('py-2.5', f.corrigida ? 'text-sucesso' : 'text-aviso')}>
-                  {f.situacao}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </CardContent>
-    </Card>
-  );
-}
-
 export function LaboratorioPainel() {
   const avaliacao = useQuery({
     queryKey: ['oficial', 'avaliacao'],
@@ -239,12 +175,12 @@ export function LaboratorioPainel() {
     <div className="grid grid-cols-1 gap-6">
       <TituloPagina titulo="Laboratório" />
       <LinaDica>
-        Aqui fica a demonstração: casos de golpe e legítimos rodando ao vivo, e as falhas que
-        encontramos e fechamos no nosso próprio sistema.
+        Aqui fica a demonstração: casos de golpe e legítimos passando pelas mesmas regras que você
+        usa no Validar.
       </LinaDica>
+      {avaliacao.isPending && <Carregando />}
       {avaliacao.isError && <MensagemErro erro={avaliacao.error} />}
       {avaliacao.data && <CasosAoVivo avaliacao={avaliacao.data} />}
-      <LaboratorioSeguranca />
       {registro.data && (
         <p className="text-muted-foreground text-xs leading-relaxed break-all">
           Registro de canais oficiais assinado pela carteira {abreviar(registro.data.assinante)}{' '}
