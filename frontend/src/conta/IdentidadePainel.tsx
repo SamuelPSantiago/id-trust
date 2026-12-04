@@ -25,7 +25,7 @@ export function IdentidadePainel() {
   // 4. Render
   return (
     <div className="grid gap-12">
-      <TituloPagina numero="02" titulo="Identidade" />
+      <TituloPagina titulo="Identidade" />
       <CartaoIdentidade cadastro={cadastro} ativadaEm={verificacoes.data?.ativada_em} />
       <div className="grid gap-12 lg:grid-cols-[3fr_2fr]">
         <Card>
