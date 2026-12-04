@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from app.core.banco import SessaoBanco
 from app.core.erros import NaoEncontrado
+from app.core.limite import limitar
 from app.core.seguranca import (
     CHAVE_CADASTRO,
     PapelSessao,
@@ -14,6 +15,7 @@ from app.core.seguranca import (
     marcar_cadastro_em_andamento,
     obter_cadastro_em_andamento,
 )
+from app.modulos.autenticacao.servico import obter_representante_da_sessao
 from app.modulos.canal.servico import ResultadoCodigo
 from app.modulos.conta.esquemas import ContaEntrada
 from app.modulos.identidade import servico
@@ -51,7 +53,12 @@ def obter_cadastro_marcado(request: Request) -> UUID:
     return obter_cadastro_em_andamento(request)
 
 
-@router.post("", response_model=CadastroIdentidadeSaida, status_code=201)
+@router.post(
+    "",
+    response_model=CadastroIdentidadeSaida,
+    status_code=201,
+    dependencies=[Depends(limitar(10, 60))],
+)
 def iniciar_identidade(
     dados: IdentidadeEntrada,
     request: Request,
@@ -69,16 +76,28 @@ RepresentanteLogado = Annotated[
 ]
 
 
+def exigir_identidade_ativa(
+    sessao: SessaoBanco, usuario: RepresentanteLogado
+) -> UsuarioSessao:
+    # Sessão abre antes do QSA: sem isto, quem foi reprovado consultava contas alheias.
+    representante = obter_representante_da_sessao(sessao, usuario.usuario_id)
+    integracao.obter_identidade_ativa(sessao, representante.identidade_id)
+    return usuario
+
+
+ConsultanteAtivo = Annotated[UsuarioSessao, Depends(exigir_identidade_ativa)]
+
+
 @router.post("/validacao-lote", response_model=list[LinhaLoteSaida])
 def validar_lote(
-    dados: LoteEntrada, sessao: SessaoBanco, _usuario: RepresentanteLogado
+    dados: LoteEntrada, sessao: SessaoBanco, _usuario: ConsultanteAtivo
 ) -> list[LinhaLoteSaida]:
     return servico.validar_lote(sessao, dados.linhas)
 
 
 @router.post("/validacao-boleto", response_model=ValidacaoBoletoSaida)
 def validar_boleto(
-    dados: BoletoEntrada, sessao: SessaoBanco, _usuario: RepresentanteLogado
+    dados: BoletoEntrada, sessao: SessaoBanco, _usuario: ConsultanteAtivo
 ) -> dict[str, Any]:
     return integracao.validar_boleto(
         sessao,
@@ -92,7 +111,7 @@ def validar_boleto(
 
 @router.post("/validacao-conta", response_model=ValidacaoContaSaida)
 def validar_conta(
-    dados: ContaFornecedorEntrada, sessao: SessaoBanco, _usuario: RepresentanteLogado
+    dados: ContaFornecedorEntrada, sessao: SessaoBanco, _usuario: ConsultanteAtivo
 ) -> dict[str, Any]:
     return integracao.validar_conta(sessao, None, dados.cnpj_fornecedor, dados.conta)
 

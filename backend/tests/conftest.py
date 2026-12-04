@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session  # noqa: E402
 from alembic import command  # noqa: E402
 from app import seed  # noqa: E402
 from app.core.banco import SessaoLocal, engine  # noqa: E402
+from app.core.limite import janelas  # noqa: E402
 from app.main import app  # noqa: E402
 from app.modulos.canal.modelos import MensagemCaixaSaida  # noqa: E402
 from tests.cenarios import Cenario  # noqa: E402
@@ -117,3 +118,10 @@ def cadastrar_e_confirmar(
         return confirmacao.json()
 
     return cadastrar
+
+
+@pytest.fixture(autouse=True)
+def limite_zerado() -> Iterator[None]:
+    janelas.clear()
+    yield
+    janelas.clear()

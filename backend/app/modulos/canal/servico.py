@@ -6,15 +6,26 @@ from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import obter_configuracao
+from app.core.erros import ErroDominio
 from app.modulos.canal.modelos import ConfirmacaoCanal, MensagemCaixaSaida
 
 CODIGO_TTL = timedelta(minutes=10)
 MAX_TENTATIVAS = 5
 FINALIDADE_CONFIRMAR_CANAL = "confirmar_canal"
+# Envio inicial + 2 reenvios por janela: sem isso, cada reenvio dava 5 chutes novos.
+MAX_ENVIOS_POR_JANELA = 3
+
+
+class ReenviosEsgotados(ErroDominio):
+    status_http = 429
+    codigo = "reenvios_esgotados"
+
+    def __init__(self) -> None:
+        super().__init__("Muitos códigos pedidos. Espere 10 minutos e tente de novo.")
 
 
 class ResultadoCodigo(StrEnum):
@@ -41,6 +52,17 @@ def enviar_codigo(
     sessao: Session, identidade_id: UUID, destino: str, finalidade: str
 ) -> None:
     agora = datetime.now(UTC)
+    enviados = sessao.scalar(
+        select(func.count())
+        .select_from(ConfirmacaoCanal)
+        .where(
+            ConfirmacaoCanal.identidade_id == identidade_id,
+            ConfirmacaoCanal.finalidade == finalidade,
+            ConfirmacaoCanal.criada_em > agora - CODIGO_TTL,
+        )
+    )
+    if (enviados or 0) >= MAX_ENVIOS_POR_JANELA:
+        raise ReenviosEsgotados()
     sessao.execute(
         update(ConfirmacaoCanal)
         .where(
