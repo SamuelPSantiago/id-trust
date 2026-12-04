@@ -1,6 +1,6 @@
-"""Laboratório de segurança (desafio 10): cada teste prova que uma falha fechou.
+"""Laboratório de segurança (desafio 10).
 
-Numeração igual à de docs/desafio-10/laboratorio.md.
+Cada teste repete um ataque contra a nossa própria cópia e prova que a porta fechou.
 """
 
 import pyotp
