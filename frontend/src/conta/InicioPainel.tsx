@@ -23,7 +23,7 @@ export function InicioPainel() {
   // 4. Render
   return (
     <div className="grid gap-12">
-      <TituloPagina numero="01" titulo="Início" />
+      <TituloPagina titulo="Início" />
       <LinaDica>
         Por aqui você acompanha a identidade da empresa e leva a verificação para os seus sistemas.
       </LinaDica>

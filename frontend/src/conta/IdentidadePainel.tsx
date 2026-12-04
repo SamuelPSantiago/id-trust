@@ -26,7 +26,7 @@ export function IdentidadePainel() {
   // 4. Render
   return (
     <div className="grid gap-12">
-      <TituloPagina numero="02" titulo="Identidade" />
+      <TituloPagina titulo="Identidade" />
       <LinaDica>
         Aqui fica o que foi conferido na empresa. Mostre este selo a quem precisa confiar em você.
       </LinaDica>
