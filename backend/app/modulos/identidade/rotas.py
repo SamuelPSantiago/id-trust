@@ -159,11 +159,13 @@ def verificar_prova_de_vida(
     cadastro_id: CadastroDesteNavegador,
     prova_de_vida: Annotated[ProvaDeVida, Depends(obter_prova_de_vida)],
 ) -> VerificacoesSaida:
-    identidade = servico.verificar_prova_de_vida(
+    identidade, url = servico.verificar_prova_de_vida(
         sessao, identidade_id, cadastro_id, prova_de_vida
     )
     ultimas = servico.ultimas_verificacoes(sessao, identidade.id)
-    return VerificacoesSaida.de_identidade(identidade, ultimas)
+    saida = VerificacoesSaida.de_identidade(identidade, ultimas)
+    saida.url_prova_de_vida = url
+    return saida
 
 
 @router.post("/{identidade_id}/conta-inicial", response_model=VerificacoesSaida)
