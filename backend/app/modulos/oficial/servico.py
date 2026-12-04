@@ -1,26 +1,36 @@
-"""Verificador "isto é oficial?" e decodificador de transações antes da assinatura."""
+"""Verificador de canais oficiais e decodificador de transações antes da assinatura.
+
+As funções recebem o registro já conferido (registro_confiavel): uma leitura do
+banco por requisição, e a assinatura checada antes de responder.
+"""
 
 import ipaddress
-import re
 from decimal import Decimal
 from urllib.parse import urlsplit
 
 from app.modulos.oficial import rede
-from app.modulos.oficial.registro import id_onchain, registro_confiavel
+from app.modulos.oficial.canais import (
+    ENCURTADORES,
+    RE_CARTEIRA,
+    RE_CODIGO,
+    CanalInvalido,
+    normalizar_codigo,
+    normalizar_perfil,
+)
+from app.modulos.oficial.registro import id_onchain
 
-RE_CARTEIRA = re.compile(r"^0x[0-9a-fA-F]{40}$")
-RE_CODIGO = re.compile(r"^IDT-[0-9A-Z]{4}-[0-9A-Z]{4}$")
-RE_HASH_TX = re.compile(r"^0x[0-9a-fA-F]{64}$")
-ENCURTADORES = {
-    "bit.ly",
-    "tinyurl.com",
-    "cutt.ly",
-    "encurtador.com.br",
-    "t.co",
-    "is.gd",
-}
 RISCOS = ["baixo", "atencao", "perigo"]
 ILIMITADO = 2**255
+NOME_PLATAFORMA = {
+    "instagram": "Instagram",
+    "x": "X",
+    "linkedin": "LinkedIn",
+    "tiktok": "TikTok",
+    "facebook": "Facebook",
+    "youtube": "YouTube",
+}
+# Marcas curtas casariam com muita coisa ("abc" em "abcdario.com"): ficam de fora.
+MARCA_MINIMA = 4
 
 
 # --- Verificador ---------------------------------------------------------------
@@ -52,18 +62,23 @@ def imita_carteira(endereco: str, registro: dict) -> str | None:
 
 def confirmar_onchain(resultado: dict, tipo: str, valor: str) -> dict:
     try:
-        ativo = rede.consultar_registro(id_onchain(tipo, valor))
+        situacao = rede.consultar_registro(id_onchain(tipo, valor))
     except rede.RedeIndisponivel:
         resultado["alertas"].append(
             "Não consegui consultar a blockchain agora; "
             "resposta pelo registro assinado."
         )
         return resultado
-    if ativo is None:
+    # "ausente": recém-cadastrado, a transação ainda está na fila da rede.
+    if situacao in (None, "ausente"):
         return resultado
-    resultado["onchain"] = {"confirmado": ativo, "link": rede.link_contrato()}
-    if not ativo:
+    resultado["onchain"] = {
+        "confirmado": situacao == "ativo",
+        "link": rede.link_contrato(),
+    }
+    if situacao == "revogado":
         resultado["oficial"] = False
+        resultado["empresa"] = None
         resultado["titulo"] = "Revogado: não é mais um canal oficial"
         resultado["alertas"].append(
             "Este canal foi revogado no registro da blockchain. Não use."
@@ -71,22 +86,36 @@ def confirmar_onchain(resultado: dict, tipo: str, valor: str) -> dict:
     return resultado
 
 
-def novo_resultado(tipo: str, oficial: bool, titulo: str, alertas: list[str]) -> dict:
+def novo_resultado(
+    tipo: str,
+    oficial: bool,
+    titulo: str,
+    alertas: list[str],
+    empresa: dict | None = None,
+) -> dict:
     return {
         "tipo": tipo,
         "oficial": oficial,
         "titulo": titulo,
         "alertas": alertas,
+        "empresa": empresa,
         "onchain": None,
     }
 
 
+def empresa_de(dono: dict) -> dict:
+    return {"nome": dono["empresa"], "cnpj": dono["cnpj"]}
+
+
 def verificar_link(valor: str, registro: dict) -> dict:
+    valor = valor.strip()
     esquema = valor.split("://", 1)[0].lower() if "://" in valor else None
     try:
         partes = urlsplit(valor if esquema else "https://" + valor)
         host = (partes.hostname or "").rstrip(".")
     except ValueError:
+        host = ""
+    if "." not in host:
         return novo_resultado(
             "link", False, "Link inválido", ["Não consegui ler o link."]
         )
@@ -105,35 +134,91 @@ def verificar_link(valor: str, registro: dict) -> dict:
     except ValueError:
         pass
     if host in ENCURTADORES:
-        alertas.append("É um encurtador: esconde o destino. Nunca usamos encurtador.")
+        alertas.append("É um encurtador: esconde o destino. Empresa séria não usa.")
 
     dominio = next(
         (d for d in registro["dominios"] if host == d or host.endswith("." + d)), None
     )
     if dominio and not alertas:
+        dono = registro["dominios"][dominio]
         if esquema == "http":
-            alertas.append("Nossos links sempre começam com https://.")
+            alertas.append("Sites oficiais sempre começam com https://.")
             return novo_resultado("link", False, "Link não reconhecido", alertas)
-        resultado = novo_resultado("link", True, f"Link oficial ({dominio})", [])
+        resultado = novo_resultado(
+            "link",
+            True,
+            f"Site oficial de {dono['empresa']} ({dominio})",
+            [],
+            empresa_de(dono),
+        )
         return confirmar_onchain(resultado, "dominio", dominio)
 
     rotulos = host.split(".")
-    for oficial in registro["dominios"]:
+    for oficial, dono in registro["dominios"].items():
         marca = oficial.split(".")[0]
+        if len(marca) < MARCA_MINIMA:
+            continue
         if marca in host.replace("-", "").replace(".", ""):
             alertas.append(
-                f"Usa o nome “{marca}” num domínio que não é o nosso ({oficial})."
+                f"Usa o nome “{marca}” num domínio que não é o de "
+                f"{dono['empresa']} ({oficial})."
             )
         elif any(0 < distancia(r, marca) <= 2 for r in rotulos):
             alertas.append(f"Parece {oficial}, mas tem letras trocadas.")
     return novo_resultado("link", False, "Link não reconhecido", alertas)
 
 
-def verificar_carteira(endereco: str, registro: dict) -> dict:
-    endereco = endereco.lower()
-    if endereco in registro["carteiras"]:
+def verificar_perfil(plataforma: str | None, valor: str, registro: dict) -> dict:
+    try:
+        plataforma, perfil = normalizar_perfil(plataforma, valor)
+    except CanalInvalido as erro:
+        return novo_resultado("perfil", False, "Perfil inválido", [erro.mensagem])
+    rede_social = NOME_PLATAFORMA[plataforma]
+    chave = f"{plataforma}:{perfil}"
+    if dono := registro["perfis"].get(chave):
         resultado = novo_resultado(
-            "carteira", True, registro["carteiras"][endereco], []
+            "perfil",
+            True,
+            f"Perfil oficial de {dono['empresa']} no {rede_social}",
+            [],
+            empresa_de(dono),
+        )
+        return confirmar_onchain(resultado, "perfil", chave)
+
+    alertas = []
+    for oficial, dono in registro["perfis"].items():
+        rede_oficial, nome = oficial.split(":", 1)
+        if len(nome) < MARCA_MINIMA:
+            continue
+        if nome in perfil.replace("_", "").replace(".", "").replace("-", ""):
+            alertas.append(
+                f"Usa o nome @{nome}, mas o perfil oficial de {dono['empresa']} "
+                f"é @{nome} no {NOME_PLATAFORMA[rede_oficial]}."
+            )
+        elif rede_oficial == plataforma and 0 < distancia(perfil, nome) <= 2:
+            alertas.append(
+                f"Parece @{nome}, de {dono['empresa']}, mas tem letras trocadas."
+            )
+    alertas.append(
+        "Nenhuma empresa verificada cadastrou este perfil. "
+        "Não negocie nem pague por ele."
+    )
+    return novo_resultado("perfil", False, "Perfil não reconhecido", alertas)
+
+
+def verificar_carteira(valor: str, registro: dict) -> dict:
+    endereco = valor.strip().lower()
+    if not RE_CARTEIRA.match(endereco):
+        return novo_resultado(
+            "carteira",
+            False,
+            "Endereço inválido",
+            ["Endereço de carteira tem 0x seguido de 40 dígitos."],
+        )
+    if dono := registro["carteiras"].get(endereco):
+        titulo = dono.get("rotulo") or "Carteira oficial"
+        resultado = novo_resultado(
+            "carteira", True, f"{titulo} · {dono['empresa']}", [], empresa_de(dono)
         )
         return confirmar_onchain(resultado, "carteira", endereco)
     if endereco in registro["contratos"]:
@@ -150,32 +235,33 @@ def verificar_carteira(endereco: str, registro: dict) -> dict:
     return novo_resultado("carteira", False, "Carteira não reconhecida", alertas)
 
 
-def verificar_codigo(codigo: str, registro: dict) -> dict:
-    if codigo in registro["comunicados"]:
-        resultado = novo_resultado("codigo", True, registro["comunicados"][codigo], [])
+def verificar_comunicado(valor: str, registro: dict) -> dict:
+    codigo = normalizar_codigo(valor)
+    if dono := registro["comunicados"].get(codigo):
+        resultado = novo_resultado(
+            "comunicado",
+            True,
+            f"Comunicado de {dono['empresa']}: {dono['titulo']}",
+            [],
+            empresa_de(dono),
+        )
         return confirmar_onchain(resultado, "comunicado", codigo)
-    alertas = ["Não emitimos nenhum comunicado com esse código."]
+    alertas = ["Nenhuma empresa verificada emitiu um comunicado com esse código."]
     if not RE_CODIGO.match(codigo):
-        alertas.append("Nossos códigos têm o formato IDT-XXXX-XXXX.")
-    return novo_resultado("codigo", False, "Comunicado não reconhecido", alertas)
+        alertas.append("Os códigos têm o formato IDT-XXXX-XXXX.")
+    return novo_resultado("comunicado", False, "Comunicado não reconhecido", alertas)
 
 
-def verificar(valor: str) -> dict:
-    valor = valor.strip()
-    registro = registro_confiavel()
-    if RE_CARTEIRA.match(valor):
+def verificar(
+    registro: dict, tipo: str, valor: str, plataforma: str | None = None
+) -> dict:
+    if tipo == "perfil":
+        return verificar_perfil(plataforma, valor, registro)
+    if tipo == "carteira":
         return verificar_carteira(valor, registro)
-    codigo = valor.upper().replace(" ", "")
-    if codigo.startswith("IDT-"):
-        return verificar_codigo(codigo, registro)
-    if "." in valor:
-        return verificar_link(valor, registro)
-    return novo_resultado(
-        "desconhecido",
-        False,
-        "Não reconheci o que foi colado",
-        ["Cole um link, um código IDT-XXXX-XXXX ou um endereço de carteira 0x…"],
-    )
+    if tipo == "comunicado":
+        return verificar_comunicado(valor, registro)
+    return verificar_link(valor, registro)
 
 
 # --- Decodificador -------------------------------------------------------------
@@ -194,8 +280,9 @@ FUNCOES = {
 
 
 def nome_endereco(endereco: str, registro: dict) -> str:
-    if endereco in registro["carteiras"]:
-        return f"{registro['carteiras'][endereco]} ({abreviar(endereco)})"
+    if dono := registro["carteiras"].get(endereco):
+        nome = dono.get("rotulo") or f"carteira oficial de {dono['empresa']}"
+        return f"{nome} ({abreviar(endereco)})"
     if endereco in registro["contratos"]:
         return f"{registro['contratos'][endereco]['nome']} ({abreviar(endereco)})"
     # Mais dígitos que o abreviado: o envenenamento copia justamente começo e fim.
@@ -225,8 +312,7 @@ def ler_parametros(corpo: str, tipos: list[str]) -> list | None:
     return valores
 
 
-def decodificar(para: str, dados: str) -> dict:
-    registro = registro_confiavel()
+def decodificar(registro: dict, para: str, dados: str) -> dict:
     para = para.lower()
     token = registro["contratos"].get(para)
     contrato_oficial = token is not None or para in registro["carteiras"]
@@ -335,10 +421,10 @@ def analisar(
     )
 
 
-def decodificar_hash(hash_tx: str) -> dict | None:
+def decodificar_hash(registro: dict, hash_tx: str) -> dict | None:
     tx = rede.buscar_transacao(hash_tx)
     if tx is None or not tx["para"]:
         return None
-    resultado = decodificar(tx["para"], tx["dados"] or "0x")
+    resultado = decodificar(registro, tx["para"], tx["dados"] or "0x")
     resultado["link"] = f"{rede.EXPLORADOR}/tx/{hash_tx}"
     return resultado

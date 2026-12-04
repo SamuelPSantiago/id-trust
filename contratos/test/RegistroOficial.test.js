@@ -4,7 +4,8 @@ const { ethers } = require('hardhat');
 const id = (texto) => ethers.keccak256(ethers.toUtf8Bytes(texto));
 const DOMINIO = id('dominio:idtrust.com.br');
 const COMUNICADO = id('comunicado:IDT-7Q4K-2M9P');
-const Tipo = { Dominio: 0, Carteira: 1, Contrato: 2, Comunicado: 3 };
+const PERFIL = id('perfil:instagram:idtrust');
+const Tipo = { Dominio: 0, Carteira: 1, Contrato: 2, Comunicado: 3, Perfil: 4 };
 
 describe('RegistroOficial', () => {
   let registro, dono, golpista;
@@ -49,8 +50,20 @@ describe('RegistroOficial', () => {
     expect(ativo).to.equal(false);
   });
 
+  it('perfil de rede social é registrado e pode voltar depois de revogado', async () => {
+    await registro.registrar([PERFIL], Tipo.Perfil);
+    await registro.revogar(PERFIL);
+    await registro.registrar([PERFIL], Tipo.Perfil);
+    const [ativo, tipo] = await registro.consultar(PERFIL);
+    expect(ativo).to.equal(true);
+    expect(tipo).to.equal(Tipo.Perfil);
+  });
+
   it('não revoga o que nunca foi registrado', async () => {
-    await expect(registro.revogar(DOMINIO)).to.be.revertedWithCustomError(registro, 'NaoRegistrado');
+    await expect(registro.revogar(DOMINIO)).to.be.revertedWithCustomError(
+      registro,
+      'NaoRegistrado',
+    );
   });
 
   it('só o dono transfere a posse, e nunca para o endereço zero', async () => {
