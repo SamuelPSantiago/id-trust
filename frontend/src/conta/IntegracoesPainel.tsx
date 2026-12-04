@@ -1,5 +1,4 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { LinaDica } from '../compartilhado/Lina';
 import { TituloPagina } from '../compartilhado/TituloPagina';
 import { IconeLinkExterno } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
@@ -90,10 +89,6 @@ export function IntegracoesPainel() {
   return (
     <div className="grid gap-12">
       <TituloPagina titulo="Integrações" />
-      <LinaDica>
-        Leve a verificação para os seus sistemas. Gerar chaves ou conectar webhooks pede uma nova
-        confirmação de acesso.
-      </LinaDica>
       {pendente && (
         <Reautenticacao
           acao="gerenciar_integracoes"
