@@ -44,7 +44,7 @@ export function TelaCheia({
             Portal da empresa
           </p>
           <h1
-            className="glina-subir mt-5 text-[clamp(32px,3vw,40px)] leading-[1.15] font-normal tracking-[-0.028em] text-balance"
+            className="glina-subir mt-3 text-[clamp(24px,2.2vw,30px)] leading-[1.15] font-normal tracking-[-0.028em] text-balance"
             style={escalonar(2)}
           >
             {titulo}
