@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 from app.core.erros import ErroDominio, NaoEncontrado
 from app.core.limite import limitar
 from app.modulos.identidade.rotas import ConsultanteAtivo
-from app.modulos.oficial import rede, servico
+from app.modulos.oficial import demonstracao, rede, servico
 from app.modulos.oficial.registro import registro_assinado
 
 # Quem checa também é checado: verificar e decodificar exigem identidade ativa.
@@ -63,4 +63,4 @@ def decodificar(
 
 @router.get("/avaliacao")
 def avaliar(_usuario: ConsultanteAtivo) -> dict[str, Any]:
-    return servico.avaliar()
+    return demonstracao.avaliar()
