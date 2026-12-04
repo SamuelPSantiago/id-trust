@@ -102,7 +102,7 @@ export function IntegracoesPainel() {
       ) : !integracoes.data ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : (
-        <div className="grid gap-x-12 gap-y-4 lg:grid-cols-3">
+        <div className="grid gap-4">
           <CartaoApi
             chave={integracoes.data.chave_api}
             ocupado={!!pendente || gerarChave.isPending || revogarChave.isPending}
