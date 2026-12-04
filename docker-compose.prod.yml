@@ -34,6 +34,10 @@ services:
       ELEVACAO_TTL_SEGUNDOS: ${ELEVACAO_TTL_SEGUNDOS:-300}
       CODIGO_LIVRE_DEMO: ${CODIGO_LIVRE_DEMO:-false}
       SEED_CENARIOS: ${SEED_CENARIOS:-false}
+      # Desafio 10: carteira oficial (assina o registro) e contrato RegistroOficial na Sepolia.
+      CHAVE_PRIVADA_SEPOLIA: ${CHAVE_PRIVADA_SEPOLIA:-}
+      REGISTRO_CONTRATO: ${REGISTRO_CONTRATO:-}
+      SEPOLIA_RPC_URL: ${SEPOLIA_RPC_URL:-https://ethereum-sepolia-rpc.publicnode.com}
     depends_on:
       idtrust-db:
         condition: service_healthy

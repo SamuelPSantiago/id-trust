@@ -1,5 +1,9 @@
 # Id Trust
 
+> **Hacklab Glina · Desafio 10:** verificador "isto é oficial?", decodificador de transações,
+> contrato `RegistroOficial` na Sepolia e laboratório de segurança. Veja
+> [docs/desafio-10](docs/desafio-10/README.md).
+
 ## Backend
 
 ### Pré-requisitos

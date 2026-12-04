@@ -22,6 +22,21 @@ class Configuracao(BaseSettings):
     didit_api_key: str = ""
     didit_workflow_id: str = ""
     didit_callback_url: str = "http://localhost:5173/cadastro"
+    # Carteira oficial: assina o registro e é dona do contrato RegistroOficial.
+    chave_privada_sepolia: str = ""
+    registro_contrato: str = ""
+    sepolia_rpc_url: str = "https://ethereum-sepolia-rpc.publicnode.com"
+
+    @field_validator("secret_key")
+    @classmethod
+    def validar_secret_key(cls, valor: str) -> str:
+        # Com a chave do exemplo, qualquer um forja o cookie de sessão.
+        if len(valor) < 32 or valor == "troque-por-um-valor-aleatorio":
+            raise ValueError(
+                "SECRET_KEY fraca: use 32+ caracteres aleatórios "
+                '(python -c "import secrets; print(secrets.token_urlsafe(48))")'
+            )
+        return valor
 
     @field_validator("chave_criptografia")
     @classmethod
