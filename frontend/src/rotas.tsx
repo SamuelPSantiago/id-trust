@@ -10,6 +10,7 @@ import { LayoutPainel } from './conta/LayoutPainel';
 import { ValidarPainel } from './conta/ValidarPainel';
 import { CanaisPainel } from './conta/CanaisPainel';
 import { LaboratorioPainel } from './conta/LaboratorioPainel';
+import { RoteiroPainel } from './conta/RoteiroPainel';
 
 // Uma conta só: a identidade do CNPJ recebe como fornecedor e consulta como pagador.
 export const roteador = createBrowserRouter([
@@ -27,6 +28,7 @@ export const roteador = createBrowserRouter([
       { path: 'integracoes', element: <IntegracoesPainel /> },
       { path: 'canais', element: <CanaisPainel /> },
       { path: 'laboratorio', element: <LaboratorioPainel /> },
+      { path: 'roteiro', element: <RoteiroPainel /> },
     ],
   },
   { path: '*', element: <PaginaNaoEncontrada /> },

@@ -1,4 +1,5 @@
 import fotoCadastro from '../assets/fotos/cadastro-armazem.webp';
+import { AvisoContasDemo } from './AvisoContasDemo';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { IconeAtualizar, IconeCelular, IconeEmail } from '../compartilhado/icones/icones';
@@ -298,7 +299,12 @@ export function CadastroIdentidade() {
   if (isPending) etapa = <p className="text-muted-foreground text-center">Carregando…</p>;
   else if (error) etapa = <MensagemErro erro={error} />;
   else if (cadastro === null) {
-    etapa = <FormularioCadastro />;
+    etapa = (
+      <div className="grid gap-5">
+        <AvisoContasDemo pagina="cadastro" />
+        <FormularioCadastro />
+      </div>
+    );
     dica = 'Comece pelo CNPJ. Os dados da empresa são conferidos direto na fonte.';
   } else if (cadastro.canal_confirmado && cadastro.status !== 'em_revisao' && !cadastro.tem_fator) {
     etapa = <ProtecaoAcesso cadastro={cadastro} />;
