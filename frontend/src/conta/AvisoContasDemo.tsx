@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { MensagemErro } from '../compartilhado/MensagemErro';
+import { BOTAO_TELA_CHEIA } from '../compartilhado/TelaCheia';
 import { Alert, AlertDescription } from '../compartilhado/ui/alert';
 import { Button } from '../compartilhado/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '../compartilhado/ui/card';
@@ -41,7 +42,7 @@ export function AvisoContasDemo({ pagina }: { pagina: 'entrar' | 'cadastro' }) {
         type="button"
         variant="outline"
         onClick={() => setAberto(true)}
-        className="w-full rounded-none"
+        className={BOTAO_TELA_CHEIA}
       >
         Ver contas de teste
       </Button>

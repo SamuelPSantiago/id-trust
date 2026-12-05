@@ -300,10 +300,10 @@ export function CadastroIdentidade() {
   else if (error) etapa = <MensagemErro erro={error} />;
   else if (cadastro === null) {
     etapa = (
-      <>
+      <div className="grid gap-5">
         <AvisoContasDemo pagina="cadastro" />
         <FormularioCadastro />
-      </>
+      </div>
     );
     dica = 'Comece pelo CNPJ. Os dados da empresa são conferidos direto na fonte.';
   } else if (cadastro.canal_confirmado && cadastro.status !== 'em_revisao' && !cadastro.tem_fator) {

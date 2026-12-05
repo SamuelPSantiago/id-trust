@@ -105,27 +105,29 @@ export function Entrar() {
       }
     >
       {!opcoes && (
-        <form onSubmit={handleContinuar} className="grid gap-5">
-          <div className="grid gap-2">
-            <Label htmlFor="cnpj-login">CNPJ da empresa</Label>
-            <Input
-              id="cnpj-login"
-              className={CAMPO}
-              value={cnpj}
-              onChange={(e) => setCnpj(e.target.value)}
-              placeholder="00.000.000/0000-00"
-              inputMode="numeric"
-              autoComplete="off"
-              required
-            />
-          </div>
-          {opcoesLogin.error && <MensagemErro erro={opcoesLogin.error} />}
-          <Button type="submit" className={BOTAO} disabled={opcoesLogin.isPending}>
-            Continuar
-          </Button>
-        </form>
+        <div className="grid gap-5">
+          <form onSubmit={handleContinuar} className="grid gap-5">
+            <div className="grid gap-2">
+              <Label htmlFor="cnpj-login">CNPJ da empresa</Label>
+              <Input
+                id="cnpj-login"
+                className={CAMPO}
+                value={cnpj}
+                onChange={(e) => setCnpj(e.target.value)}
+                placeholder="00.000.000/0000-00"
+                inputMode="numeric"
+                autoComplete="off"
+                required
+              />
+            </div>
+            {opcoesLogin.error && <MensagemErro erro={opcoesLogin.error} />}
+            <Button type="submit" className={BOTAO} disabled={opcoesLogin.isPending}>
+              Continuar
+            </Button>
+          </form>
+          <AvisoContasDemo pagina="entrar" />
+        </div>
       )}
-      {!opcoes && <AvisoContasDemo pagina="entrar" />}
       {opcoes?.fator === 'passkey' && (
         <div className="grid gap-5">
           {suportaPasskey() ? (
