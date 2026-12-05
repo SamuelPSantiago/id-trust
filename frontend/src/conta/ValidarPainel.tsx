@@ -19,9 +19,13 @@ import { Label } from '../compartilhado/ui/label';
 import { RadioGroup, RadioGroupItem } from '../compartilhado/ui/radio-group';
 import { cn } from '../compartilhado/ui/utils';
 import { ValidacaoPlanilha } from './ValidacaoPlanilha';
-import { VerificacaoAssinatura, VerificacaoOficial } from './VerificacaoOficial';
+import {
+  VerificacaoAssinatura,
+  VerificacaoOficial,
+  type TipoVerificacao,
+} from './VerificacaoOficial';
 
-type Aba = 'boleto' | 'conta' | 'planilha' | 'oficial' | 'assinar';
+type Aba = 'boleto' | 'conta' | 'planilha' | TipoVerificacao | 'assinar';
 type Resultado =
   'confere' | 'atencao' | 'diverge' | 'nao_comparavel' | 'nao_verificado' | 'invalido';
 
@@ -56,10 +60,10 @@ const ABAS: { valor: Aba; rotulo: string }[] = [
     valor: 'planilha',
     rotulo: 'Planilha',
   },
-  {
-    valor: 'oficial',
-    rotulo: 'Isto é oficial?',
-  },
+  { valor: 'link', rotulo: 'Link' },
+  { valor: 'perfil', rotulo: 'Perfil @' },
+  { valor: 'carteira', rotulo: 'Carteira' },
+  { valor: 'comunicado', rotulo: 'Comunicado' },
   {
     valor: 'assinar',
     rotulo: 'Antes de assinar',
@@ -419,7 +423,9 @@ export function ValidarPainel() {
         {aba === 'boleto' && <ValidacaoBoleto />}
         {aba === 'conta' && <ValidacaoConta />}
         {aba === 'planilha' && <ValidacaoPlanilha />}
-        {aba === 'oficial' && <VerificacaoOficial />}
+        {(aba === 'link' || aba === 'perfil' || aba === 'carteira' || aba === 'comunicado') && (
+          <VerificacaoOficial key={aba} tipo={aba} />
+        )}
         {aba === 'assinar' && <VerificacaoAssinatura />}
       </div>
     </div>

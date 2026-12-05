@@ -21,29 +21,45 @@ def chamada(seletor: str, *valores: str | int) -> str:
 
 
 EXEMPLOS = [
-    # (rótulo, legítimo?, entrada)
-    ("Site oficial", True, "https://idtrust.com.br/entrar"),
-    ("Subdomínio oficial", True, "app.idtrust.com.br/painel"),
-    ("Carteira de custódia", True, CUSTODIA),
-    ("Aviso oficial de golpe", True, "IDT-9B2N-4T7C"),
-    ("Domínio com a marca", False, "https://idtrust-suporte.com/pix"),
-    ("Letra trocada", False, "https://1dtrust.com.br/entrar"),
-    ("Sem https", False, "http://idtrust.com.br/entrar"),
-    ("Truque do @", False, "https://idtrust.com.br@golpe.ru/entrar"),
-    ("Encurtador", False, "https://bit.ly/idtrust-premio"),
-    ("Carteira envenenada", False, ENVENENADA),
-    ("Código inventado", False, "IDT-0000-0000"),
-    ("Pagamento à custódia", True, (TOKEN, chamada("a9059cbb", CUSTODIA, 100_000_000))),
-    ("Autorização limitada", True, (TOKEN, chamada("095ea7b3", CUSTODIA, 50_000_000))),
-    ("Revogar autorização", True, (TOKEN, chamada("095ea7b3", GOLPISTA, 0))),
-    ("Aprovação ilimitada", False, (TOKEN, chamada("095ea7b3", GOLPISTA, 2**256 - 1))),
-    ("Liberar tudo", False, (TOKEN, chamada("a22cb465", GOLPISTA, 1))),
+    # (rótulo, legítimo?, (aba, *entrada))
+    ("Site oficial", True, ("link", "https://idtrust.com.br/entrar")),
+    ("Subdomínio oficial", True, ("link", "app.idtrust.com.br/painel")),
+    ("Domínio com a marca", False, ("link", "https://idtrust-suporte.com/pix")),
+    ("Letra trocada", False, ("link", "https://1dtrust.com.br/entrar")),
+    ("Sem https", False, ("link", "http://idtrust.com.br/entrar")),
+    ("Truque do @", False, ("link", "https://idtrust.com.br@golpe.ru/entrar")),
+    ("Encurtador", False, ("link", "https://bit.ly/idtrust-premio")),
+    ("Perfil oficial", True, ("perfil", "instagram", "@idtrust")),
+    ("Link do perfil oficial", True, ("perfil", None, "linkedin.com/company/idtrust")),
+    ("Perfil de suporte falso", False, ("perfil", "instagram", "@idtrust.suporte")),
+    ("Letra trocada no @", False, ("perfil", "instagram", "@idtrusst")),
+    ("Carteira de custódia", True, ("carteira", CUSTODIA)),
+    ("Carteira envenenada", False, ("carteira", ENVENENADA)),
+    ("Aviso oficial de golpe", True, ("comunicado", "IDT-9B2N-4T7C")),
+    ("Código inventado", False, ("comunicado", "IDT-0000-0000")),
+    (
+        "Pagamento à custódia",
+        True,
+        ("assinar", TOKEN, chamada("a9059cbb", CUSTODIA, 100_000_000)),
+    ),
+    (
+        "Autorização limitada",
+        True,
+        ("assinar", TOKEN, chamada("095ea7b3", CUSTODIA, 50_000_000)),
+    ),
+    ("Revogar autorização", True, ("assinar", TOKEN, chamada("095ea7b3", GOLPISTA, 0))),
+    (
+        "Aprovação ilimitada",
+        False,
+        ("assinar", TOKEN, chamada("095ea7b3", GOLPISTA, 2**256 - 1)),
+    ),
+    ("Liberar tudo", False, ("assinar", TOKEN, chamada("a22cb465", GOLPISTA, 1))),
     (
         "Envio a endereço envenenado",
         False,
-        (TOKEN, chamada("a9059cbb", ENVENENADA, 10**8)),
+        ("assinar", TOKEN, chamada("a9059cbb", ENVENENADA, 10**8)),
     ),
-    ("Função desconhecida", False, (GOLPISTA, "0xdeadbeef" + "00" * 32)),
+    ("Função desconhecida", False, ("assinar", GOLPISTA, "0xdeadbeef" + "00" * 32)),
 ]
 
 
@@ -51,15 +67,21 @@ def seguro(resultado: dict) -> bool:
     return resultado.get("oficial", resultado.get("risco") == "baixo")
 
 
-def avaliar() -> dict:
+def avaliar(registro: dict) -> dict:
     casos = []
     for rotulo, legitimo, entrada in EXEMPLOS:
-        if isinstance(entrada, tuple):
-            resultado = decodificar(*entrada)
-            entrada_saida = {"para": entrada[0], "dados": entrada[1]}
+        aba, *valores = entrada
+        if aba == "assinar":
+            para, dados = valores
+            resultado = decodificar(registro, para, dados)
+            entrada_saida = {"para": para, "dados": dados}
+        elif aba == "perfil":
+            plataforma, valor = valores
+            resultado = verificar(registro, aba, valor, plataforma)
+            entrada_saida = {"valor": f"{plataforma or 'link'} · {valor}"}
         else:
-            resultado = verificar(entrada)
-            entrada_saida = {"valor": entrada}
+            resultado = verificar(registro, aba, valores[0])
+            entrada_saida = {"valor": valores[0]}
         casos.append(
             {
                 "rotulo": rotulo,

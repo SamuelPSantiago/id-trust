@@ -1,4 +1,4 @@
-"""Verificador "isto é oficial?", registro assinado e decodificador (desafio 10)."""
+"""Verificador de canais oficiais, registro assinado e decodificador (desafio 10)."""
 
 import pytest
 from eth_account import Account
@@ -26,7 +26,9 @@ def consultante_verificado(
 def test_sem_login_nao_verifica(cliente: TestClient) -> None:
     cliente.post("/api/autenticacao/sessao/encerrar")
 
-    resposta = cliente.post("/api/oficial/verificar", json={"valor": "IDT-0000-0000"})
+    resposta = cliente.post(
+        "/api/oficial/verificar", json={"tipo": "comunicado", "valor": "IDT-0000-0000"}
+    )
 
     assert resposta.status_code == 401
 
@@ -50,8 +52,10 @@ def test_registro_assinado_continua_publico(cliente: TestClient) -> None:
     assert cliente.get("/api/oficial/registro").status_code == 200
 
 
-def verificar(cliente: TestClient, valor: str) -> dict:
-    resposta = cliente.post("/api/oficial/verificar", json={"valor": valor})
+def verificar(cliente: TestClient, tipo: str, valor: str) -> dict:
+    resposta = cliente.post(
+        "/api/oficial/verificar", json={"tipo": tipo, "valor": valor}
+    )
     assert resposta.status_code == 200, resposta.text
     return resposta.json()
 
@@ -78,7 +82,7 @@ def test_registro_e_assinado_pela_carteira_oficial_e_adulteracao_aparece(
         Account.recover_message(mensagem, signature=registro["assinatura"])
         == registro["assinante"]
     )
-    adulterado = registro["conteudo"] | {"dominios": ["idtrust-suporte.com"]}
+    adulterado = registro["conteudo"] | {"dominios": {"idtrust-suporte.com": {}}}
     assert assinante_de(adulterado, registro["assinatura"]) != registro["assinante"]
     assert assinante_de(registro["conteudo"], "0x1234") is None
 
@@ -86,9 +90,9 @@ def test_registro_e_assinado_pela_carteira_oficial_e_adulteracao_aparece(
 def test_canal_revogado_na_blockchain_deixa_de_ser_oficial(
     cliente: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(rede, "consultar_registro", lambda _id: False)
+    monkeypatch.setattr(rede, "consultar_registro", lambda _id: "revogado")
 
-    resultado = verificar(cliente, "https://idtrust.com.br/entrar")
+    resultado = verificar(cliente, "link", "https://idtrust.com.br/entrar")
 
     assert resultado["oficial"] is False
     assert resultado["onchain"]["confirmado"] is False
@@ -99,12 +103,13 @@ def test_confirmacao_onchain_aparece_quando_o_contrato_confirma(
 ) -> None:
     consultados = []
     monkeypatch.setattr(
-        rede, "consultar_registro", lambda id_: consultados.append(id_) or True
+        rede, "consultar_registro", lambda id_: consultados.append(id_) or "ativo"
     )
 
-    resultado = verificar(cliente, "IDT-9B2N-4T7C")
+    resultado = verificar(cliente, "comunicado", "IDT-9B2N-4T7C")
 
     assert resultado["oficial"] is True
+    assert resultado["empresa"]["nome"] == "ID Trust"
     assert resultado["onchain"]["confirmado"] is True
     assert consultados == [id_onchain("comunicado", "IDT-9B2N-4T7C")]
 
@@ -112,12 +117,12 @@ def test_confirmacao_onchain_aparece_quando_o_contrato_confirma(
 def test_sem_rede_responde_pelo_registro_assinado(
     cliente: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    def falhar(_id: bytes) -> bool:
+    def falhar(_id: bytes) -> str:
         raise rede.RedeIndisponivel
 
     monkeypatch.setattr(rede, "consultar_registro", falhar)
 
-    resultado = verificar(cliente, "https://idtrust.com.br")
+    resultado = verificar(cliente, "link", "https://idtrust.com.br")
 
     assert resultado["oficial"] is True
     assert any("blockchain" in alerta for alerta in resultado["alertas"])
@@ -169,10 +174,21 @@ def test_entrada_malformada_e_recusada(cliente: TestClient) -> None:
 
 def test_limite_de_requisicoes_segura_sobrecarga(cliente: TestClient) -> None:
     respostas = [
-        cliente.post("/api/oficial/verificar", json={"valor": "IDT-0000-0000"})
+        cliente.post("/api/oficial/verificar", json={"valor": "x.com"})
         for _ in range(31)
     ]
 
     assert [r.status_code for r in respostas[:30]] == [200] * 30
     assert respostas[30].status_code == 429
     assert respostas[30].json()["erro"]["codigo"] == "muitas_requisicoes"
+
+
+def test_transacao_ainda_na_fila_nao_parece_revogada(
+    cliente: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(rede, "consultar_registro", lambda _id: "ausente")
+
+    resultado = verificar(cliente, "link", "https://idtrust.com.br")
+
+    assert resultado["oficial"] is True
+    assert resultado["onchain"] is None
