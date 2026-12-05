@@ -17,17 +17,14 @@ Você precisa de Docker, [uv](https://docs.astral.sh/uv/), Python 3.12 e Node 20
    cp backend/.env.exemplo backend/.env
    ```
 
-2. Gere uma chave e cole em `CHAVE_CRIPTOGRAFIA`, no `backend/.env`:
+2. Preencha `SECRET_KEY` e `CHAVE_CRIPTOGRAFIA` no `backend/.env`. O próprio arquivo traz o
+   comando que gera cada uma.
 
-   ```bash
-   cd backend && uv run python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-   ```
-
-3. Suba o banco e a API (em `backend/`):
+3. Suba o banco e a API:
 
    ```bash
    docker compose up -d db
-   uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py
+   cd backend && uv sync && uv run alembic upgrade head && uv run fastapi dev app/main.py
    ```
 
 4. Em outro terminal, suba o site:
@@ -98,14 +95,5 @@ http://localhost:8000/api/docs.
 ## Publicar (Dokploy)
 
 Crie uma aplicação **Docker Compose** com o arquivo `docker-compose.prod.yml` e aponte o
-domínio para o serviço `front`, porta `80`. Na aba **Environment**:
-
-| Variável             | Valor                                                                 |
-| -------------------- | --------------------------------------------------------------------- |
-| `POSTGRES_PASSWORD`  | senha do banco, só letras e números                                   |
-| `SECRET_KEY`         | um texto aleatório longo                                              |
-| `CHAVE_CRIPTOGRAFIA` | a chave gerada no passo 2; se trocar, os dados já gravados se perdem |
-| `WEBAUTHN_RP_ID`     | o domínio, sem `https://` (ex.: `idtrust.exemplo.com.br`)             |
-| `WEBAUTHN_ORIGIN`    | o endereço completo (ex.: `https://idtrust.exemplo.com.br`)           |
-| `CODIGO_LIVRE_DEMO`  | opcional: `true` aceita qualquer código de confirmação                |
-| `SEED_CENARIOS`      | opcional: `true` cria as empresas de exemplo no primeiro deploy       |
+domínio para o serviço `front`, porta `80`. Copie o `.env.exemplo` da raiz para a aba
+**Environment** e preencha os valores.
