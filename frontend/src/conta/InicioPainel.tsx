@@ -4,30 +4,19 @@ import { Link } from 'react-router';
 import linaRosto from '../assets/lina/lina-rosto.webp';
 import { api } from '../compartilhado/api';
 import {
-  IconeAlerta,
-  IconeAprovado,
-  IconeBanco,
   IconeCarteira,
-  IconeCirculo,
   IconeEmpresa,
   IconeEscudo,
-  IconeRosto,
   IconeSetaDireita,
-  IconeSocios,
   IconeTrilha,
 } from '../compartilhado/icones/IconesLinha';
 import { TituloPagina } from '../compartilhado/TituloPagina';
 import { Button } from '../compartilhado/ui/button';
 import { cn } from '../compartilhado/ui/utils';
-import { CartaoIdentidade } from './CartaoIdentidade';
 import { useCadastroEmAndamento } from './useCadastroIdentidade';
 import { useDemo } from './useDemo';
 import { useIntegracoes } from './useIntegracoes';
-import {
-  useVerificacoes,
-  type CamadaSaida,
-  type CamadaVerificacao,
-} from './useVerificacaoIdentidade';
+import { useVerificacoes } from './useVerificacaoIdentidade';
 
 // Valores conferidos contra o seed (`seed --cenarios`) e os casos do Laboratório.
 const LINHA_BOLETO = '00191.23454 67890.123457 67890.123457 1 17510000150075';
@@ -192,13 +181,6 @@ function Roteiro() {
   );
 }
 
-const CAMADAS: { camada: CamadaVerificacao; rotulo: string; Icone: typeof IconeEmpresa }[] = [
-  { camada: 'empresa', rotulo: 'Empresa ativa na Receita', Icone: IconeEmpresa },
-  { camada: 'cpf_no_qsa', rotulo: 'Representante no QSA', Icone: IconeSocios },
-  { camada: 'prova_de_vida', rotulo: 'Prova de vida', Icone: IconeRosto },
-  { camada: 'titularidade', rotulo: 'Conta em nome do CNPJ', Icone: IconeBanco },
-];
-
 const CONFERENCIAS = ['Boleto', 'Conta', 'Link', 'Perfil', 'Carteira', 'Comunicado', 'Transação'];
 
 function Saudacao({ empresa, ativa }: { empresa: string; ativa: boolean }) {
@@ -218,43 +200,6 @@ function Saudacao({ empresa, ativa }: { empresa: string; ativa: boolean }) {
         </p>
       </div>
     </div>
-  );
-}
-
-function Camadas({ camadas }: { camadas: CamadaSaida[] }) {
-  const aprovadas = camadas.filter((c) => c.resultado === 'aprovada').length;
-  return (
-    <section
-      aria-label="Camadas de verificação"
-      className="border-border bg-card grid content-start gap-6 border p-6 sm:p-8"
-    >
-      <div className="grid gap-1">
-        <p className="glina-serifa-sm text-[#a0805a]">Verificação</p>
-        <p className="text-[38px] leading-none tracking-[-0.028em] tabular-nums">
-          {aprovadas}
-          <span className="text-muted-foreground text-[21px]"> de {CAMADAS.length}</span>
-        </p>
-        <p className="text-muted-foreground text-sm">camadas aprovadas na fonte oficial</p>
-      </div>
-      <ul className="grid gap-3">
-        {CAMADAS.map(({ camada, rotulo, Icone }) => {
-          const resultado = camadas.find((c) => c.camada === camada)?.resultado;
-          return (
-            <li key={camada} className="flex items-center gap-3 text-sm">
-              <Icone className="text-muted-foreground size-5 shrink-0" aria-hidden />
-              <span className="flex-1">{rotulo}</span>
-              {resultado === 'aprovada' ? (
-                <IconeAprovado className="text-brand size-5" aria-label="Aprovada" />
-              ) : resultado === 'reprovada' ? (
-                <IconeAlerta className="text-destructive size-5" aria-label="Reprovada" />
-              ) : (
-                <IconeCirculo className="text-muted-foreground size-5" aria-label="Pendente" />
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 
@@ -329,10 +274,6 @@ export function InicioPainel() {
     <div className="grid gap-12">
       <TituloPagina titulo="Início" />
       <Saudacao empresa={cadastro.razao_social} ativa={ativa} />
-      <div className="grid gap-6 lg:grid-cols-[3fr_2fr]">
-        <CartaoIdentidade cadastro={cadastro} ativadaEm={verificacoes.data?.ativada_em} />
-        <Camadas camadas={camadas} />
-      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Bloco
           para="/painel/validar"
@@ -362,8 +303,8 @@ export function InicioPainel() {
           titulo="Identidade"
           texto="Cada camada, a fonte oficial e quando foi verificada."
         >
-          <Marcador ativo={aprovadas === CAMADAS.length}>
-            {aprovadas} de {CAMADAS.length} aprovadas
+          <Marcador ativo={camadas.length > 0 && aprovadas === camadas.length}>
+            {aprovadas} de {camadas.length} aprovadas
           </Marcador>
         </Bloco>
         <Bloco
