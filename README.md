@@ -36,31 +36,6 @@ Você precisa de Docker, [uv](https://docs.astral.sh/uv/), Python 3.12 e Node 20
 Abra **http://localhost:5173**. Use sempre esse endereço, e não o da API (porta 8000): o login
 só funciona quando site e API estão na mesma origem.
 
-## Demonstração
-
-Com os provedores simulados (o padrão), estes CNPJs respondem com dados fixos no cadastro:
-
-| CNPJ             | Empresa                     | O que mostra                                         |
-| ---------------- | --------------------------- | ---------------------------------------------------- |
-| `11222333000181` | METALURGICA HORIZONTE LTDA  | Passa em tudo: identidade ativa                      |
-| `22333444000181` | TRANSPORTES VALE VERDE LTDA | Representante (Bruno Lima) não é sócio da empresa    |
-| `33444555000181` | EMBALAGENS PONTO CERTO LTDA | Prova de vida ainda pendente                         |
-| `44555666000181` | GRAFICA AURORA LTDA         | Conta bancária de outra empresa: fica em revisão     |
-
-Os representantes são Ana Souza (`12345678909`), Bruno Lima
-(`98765432100`), Carlos Pereira (`11144477735`) e Daniela Costa (`22233344405`). Qualquer outro
-CPF fica com a prova de vida pendente, e um CNPJ fora da tabela não é encontrado.
-
-Contas para testar a troca de conta bancária:
-
-- Banco `001`, agência `1234`, conta `56789-0`: é da Metalúrgica Horizonte, a troca é aceita.
-- Banco `341`, agência `4321`, conta `98765-4`: é de outra empresa (Comercial Sombra), a troca é
-  barrada.
-- A chave Pix de cada empresa é o próprio CNPJ.
-
-Para consultar CNPJs reais na Receita (via BrasilAPI), coloque `PROVEDORES=cnpj_real` no
-`backend/.env`. Eles aparecem com os dados verdadeiros, mas não chegam a ficar ativos.
-
 ## Testes
 
 Os testes usam um banco separado, para não mexer nos dados da demo. Crie uma vez:
