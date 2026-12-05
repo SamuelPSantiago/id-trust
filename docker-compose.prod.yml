@@ -1,8 +1,7 @@
-# Deploy (Dokploy ou qualquer host com Docker). As variáveis vêm do .env ao lado
-# (no Dokploy, a aba Environment). Só o front é público: aponte o domínio para a
-# porta 80 do serviço front; o nginx dele repassa /api para a idtrust-api.
-# Nomes com prefixo: no Dokploy, a rede dokploy-network é compartilhada entre
-# projetos, e um "db" ou "api" genérico pode resolver para o container de outro.
+# Deploy. As variáveis vêm do .env ao lado. Só o front é público: aponte o domínio
+# para a porta 80 do serviço front; o nginx dele repassa /api para a idtrust-api.
+# Nomes com prefixo: se a rede for compartilhada com outros projetos, um "db" ou
+# "api" genérico pode resolver para o container de outro.
 services:
   idtrust-db:
     image: postgres:16

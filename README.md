@@ -57,8 +57,8 @@ conectar o ERP e o CRM por webhook. A API confere um boleto, diz se uma conta ou
 verificada e informa o status de um fornecedor. O manual completo fica em
 http://localhost:8000/api/docs.
 
-## Publicar (Dokploy)
+## Publicar
 
-Crie uma aplicação **Docker Compose** com o arquivo `docker-compose.prod.yml` e aponte o
-domínio para o serviço `front`, porta `80`. Copie o `.env.exemplo` da raiz para a aba
-**Environment** e preencha os valores.
+Copie o `.env.exemplo` da raiz para `.env`, preencha os valores e suba com
+`docker compose -f docker-compose.prod.yml up -d`. Aponte o domínio para o serviço `front`,
+porta `80`.
