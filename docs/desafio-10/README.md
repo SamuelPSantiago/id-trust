@@ -42,8 +42,13 @@ confere.
 
 - **Contrato `RegistroOficial`:** [`0xcC0D3e229337dB795956E674f3d41f8b55A413CD`](https://sepolia.etherscan.io/address/0xcC0D3e229337dB795956E674f3d41f8b55A413CD)
 - **Carteira oficial (dona do contrato e assinante do registro):** [`0x7C0344923480698a0628FBe90d5749345D2c63b3`](https://sepolia.etherscan.io/address/0x7C0344923480698a0628FBe90d5749345D2c63b3)
-- **Canais da própria ID Trust, gravados na publicação:** 1 domínio, 3 carteiras, 1 contrato,
-  3 comunicados e 2 perfis, só como hashes. Transações:
+- **Canais da própria ID Trust:** o site `idtrust.kaibeapp.com`, o perfil `linkedin:idtrust`,
+  3 carteiras, 1 contrato e 3 comunicados, só como hashes. O domínio
+  [foi gravado depois](https://sepolia.etherscan.io/tx/0x91973ad584bec0b34c2bbba136233efb6201573cdc4749d6c3053431b18e71ad),
+  e os de teste da primeira publicação (`idtrust.com.br` e um Instagram) foram revogados
+  ([1](https://sepolia.etherscan.io/tx/0xf02a079ffb1973b8b92a7ba49eca3bbee7101708356b0f69fa3dd4bc6aab99bd),
+  [2](https://sepolia.etherscan.io/tx/0x4cd5226dd506890e9e8d10d74ea730d124199b6554c1e0a55191bddb5259a66d)).
+  Transações da publicação:
   [domínios](https://sepolia.etherscan.io/tx/0xd26f107346988af233ba54d9a96387f958d50ff865c1b30bc8d93ea058f87b7f) ·
   [carteiras](https://sepolia.etherscan.io/tx/0xebf4dc224dc5b27f8422c50a5988884808152444038c13155bf9b319248d1be3) ·
   [contratos](https://sepolia.etherscan.io/tx/0x7c1328ce5f19f0548c22e0d7ad036f3bdfdf36e002a3750c747a358e82fb4a8d) ·

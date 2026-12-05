@@ -1,7 +1,7 @@
 {
   "empresa": { "empresa": "ID Trust", "cnpj": null },
-  "dominios": ["idtrust.com.br"],
-  "perfis": ["instagram:idtrust", "linkedin:idtrust"],
+  "dominios": ["idtrust.kaibeapp.com"],
+  "perfis": ["linkedin:idtrust"],
   "carteiras": {
     "0x5a1e5e0f2b7c4d8e9a0b1c2d3e4f5a6b7c8d9e0f": "Custódia de cotas (rede de teste)",
     "0x7f3c2b1a0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b": "Recebimento de aportes (rede de teste)"
