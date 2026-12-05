@@ -92,7 +92,7 @@ def test_canal_revogado_na_blockchain_deixa_de_ser_oficial(
 ) -> None:
     monkeypatch.setattr(rede, "consultar_registro", lambda _id: "revogado")
 
-    resultado = verificar(cliente, "link", "https://idtrust.com.br/entrar")
+    resultado = verificar(cliente, "link", "https://idtrust.kaibeapp.com/entrar")
 
     assert resultado["oficial"] is False
     assert resultado["onchain"]["confirmado"] is False
@@ -122,7 +122,7 @@ def test_sem_rede_responde_pelo_registro_assinado(
 
     monkeypatch.setattr(rede, "consultar_registro", falhar)
 
-    resultado = verificar(cliente, "link", "https://idtrust.com.br")
+    resultado = verificar(cliente, "link", "https://idtrust.kaibeapp.com")
 
     assert resultado["oficial"] is True
     assert any("blockchain" in alerta for alerta in resultado["alertas"])
@@ -188,7 +188,7 @@ def test_transacao_ainda_na_fila_nao_parece_revogada(
 ) -> None:
     monkeypatch.setattr(rede, "consultar_registro", lambda _id: "ausente")
 
-    resultado = verificar(cliente, "link", "https://idtrust.com.br")
+    resultado = verificar(cliente, "link", "https://idtrust.kaibeapp.com")
 
     assert resultado["oficial"] is True
     assert resultado["onchain"] is None
