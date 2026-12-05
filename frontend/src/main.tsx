@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from 'react-router/dom';
 import './compartilhado/estilos.css';
+import './compartilhado/tema-glina.css';
 import { ErroApi } from './compartilhado/api';
 import { roteador } from './rotas';
 

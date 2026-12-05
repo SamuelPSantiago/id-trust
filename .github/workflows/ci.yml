@@ -24,7 +24,7 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL_TESTE: postgresql+psycopg://idtrust:idtrust@localhost:5432/idtrust_teste
-      SECRET_KEY: ci-somente-teste
+      SECRET_KEY: ci-somente-teste-chave-longa-para-validacao
       # chave fixa só para o CI; nunca usar fora dele
       CHAVE_CRIPTOGRAFIA: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     steps:

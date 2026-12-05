@@ -1,0 +1,21 @@
+{
+  "empresa": { "empresa": "ID Trust", "cnpj": null },
+  "dominios": ["idtrust.kaibeapp.com"],
+  "perfis": [],
+  "carteiras": {
+    "0x5a1e5e0f2b7c4d8e9a0b1c2d3e4f5a6b7c8d9e0f": "Custódia de cotas (rede de teste)",
+    "0x7f3c2b1a0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b": "Recebimento de aportes (rede de teste)"
+  },
+  "contratos": {
+    "0x1d7e0c3b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d": {
+      "nome": "Cota tokenizada ID Trust",
+      "simbolo": "IDTC",
+      "decimais": 6
+    }
+  },
+  "comunicados": {
+    "IDT-7Q4K-2M9P": "Atualização dos termos de uso (02/12/2026)",
+    "IDT-3H8R-6W1X": "Novo canal de suporte por e-mail (28/11/2026)",
+    "IDT-9B2N-4T7C": "Aviso de golpe usando o nome da ID Trust (04/12/2026)"
+  }
+}

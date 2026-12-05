@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { TituloPagina } from '../compartilhado/TituloPagina';
 import { IconeLinkExterno } from '../compartilhado/icones/icones';
 import { MensagemErro } from '../compartilhado/MensagemErro';
 import { Button } from '../compartilhado/ui/button';
@@ -86,8 +87,8 @@ export function IntegracoesPainel() {
     integracoes.data?.webhooks.find((w) => w.destino === destino);
 
   return (
-    <div className="grid gap-6">
-      <h1 className="flex h-9 items-center text-base font-semibold tracking-tight">Integrações</h1>
+    <div className="grid gap-12">
+      <TituloPagina titulo="Integrações" />
       {pendente && (
         <Reautenticacao
           acao="gerenciar_integracoes"
@@ -101,7 +102,7 @@ export function IntegracoesPainel() {
       ) : !integracoes.data ? (
         <p className="text-muted-foreground text-sm">Carregando…</p>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4">
           <CartaoApi
             chave={integracoes.data.chave_api}
             ocupado={!!pendente || gerarChave.isPending || revogarChave.isPending}
@@ -147,7 +148,7 @@ function CartaoIntegracao({
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-lg">{titulo}</CardTitle>
           {conectado && (
-            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-semibold">
+            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">
               Conectado
             </span>
           )}
@@ -313,7 +314,7 @@ function CartaoWebhook({
           <span
             className={cn(
               'size-2 rounded-full',
-              envio.tom === 'ok' && 'bg-emerald-500',
+              envio.tom === 'ok' && 'bg-sucesso',
               envio.tom === 'falha' && 'bg-destructive',
               envio.tom === 'neutro' && 'bg-muted-foreground/40',
             )}

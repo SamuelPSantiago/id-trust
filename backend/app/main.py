@@ -13,6 +13,7 @@ from app.core.erros import ErroDominio
 from app.modulos.autenticacao import rotas as autenticacao_rotas
 from app.modulos.identidade import rotas as identidade_rotas
 from app.modulos.integracao import rotas as integracao_rotas
+from app.modulos.oficial import rotas as oficial_rotas
 from app.provedores.selecao import obter_provedores
 
 config = obter_configuracao()
@@ -110,4 +111,5 @@ api.include_router(identidade_rotas.router)
 api.include_router(autenticacao_rotas.router)
 api.include_router(integracao_rotas.router)
 api.include_router(integracao_rotas.api_router)
+api.include_router(oficial_rotas.router)
 app.include_router(api)

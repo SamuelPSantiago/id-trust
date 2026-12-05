@@ -1,3 +1,4 @@
+import fotoEntrar from '../assets/fotos/entrar-assinatura.webp';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { IconeChave } from '../compartilhado/icones/icones';
@@ -20,6 +21,7 @@ import {
   useOpcoesLogin,
   type MotivoLoginTotp,
 } from './useAcesso';
+import { STATUS_DEMO, useDemo } from './useDemo';
 
 function mensagemDoMotivo(motivo: MotivoLoginTotp, bloqueadoAte: string | null): string {
   if (motivo === 'codigo_invalido') return 'CNPJ ou código inválido.';
@@ -39,6 +41,8 @@ export function Entrar() {
   const entrarComTotp = useEntrarComTotp();
   const [cnpj, setCnpj] = useState('');
   const [codigo, setCodigo] = useState('');
+  const [falhaDemo, setFalhaDemo] = useState(false);
+  const demo = useDemo().data;
   const opcoes = opcoesLogin.data;
   const motivo = entrarComTotp.data?.motivo;
 
@@ -77,9 +81,30 @@ export function Entrar() {
     );
   }
 
+  function handleEntrarDemo(cnpjDemo: string) {
+    if (!demo) return;
+    setFalhaDemo(false);
+    entrarComTotp.mutate(
+      { cnpj: cnpjDemo, codigo: demo.codigo },
+      {
+        onSuccess: (resultado) => {
+          if (resultado.autenticado) irParaPainel();
+          else setFalhaDemo(true);
+        },
+      },
+    );
+  }
+
   // 4. Render
   return (
     <TelaCheia
+      foto={fotoEntrar}
+      enquadramento="50% 22%"
+      painel={{
+        rotulo: 'Acesso da empresa',
+        frase: 'Sua identidade, pronta para cada pagamento.',
+        apoio: 'Só entra quem tem o fator de acesso cadastrado.',
+      }}
       titulo="Entrar no portal"
       subtitulo={
         opcoes
@@ -115,6 +140,43 @@ export function Entrar() {
             Continuar
           </Button>
         </form>
+      )}
+      {!opcoes && demo && demo.contas.length > 0 && (
+        <section aria-labelledby="titulo-demo" className="border-border grid gap-4 border-t pt-6">
+          <div className="grid gap-1">
+            <h2 id="titulo-demo" className="glina-serifa-sm text-[#a0805a]">
+              Demonstração
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              Entre com uma conta de teste. O código do app autenticador vai junto.
+            </p>
+          </div>
+          <ul className="grid gap-2">
+            {demo.contas.map((conta) => (
+              <li key={conta.cnpj}>
+                <button
+                  type="button"
+                  onClick={() => handleEntrarDemo(conta.cnpj)}
+                  disabled={entrarComTotp.isPending}
+                  className="border-border hover:bg-muted grid w-full gap-0.5 rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-60"
+                >
+                  <span className="text-sm font-medium">{conta.razao_social}</span>
+                  <span className="text-muted-foreground text-xs">
+                    CNPJ {conta.cnpj} · {STATUS_DEMO[conta.status]}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {falhaDemo && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                O código desta janela já foi usado. Tente de novo em alguns segundos.
+              </AlertDescription>
+            </Alert>
+          )}
+          {entrarComTotp.error && <MensagemErro erro={entrarComTotp.error} />}
+        </section>
       )}
       {opcoes?.fator === 'passkey' && (
         <div className="grid gap-5">

@@ -39,7 +39,7 @@ for modulo in pkgutil.iter_modules(app.modulos.__path__):
         importlib.import_module(nome_modelos)
 
 # Fixo para um único cadastro no app autenticador servir às quatro contas da demo.
-SEGREDO_TOTP_DEMO = "IDTRUSTDEMOSEED2"
+SEGREDO_TOTP_DEMO = autenticacao.SEGREDO_TOTP_DEMO
 
 
 @dataclass(frozen=True)
