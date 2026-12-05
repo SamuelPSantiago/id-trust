@@ -4,7 +4,7 @@ const { ethers } = require('hardhat');
 const id = (texto) => ethers.keccak256(ethers.toUtf8Bytes(texto));
 const DOMINIO = id('dominio:idtrust.kaibeapp.com');
 const COMUNICADO = id('comunicado:IDT-7Q4K-2M9P');
-const PERFIL = id('perfil:linkedin:idtrust');
+const PERFIL = id('perfil:instagram:lojaexemplo');
 const Tipo = { Dominio: 0, Carteira: 1, Contrato: 2, Comunicado: 3, Perfil: 4 };
 
 describe('RegistroOficial', () => {

@@ -23,7 +23,7 @@ confere.
 |---|---|
 | Verificação de identidade | Fluxo de cadastro existente (`/cadastro`) |
 | Prevenção de falsificação de identidade | QSA, prova de vida e titularidade (existente) |
-| Validação de dados financeiros | Painel "Validar" (boleto, conta e planilha) |
+| Validação de dados financeiros | Painel "Validar" (boleto e dados bancários) |
 | Cadastro de canais oficiais pela empresa | Página **Canais oficiais**: ver, adicionar, editar e remover. Toda mudança pede reautenticação (passkey ou código do app) |
 | Verificação em 10 segundos | Tela **Validar**: colar e receber a resposta, com o nome e o CNPJ da empresa dona |
 | Verificação de links | Aba **Link**: domínio parecido, homógrafo, `@` no endereço, encurtador, IP e http |
@@ -42,10 +42,9 @@ confere.
 
 - **Contrato `RegistroOficial`:** [`0xcC0D3e229337dB795956E674f3d41f8b55A413CD`](https://sepolia.etherscan.io/address/0xcC0D3e229337dB795956E674f3d41f8b55A413CD)
 - **Carteira oficial (dona do contrato e assinante do registro):** [`0x7C0344923480698a0628FBe90d5749345D2c63b3`](https://sepolia.etherscan.io/address/0x7C0344923480698a0628FBe90d5749345D2c63b3)
-- **Canais da própria ID Trust:** o site `idtrust.kaibeapp.com`, o perfil `linkedin:idtrust`,
-  3 carteiras, 1 contrato e 3 comunicados, só como hashes. O domínio
+- **Canais da própria ID Trust:** o site `idtrust.kaibeapp.com`, 3 carteiras, 1 contrato e 3 comunicados, só como hashes. O domínio
   [foi gravado depois](https://sepolia.etherscan.io/tx/0x91973ad584bec0b34c2bbba136233efb6201573cdc4749d6c3053431b18e71ad),
-  e os de teste da primeira publicação (`idtrust.com.br` e um Instagram) foram revogados
+  e os de teste da primeira publicação (`idtrust.com.br`, um Instagram e um LinkedIn) foram revogados
   ([1](https://sepolia.etherscan.io/tx/0xf02a079ffb1973b8b92a7ba49eca3bbee7101708356b0f69fa3dd4bc6aab99bd),
   [2](https://sepolia.etherscan.io/tx/0x4cd5226dd506890e9e8d10d74ea730d124199b6554c1e0a55191bddb5259a66d)).
   Transações da publicação:
