@@ -68,13 +68,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
 
   // 4. Render
   const botaoCancelar = onCancelar && (
-    <Button
-      type="button"
-      variant="link"
-      className="ml-auto"
-      onClick={onCancelar}
-      disabled={enviando}
-    >
+    <Button type="button" variant="link" onClick={onCancelar} disabled={enviando}>
       Cancelar
     </Button>
   );
@@ -82,8 +76,8 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
   // Modal: a confirmação não empurra a página nem some no meio do conteúdo.
   return (
     <Modal rotulo="Confirme que é você" onFechar={onCancelar ?? (() => {})}>
-      <Card className="bg-background rounded-2xl border-t-0 px-6 pt-8 pb-6 shadow-xl sm:px-8">
-        <CardHeader className="pr-10">
+      <Card className="bg-background rounded-none border-t-0 px-6 pt-8 pb-6 text-center shadow-xl sm:px-8">
+        <CardHeader className="justify-items-center px-10">
           <CardTitle className="text-xl">Confirme que é você</CardTitle>
           <CardDescription>
             Por segurança, esta ação pede uma nova autenticação. Ela vale por 5 minutos e para uma
@@ -99,7 +93,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
             <Alert>
               <AlertDescription>Sua sessão terminou. Entre de novo.</AlertDescription>
             </Alert>
-            <Button asChild variant="link" className="justify-self-start px-0">
+            <Button asChild variant="link" className="justify-self-center px-0">
               <Link to="/entrar">Entrar no portal</Link>
             </Button>
           </CardContent>
@@ -122,7 +116,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
                 </Alert>
               )}
             </CardContent>
-            <CardFooter className="flex-wrap gap-2 border-t">
+            <CardFooter className="flex-wrap justify-center gap-2 border-t">
               {suportaPasskey() && (
                 <Button onClick={handleConfirmarComPasskey} disabled={enviando}>
                   <IconeChave />
@@ -135,7 +129,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
         ) : (
           <form onSubmit={handleConfirmarComTotp} className="flex flex-col gap-6">
             <CardContent className="grid gap-4">
-              <div className="grid gap-2">
+              <div className="grid justify-items-center gap-2">
                 <Label htmlFor="codigo-reautenticacao">
                   Código de 6 dígitos do app autenticador
                 </Label>
@@ -178,7 +172,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
               )}
               {elevarComTotp.error && <MensagemErro erro={elevarComTotp.error} />}
             </CardContent>
-            <CardFooter className="flex-wrap gap-2 border-t">
+            <CardFooter className="flex-wrap justify-center gap-2 border-t">
               <Button type="submit" disabled={enviando}>
                 Confirmar
               </Button>
