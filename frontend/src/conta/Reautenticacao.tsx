@@ -15,6 +15,7 @@ import {
 } from '../compartilhado/ui/card';
 import { Input } from '../compartilhado/ui/input';
 import { Label } from '../compartilhado/ui/label';
+import { Modal } from '../compartilhado/ui/modal';
 import { mensagemErroPasskey, suportaPasskey } from '../compartilhado/webauthn';
 import { useSessaoRepresentante } from './useAcesso';
 import {
@@ -24,6 +25,7 @@ import {
   type Elevacao,
   type ResultadoElevacaoTotp,
 } from './useReautenticacao';
+import { useDemo } from './useDemo';
 
 interface Props {
   acao: AcaoSensivel;
@@ -42,6 +44,7 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
   const elevarComPasskey = useElevarComPasskey();
   const elevarComTotp = useElevarComTotp();
   const [codigo, setCodigo] = useState('');
+  const demo = useDemo().data;
   const motivo = elevarComTotp.data?.motivo;
   const enviando = elevarComPasskey.isPending || elevarComTotp.isPending;
 
@@ -76,88 +79,114 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
     </Button>
   );
 
+  // Modal: a confirmação não empurra a página nem some no meio do conteúdo.
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xl">Confirme que é você</CardTitle>
-        <CardDescription>
-          Por segurança, esta ação pede uma nova autenticação. Ela vale por 5 minutos e para uma
-          única ação.
-        </CardDescription>
-      </CardHeader>
-      {carregandoSessao ? null : erroSessao ? (
-        <CardContent>
-          <MensagemErro erro={erroSessao} />
-        </CardContent>
-      ) : !sessao ? (
-        <CardContent className="grid gap-2">
-          <Alert>
-            <AlertDescription>Sua sessão terminou. Entre de novo.</AlertDescription>
-          </Alert>
-          <Button asChild variant="link" className="justify-self-start px-0">
-            <Link to="/entrar">Entrar no portal</Link>
-          </Button>
-        </CardContent>
-      ) : sessao.fator === 'passkey' ? (
-        <>
-          <CardContent className="grid gap-4">
-            {suportaPasskey() ? (
-              elevarComPasskey.error && (
-                <Alert variant="destructive">
-                  <AlertDescription>{mensagemErroPasskey(elevarComPasskey.error)}</AlertDescription>
-                </Alert>
-              )
-            ) : (
-              <Alert>
-                <AlertDescription>
-                  Este navegador não suporta passkey. Use o dispositivo com a sua passkey.
-                </AlertDescription>
-              </Alert>
-            )}
+    <Modal rotulo="Confirme que é você" onFechar={onCancelar ?? (() => {})}>
+      <Card className="bg-background rounded-2xl border-t-0 px-6 pt-8 pb-6 shadow-xl sm:px-8">
+        <CardHeader className="pr-10">
+          <CardTitle className="text-xl">Confirme que é você</CardTitle>
+          <CardDescription>
+            Por segurança, esta ação pede uma nova autenticação. Ela vale por 5 minutos e para uma
+            única ação.
+          </CardDescription>
+        </CardHeader>
+        {carregandoSessao ? null : erroSessao ? (
+          <CardContent>
+            <MensagemErro erro={erroSessao} />
           </CardContent>
-          <CardFooter className="flex-wrap gap-2 border-t">
-            {suportaPasskey() && (
-              <Button onClick={handleConfirmarComPasskey} disabled={enviando}>
-                <IconeChave />
-                {elevarComPasskey.isPending ? 'Aguardando o navegador…' : 'Confirmar com passkey'}
-              </Button>
-            )}
-            {botaoCancelar}
-          </CardFooter>
-        </>
-      ) : (
-        <form onSubmit={handleConfirmarComTotp} className="flex flex-col gap-6">
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="codigo-reautenticacao">Código de 6 dígitos do app autenticador</Label>
-              <Input
-                id="codigo-reautenticacao"
-                value={codigo}
-                onChange={(e) => setCodigo(e.target.value)}
-                className="h-12 max-w-48 text-center font-mono text-xl tracking-[0.5em] md:text-xl"
-                placeholder="000000"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-              />
-            </div>
-            {motivo && (
-              <Alert variant="destructive">
-                <AlertDescription>{MENSAGEM_MOTIVO[motivo]}</AlertDescription>
-              </Alert>
-            )}
-            {elevarComTotp.error && <MensagemErro erro={elevarComTotp.error} />}
-          </CardContent>
-          <CardFooter className="flex-wrap gap-2 border-t">
-            <Button type="submit" disabled={enviando}>
-              Confirmar
+        ) : !sessao ? (
+          <CardContent className="grid gap-2">
+            <Alert>
+              <AlertDescription>Sua sessão terminou. Entre de novo.</AlertDescription>
+            </Alert>
+            <Button asChild variant="link" className="justify-self-start px-0">
+              <Link to="/entrar">Entrar no portal</Link>
             </Button>
-            {botaoCancelar}
-          </CardFooter>
-        </form>
-      )}
-    </Card>
+          </CardContent>
+        ) : sessao.fator === 'passkey' ? (
+          <>
+            <CardContent className="grid gap-4">
+              {suportaPasskey() ? (
+                elevarComPasskey.error && (
+                  <Alert variant="destructive">
+                    <AlertDescription>
+                      {mensagemErroPasskey(elevarComPasskey.error)}
+                    </AlertDescription>
+                  </Alert>
+                )
+              ) : (
+                <Alert>
+                  <AlertDescription>
+                    Este navegador não suporta passkey. Use o dispositivo com a sua passkey.
+                  </AlertDescription>
+                </Alert>
+              )}
+            </CardContent>
+            <CardFooter className="flex-wrap gap-2 border-t">
+              {suportaPasskey() && (
+                <Button onClick={handleConfirmarComPasskey} disabled={enviando}>
+                  <IconeChave />
+                  {elevarComPasskey.isPending ? 'Aguardando o navegador…' : 'Confirmar com passkey'}
+                </Button>
+              )}
+              {botaoCancelar}
+            </CardFooter>
+          </>
+        ) : (
+          <form onSubmit={handleConfirmarComTotp} className="flex flex-col gap-6">
+            <CardContent className="grid gap-4">
+              <div className="grid gap-2">
+                <Label htmlFor="codigo-reautenticacao">
+                  Código de 6 dígitos do app autenticador
+                </Label>
+                <Input
+                  id="codigo-reautenticacao"
+                  value={codigo}
+                  onChange={(e) => setCodigo(e.target.value)}
+                  className="h-12 max-w-48 text-center font-mono text-xl tracking-[0.5em] md:text-xl"
+                  placeholder="000000"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  autoFocus
+                />
+              </div>
+              {demo && (
+                <p className="text-muted-foreground text-sm">
+                  Demonstração: o código atual é{' '}
+                  <button
+                    type="button"
+                    onClick={() => setCodigo(demo.codigo)}
+                    className="text-foreground font-mono underline underline-offset-4"
+                  >
+                    {demo.codigo}
+                  </button>
+                  . Toque para preencher.
+                </p>
+              )}
+              {motivo && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {MENSAGEM_MOTIVO[motivo]}
+                    {demo &&
+                      motivo === 'codigo_invalido' &&
+                      ' Cada código vale uma vez: se você acabou de usá-lo, espere o próximo.'}
+                  </AlertDescription>
+                </Alert>
+              )}
+              {elevarComTotp.error && <MensagemErro erro={elevarComTotp.error} />}
+            </CardContent>
+            <CardFooter className="flex-wrap gap-2 border-t">
+              <Button type="submit" disabled={enviando}>
+                Confirmar
+              </Button>
+              {botaoCancelar}
+            </CardFooter>
+          </form>
+        )}
+      </Card>
+    </Modal>
   );
 }
