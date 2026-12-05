@@ -34,12 +34,15 @@ from app.modulos.autenticacao.modelos import (
     FatorAutenticacao,
     Representante,
 )
+from app.modulos.identidade.modelos import Identidade
 from app.modulos.trilha import servico as trilha
 
 TOTP_MAX_FALHAS = 5
 TOTP_BLOQUEIO = timedelta(minutes=15)
 TOTP_PERIODO_SEGUNDOS = 30
 FONTE_AUTENTICACAO = "Id Trust: autenticação do representante"
+# Segredo das contas do seed; público no README, nunca usado por conta real.
+SEGREDO_TOTP_DEMO = "IDTRUSTDEMOSEED2"
 
 Fator = Literal["passkey", "totp"]
 
@@ -528,3 +531,16 @@ def consumir_elevacao(
     elevacao.usada_em = agora
     sessao.flush()
     return elevacao
+
+
+def contas_demo(sessao: Session) -> list[Identidade]:
+    """Identidades cujo app autenticador é o do seed (o segredo é cifrado no banco)."""
+    linhas = sessao.execute(
+        select(Identidade, Representante.totp_segredo_cifrado)
+        .join(Representante, Representante.identidade_id == Identidade.id)
+        .where(Representante.totp_segredo_cifrado.is_not(None))
+        .order_by(Identidade.cnpj)
+    ).all()
+    return [
+        identidade for identidade, segredo in linhas if segredo == SEGREDO_TOTP_DEMO
+    ]
