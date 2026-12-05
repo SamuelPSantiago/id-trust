@@ -1,7 +1,7 @@
 import fotoCadastro from '../assets/fotos/cadastro-armazem.webp';
 import { AvisoContasDemo } from './AvisoContasDemo';
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { IconeAtualizar, IconeCelular, IconeEmail } from '../compartilhado/icones/icones';
 import { ErroApi } from '../compartilhado/api';
 import {
@@ -28,6 +28,7 @@ import {
   type TipoCanal,
 } from './useCadastroIdentidade';
 import { ProtecaoAcesso } from './ProtecaoAcesso';
+import { useSair } from './useAcesso';
 import { VerificacaoIdentidade } from './VerificacaoIdentidade';
 
 const ROTULOS_CAMPOS: Record<string, string> = {
@@ -292,6 +293,8 @@ function EtapaCodigo({ cadastro }: { cadastro: Cadastro }) {
 export function CadastroIdentidade() {
   // 1. Hooks
   const { data: cadastro, isPending, error } = useCadastroEmAndamento();
+  const navigate = useNavigate();
+  const sair = useSair();
 
   // 4. Render
   let etapa: ReactNode;
@@ -331,13 +334,24 @@ export function CadastroIdentidade() {
         cadastro ? cadastro.razao_social : 'Verifique uma vez e receba de qualquer pagador.'
       }
       rodape={
-        cadastro === null && (
+        cadastro === null ? (
           <>
             Já tem identidade?{' '}
             <Link to="/entrar" className={LINK_TELA_CHEIA}>
               Entrar
             </Link>
           </>
+        ) : (
+          cadastro && (
+            <button
+              type="button"
+              onClick={() => sair.mutate(undefined, { onSuccess: () => void navigate('/') })}
+              disabled={sair.isPending}
+              className={`${LINK_TELA_CHEIA} disabled:opacity-50`}
+            >
+              Sair
+            </button>
+          )
         )
       }
     >
