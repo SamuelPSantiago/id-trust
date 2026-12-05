@@ -25,6 +25,11 @@ export function AvisoDemo() {
               demonstração abrem com um clique, e o código de confirmação aparece na tela.
             </span>
             <span>
+              Depois de entrar, abra <strong className="text-foreground">Roteiro de teste</strong>{' '}
+              na barra lateral: ele traz exemplos prontos para copiar e o resultado esperado de cada
+              função.
+            </span>
+            <span>
               Para rodar em produção, clone o{' '}
               <a
                 href={REPOSITORIO}

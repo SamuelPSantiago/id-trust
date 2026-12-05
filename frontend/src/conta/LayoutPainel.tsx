@@ -5,9 +5,17 @@ import { MensagemErro } from '../compartilhado/MensagemErro';
 import { cn } from '../compartilhado/ui/utils';
 import { useSair, useSessaoRepresentante } from './useAcesso';
 import { useCadastroEmAndamento } from './useCadastroIdentidade';
+import { useDemo } from './useDemo';
 
 // Numeração em serifa, como as seções do glina.tech (01 · The partner).
-const NAVEGACAO: { para: string; rotulo: string; numero: string; fim?: boolean }[] = [
+interface ItemNavegacao {
+  para: string;
+  rotulo: string;
+  numero: string;
+  fim?: boolean;
+}
+
+const NAVEGACAO: ItemNavegacao[] = [
   { para: '/painel', rotulo: 'Início', numero: '01', fim: true },
   { para: '/painel/identidade', rotulo: 'Identidade', numero: '02' },
   { para: '/painel/validar', rotulo: 'Validar', numero: '03' },
@@ -16,6 +24,13 @@ const NAVEGACAO: { para: string; rotulo: string; numero: string; fim?: boolean }
   { para: '/painel/laboratorio', rotulo: 'Laboratório', numero: '06' },
 ];
 
+// Só no modo de demonstração.
+const ITEM_ROTEIRO: ItemNavegacao = {
+  para: '/painel/roteiro',
+  rotulo: 'Roteiro de teste',
+  numero: '07',
+};
+
 // Sidebar em carvão, fixa no desktop e deslizante no celular; menu só em texto, como o do glina.tech.
 export function LayoutPainel() {
   // 1. Hooks
@@ -23,6 +38,7 @@ export function LayoutPainel() {
   const sessao = useSessaoRepresentante();
   const cadastro = useCadastroEmAndamento();
   const sair = useSair();
+  const demo = useDemo().data;
   const [menuAberto, setMenuAberto] = useState(false);
 
   // 2. Handlers
@@ -82,7 +98,7 @@ export function LayoutPainel() {
         </div>
 
         <nav className="mt-6flex min-h-0 flex-1 flex-col overflow-y-auto px-4">
-          {NAVEGACAO.map((item) => (
+          {(demo ? [...NAVEGACAO, ITEM_ROTEIRO] : NAVEGACAO).map((item) => (
             <NavLink
               key={item.para}
               to={item.para}
