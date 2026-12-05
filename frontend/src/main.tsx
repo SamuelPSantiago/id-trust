@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom';
 import './compartilhado/estilos.css';
 import './compartilhado/tema-glina.css';
 import { ErroApi } from './compartilhado/api';
+import { AvisoDemo } from './compartilhado/AvisoDemo';
 import { roteador } from './rotas';
 
 // Um 4xx é resposta definitiva do backend; só falha de comunicação e 5xx valem nova tentativa.
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={clienteConsultas}>
       <RouterProvider router={roteador} />
+      <AvisoDemo />
     </QueryClientProvider>
   </StrictMode>,
 );
