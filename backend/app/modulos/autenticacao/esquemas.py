@@ -79,3 +79,15 @@ class LoginTotpSaida(BaseModel):
     motivo: Literal["codigo_invalido", "bloqueado"] | None
     bloqueado_ate: datetime | None = None
     sessao: SessaoSaida | None
+
+
+class ContaDemoSaida(BaseModel):
+    cnpj: str
+    razao_social: str
+    status: str
+
+
+class DemoSaida(BaseModel):
+    codigo: str
+    segundos_restantes: int
+    contas: list[ContaDemoSaida]

@@ -33,6 +33,7 @@ services:
       PROVEDORES: ${PROVEDORES:-simulado}
       ELEVACAO_TTL_SEGUNDOS: ${ELEVACAO_TTL_SEGUNDOS:-300}
       CODIGO_LIVRE_DEMO: ${CODIGO_LIVRE_DEMO:-false}
+      MODO_DEMO: ${MODO_DEMO:-false}
       SEED_CENARIOS: ${SEED_CENARIOS:-false}
       # Desafio 10: carteira oficial (assina o registro) e contrato RegistroOficial na Sepolia.
       CHAVE_PRIVADA_SEPOLIA: ${CHAVE_PRIVADA_SEPOLIA:-}

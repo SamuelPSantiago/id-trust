@@ -1,13 +1,16 @@
+import time
 from typing import Annotated, Any
 from uuid import UUID
 
+import pyotp
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 from webauthn import base64url_to_bytes
 from webauthn.helpers import bytes_to_base64url, options_to_json_dict
 
 from app.core.banco import SessaoBanco
-from app.core.erros import NaoAutenticado
+from app.core.config import obter_configuracao
+from app.core.erros import NaoAutenticado, NaoEncontrado
 from app.core.limite import limitar
 from app.core.seguranca import (
     CHAVE_ACAO_ELEVACAO,
@@ -25,7 +28,9 @@ from app.core.seguranca import (
 from app.modulos.autenticacao import servico
 from app.modulos.autenticacao.esquemas import (
     CodigoTotpEntrada,
+    ContaDemoSaida,
     CredencialEntrada,
+    DemoSaida,
     ElevacaoOpcoesEntrada,
     ElevacaoSaida,
     ElevacaoTotpEntrada,
@@ -254,4 +259,20 @@ def elevar_com_totp(
             if resultado.elevacao is not None
             else None
         ),
+    )
+
+
+@router.get("/demo", response_model=DemoSaida)
+def obter_demo(sessao: SessaoBanco) -> DemoSaida:
+    # Só com MODO_DEMO; o código é o das contas do seed, nunca o de conta real.
+    if not obter_configuracao().modo_demo:
+        raise NaoEncontrado("Modo de demonstração desligado.")
+    periodo = servico.TOTP_PERIODO_SEGUNDOS
+    return DemoSaida(
+        codigo=pyotp.TOTP(servico.SEGREDO_TOTP_DEMO).now(),
+        segundos_restantes=periodo - int(time.time()) % periodo,
+        contas=[
+            ContaDemoSaida(cnpj=i.cnpj, razao_social=i.razao_social, status=i.status)
+            for i in servico.contas_demo(sessao)
+        ],
     )

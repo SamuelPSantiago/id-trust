@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router';
 import { TituloPagina } from '../compartilhado/TituloPagina';
 import { useMutation } from '@tanstack/react-query';
 import { api } from '../compartilhado/api';
@@ -389,7 +390,11 @@ function ValidacaoConta() {
 // Validação manual, sem integração e sem histórico: as mesmas regras da API, direto no painel.
 export function ValidarPainel() {
   // 1. Hooks
-  const [aba, setAba] = useState<Aba>('boleto');
+  // ?aba=link abre direto na aba pedida (atalhos do Início).
+  const [parametros] = useSearchParams();
+  const [aba, setAba] = useState<Aba>(
+    () => ABAS.find((a) => a.valor === parametros.get('aba'))?.valor ?? 'boleto',
+  );
 
   // 4. Render
   return (
