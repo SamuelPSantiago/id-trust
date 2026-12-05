@@ -66,6 +66,15 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
     );
   }
 
+  // Demo: o código das contas do seed vai sozinho; o backend confere o TOTP do mesmo jeito.
+  function handleConfirmarDemo() {
+    if (!demo) return;
+    elevarComTotp.mutate(
+      { acao, codigo: demo.codigo },
+      { onSuccess: (resultado) => resultado.elevacao && onElevado(resultado.elevacao) },
+    );
+  }
+
   // 4. Render
   const botaoCancelar = onCancelar && (
     <Button type="button" variant="link" onClick={onCancelar} disabled={enviando}>
@@ -126,6 +135,33 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
               {botaoCancelar}
             </CardFooter>
           </>
+        ) : demo ? (
+          <>
+            <CardContent className="grid gap-4">
+              <Alert>
+                <AlertDescription>
+                  Modo de demonstração: a confirmação é automática. Fora da demo, aqui seria pedido
+                  o código de 6 dígitos do app autenticador.
+                </AlertDescription>
+              </Alert>
+              {motivo && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    {MENSAGEM_MOTIVO[motivo]}
+                    {motivo === 'codigo_invalido' &&
+                      ' O código desta janela já foi usado: espere alguns segundos e tente de novo.'}
+                  </AlertDescription>
+                </Alert>
+              )}
+              {elevarComTotp.error && <MensagemErro erro={elevarComTotp.error} />}
+            </CardContent>
+            <CardFooter className="flex-wrap justify-center gap-2 border-t">
+              <Button onClick={handleConfirmarDemo} disabled={enviando}>
+                Continuar
+              </Button>
+              {botaoCancelar}
+            </CardFooter>
+          </>
         ) : (
           <form onSubmit={handleConfirmarComTotp} className="flex flex-col gap-6">
             <CardContent className="grid gap-4">
@@ -147,27 +183,9 @@ export function Reautenticacao({ acao, onElevado, onCancelar }: Props) {
                   autoFocus
                 />
               </div>
-              {demo && (
-                <p className="text-muted-foreground text-sm">
-                  Demonstração: o código atual é{' '}
-                  <button
-                    type="button"
-                    onClick={() => setCodigo(demo.codigo)}
-                    className="text-foreground font-mono underline underline-offset-4"
-                  >
-                    {demo.codigo}
-                  </button>
-                  . Toque para preencher.
-                </p>
-              )}
               {motivo && (
                 <Alert variant="destructive">
-                  <AlertDescription>
-                    {MENSAGEM_MOTIVO[motivo]}
-                    {demo &&
-                      motivo === 'codigo_invalido' &&
-                      ' Cada código vale uma vez: se você acabou de usá-lo, espere o próximo.'}
-                  </AlertDescription>
+                  <AlertDescription>{MENSAGEM_MOTIVO[motivo]}</AlertDescription>
                 </Alert>
               )}
               {elevarComTotp.error && <MensagemErro erro={elevarComTotp.error} />}
