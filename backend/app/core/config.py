@@ -19,6 +19,8 @@ class Configuracao(BaseSettings):
     provedores: str = "simulado"
     elevacao_ttl_segundos: int = 300
     codigo_livre_demo: bool = False
+    # Mostra as contas do seed e o código TOTP delas no portal, para jurados testarem.
+    modo_demo: bool = False
     didit_api_key: str = ""
     didit_workflow_id: str = ""
     didit_callback_url: str = "http://localhost:5173/cadastro"
