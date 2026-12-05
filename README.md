@@ -121,9 +121,8 @@ Uma conta ou chave fora da tabela não tem titular encontrado.
 
 ### Testes
 
-Os testes usam um banco próprio, `idtrust_teste`, no mesmo Postgres do `docker-compose`. Ele
-é criado automaticamente quando o volume `dados_postgres` é novo. Se você já tinha o volume
-antes, crie o banco uma vez:
+Os testes usam um banco próprio, `idtrust_teste`, no mesmo Postgres do `docker-compose`. Crie-o
+uma vez, com o Postgres no ar:
 
 ```bash
 docker compose exec db createdb -U idtrust idtrust_teste
