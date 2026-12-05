@@ -38,17 +38,7 @@ só funciona quando site e API estão na mesma origem.
 
 ## Demonstração
 
-Para preencher o banco com quatro empresas de exemplo (em `backend/`):
-
-```bash
-uv run python -m app.seed --cenarios
-```
-
-> **Atenção:** esse comando apaga todos os dados do banco antes de criar os exemplos. Sem
-> `--cenarios`, ele só apaga, e o cadastro pode ser feito ao vivo.
-
-Para entrar, vá em `/entrar` com o CNPJ e o código de um app autenticador cadastrado com o
-segredo `IDTRUSTDEMOSEED2` (o mesmo para as quatro).
+Com os provedores simulados (o padrão), estes CNPJs respondem com dados fixos no cadastro:
 
 | CNPJ             | Empresa                     | O que mostra                                         |
 | ---------------- | --------------------------- | ---------------------------------------------------- |
@@ -57,7 +47,7 @@ segredo `IDTRUSTDEMOSEED2` (o mesmo para as quatro).
 | `33444555000181` | EMBALAGENS PONTO CERTO LTDA | Prova de vida ainda pendente                         |
 | `44555666000181` | GRAFICA AURORA LTDA         | Conta bancária de outra empresa: fica em revisão     |
 
-Os representantes, para o cadastro ao vivo: Ana Souza (`12345678909`), Bruno Lima
+Os representantes são Ana Souza (`12345678909`), Bruno Lima
 (`98765432100`), Carlos Pereira (`11144477735`) e Daniela Costa (`22233344405`). Qualquer outro
 CPF fica com a prova de vida pendente, e um CNPJ fora da tabela não é encontrado.
 
