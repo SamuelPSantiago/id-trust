@@ -18,6 +18,7 @@ export interface Verificacoes {
   status: CadastroIdentidade['status'];
   ativada_em: string | null;
   camadas: CamadaSaida[];
+  url_prova_de_vida?: string | null;
 }
 
 export type ContaInicial =
@@ -55,9 +56,15 @@ export function useVerificacoes(id: string) {
 
 export function useFazerProvaDeVida(id: string) {
   const clienteConsultas = useQueryClient();
+  const opcoes = opcoesDaAcao(clienteConsultas, id);
   return useMutation({
     mutationFn: () => api.post<Verificacoes>(`/identidades/${id}/prova-de-vida`),
-    ...opcoesDaAcao(clienteConsultas, id),
+    ...opcoes,
+    onSuccess: (verificacoes: Verificacoes) => {
+      opcoes.onSuccess(verificacoes);
+      // Provedor externo (Didit): a prova acontece lá, que devolve para o cadastro.
+      if (verificacoes.url_prova_de_vida) window.location.assign(verificacoes.url_prova_de_vida);
+    },
   });
 }
 

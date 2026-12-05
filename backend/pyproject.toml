@@ -13,6 +13,7 @@ dependencies = [
     "httpx>=0.28.1",
     "webauthn>=3.0.1",
     "pyotp>=2.10.0",
+    "eth-account>=0.14.0",
 ]
 
 [dependency-groups]

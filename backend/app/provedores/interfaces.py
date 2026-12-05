@@ -52,6 +52,12 @@ class TransacaoProvaDeVida:
     status: StatusProvaDeVida
     respondida_em: datetime | None
     fonte: str
+    url: str | None = None  # onde o representante faz a prova, enquanto não começou
+
+
+class ProvaDeVidaIndisponivel(ErroDominio):
+    status_http = 503
+    codigo = "prova_de_vida_indisponivel"
 
 
 class ProvaDeVida(Protocol):

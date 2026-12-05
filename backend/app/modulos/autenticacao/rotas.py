@@ -1,13 +1,17 @@
+import time
 from typing import Annotated, Any
 from uuid import UUID
 
+import pyotp
 from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy.orm import Session
 from webauthn import base64url_to_bytes
 from webauthn.helpers import bytes_to_base64url, options_to_json_dict
 
 from app.core.banco import SessaoBanco
-from app.core.erros import NaoAutenticado
+from app.core.config import obter_configuracao
+from app.core.erros import NaoAutenticado, NaoEncontrado
+from app.core.limite import limitar
 from app.core.seguranca import (
     CHAVE_ACAO_ELEVACAO,
     CHAVE_DESAFIO_ELEVACAO,
@@ -24,7 +28,9 @@ from app.core.seguranca import (
 from app.modulos.autenticacao import servico
 from app.modulos.autenticacao.esquemas import (
     CodigoTotpEntrada,
+    ContaDemoSaida,
     CredencialEntrada,
+    DemoSaida,
     ElevacaoOpcoesEntrada,
     ElevacaoSaida,
     ElevacaoTotpEntrada,
@@ -43,6 +49,8 @@ from app.modulos.autenticacao.modelos import (
 from app.modulos.identidade import servico as identidade_servico
 
 router = APIRouter(prefix="/autenticacao", tags=["autenticacao"])
+# Por IP: soma-se ao bloqueio por conta e freia quem trava contas alheias em massa.
+LIMITE_LOGIN = Depends(limitar(10, 60))
 
 CadastroDesteNavegador = Annotated[UUID, Depends(obter_cadastro_em_andamento)]
 RepresentanteLogado = Annotated[
@@ -129,7 +137,9 @@ def confirmar_registro_totp(
     return abrir_sessao(request, sessao, representante)
 
 
-@router.post("/login/opcoes", response_model=LoginOpcoesSaida)
+@router.post(
+    "/login/opcoes", response_model=LoginOpcoesSaida, dependencies=[LIMITE_LOGIN]
+)
 def gerar_opcoes_login(
     dados: LoginOpcoesEntrada, request: Request, sessao: SessaoBanco
 ) -> LoginOpcoesSaida:
@@ -150,7 +160,7 @@ def gerar_opcoes_login(
     )
 
 
-@router.post("/login/passkey", response_model=SessaoSaida)
+@router.post("/login/passkey", response_model=SessaoSaida, dependencies=[LIMITE_LOGIN])
 def entrar_com_passkey(
     dados: CredencialEntrada, request: Request, sessao: SessaoBanco
 ) -> SessaoSaida:
@@ -164,7 +174,7 @@ def entrar_com_passkey(
     return abrir_sessao(request, sessao, representante)
 
 
-@router.post("/login/totp", response_model=LoginTotpSaida)
+@router.post("/login/totp", response_model=LoginTotpSaida, dependencies=[LIMITE_LOGIN])
 def entrar_com_totp(
     dados: LoginTotpEntrada, request: Request, sessao: SessaoBanco
 ) -> LoginTotpSaida:
@@ -249,4 +259,20 @@ def elevar_com_totp(
             if resultado.elevacao is not None
             else None
         ),
+    )
+
+
+@router.get("/demo", response_model=DemoSaida)
+def obter_demo(sessao: SessaoBanco) -> DemoSaida:
+    # Só com MODO_DEMO; o código é o das contas do seed, nunca o de conta real.
+    if not obter_configuracao().modo_demo:
+        raise NaoEncontrado("Modo de demonstração desligado.")
+    periodo = servico.TOTP_PERIODO_SEGUNDOS
+    return DemoSaida(
+        codigo=pyotp.TOTP(servico.SEGREDO_TOTP_DEMO).now(),
+        segundos_restantes=periodo - int(time.time()) % periodo,
+        contas=[
+            ContaDemoSaida(cnpj=i.cnpj, razao_social=i.razao_social, status=i.status)
+            for i in servico.contas_demo(sessao)
+        ],
     )

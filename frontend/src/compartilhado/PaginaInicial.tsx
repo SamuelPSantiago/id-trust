@@ -8,47 +8,34 @@ import {
   IconeCelular,
   IconeCirculo,
   IconeDigital,
-  IconeEmail,
   IconeEmpresa,
   IconeEscudo,
   IconeRosto,
-  IconeSetaBaixo,
   IconeSetaDireita,
   IconeSocios,
   IconeTrilha,
-} from './icones/icones';
+} from './icones/IconesLinha';
 import { Logo } from './Logo';
 import { Button } from './ui/button';
 import { cn } from './ui/utils';
 import molduraCelular from '../assets/mockups/iphone-frame.webp';
-import fotoContato from '../assets/fotos/contato.webp';
+import fotoHero from '../assets/fotos/hero-fornecedor.webp';
 
-// Inspirada na LP do mypockt: pílulas, entrada palavra a palavra, cenas animadas e fade-up no scroll.
+// Visual inspirado no glina.tech: paleta barro + carvão, Poppins leve, rótulos em caixa-alta e seções alternando claro/escuro.
 
 // shortcut: e-mail de contato provisório; defina VITE_EMAIL_CONTATO quando houver o endereço real.
 const EMAIL_CONTATO =
   (import.meta.env.VITE_EMAIL_CONTATO as string | undefined) || 'contato@idtrust.com.br';
 
-// Ícones sobre fundo escuro (cartão do pagador e botão verde).
-const TONS_CLAROS = {
-  '--ic-1': '#ffffff',
-  '--ic-2': 'rgba(255,255,255,.75)',
-  '--ic-3': 'rgba(255,255,255,.45)',
-  '--ic-4': 'rgba(255,255,255,.2)',
-} as CSSProperties;
-
 const delay = (ms: number): CSSProperties => ({ animationDelay: `${ms}ms` });
 
-const PILL = 'h-11 rounded-full border border-border/60 bg-background shadow-sm';
-const FLOAT_CARD =
-  'rounded-2xl border border-border/60 bg-card shadow-[0_18px_40px_-16px_rgba(15,23,42,0.35)]';
-const EYEBROW = 'mb-4 inline-block text-sm font-semibold uppercase tracking-[0.2em] text-primary';
+const EYEBROW = 'glina-serifa mb-5 inline-block text-[#a0805a]';
 
 const NAV = [
-  { rotulo: 'Como funciona', href: '#como-funciona' },
-  { rotulo: 'Segurança', href: '#seguranca' },
-  { rotulo: 'Identidade', href: '#identidade' },
-  { rotulo: 'Dúvidas', href: '#duvidas' },
+  { rotulo: 'How it works', href: '#como-funciona' },
+  { rotulo: 'Security', href: '#seguranca' },
+  { rotulo: 'Identity', href: '#identidade' },
+  { rotulo: 'FAQ', href: '#duvidas' },
 ];
 
 /** Marca `data-visible` quando o elemento entra na tela, uma vez. */
@@ -92,58 +79,12 @@ function useTicker<T extends HTMLElement = HTMLDivElement>(ms: number) {
   return [ref, tick] as const;
 }
 
-function Sublinhado({ className, style }: { className?: string; style?: CSSProperties }) {
-  return (
-    <svg
-      viewBox="0 0 300 12"
-      preserveAspectRatio="none"
-      className={cn('absolute -bottom-2 left-0 h-3 w-full', className)}
-      style={style}
-      aria-hidden="true"
-    >
-      <path
-        d="M2 9 C 60 3, 140 3, 200 6 S 280 9, 298 4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        pathLength={1}
-      />
-    </svg>
-  );
-}
-
-function Flutuante({
-  entradaMs,
-  duracaoS,
-  className,
-  children,
-}: {
-  entradaMs: number;
-  duracaoS: number;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={cn('absolute', className)}>
-      <div className="landing-pop-in" style={delay(entradaMs)}>
-        <div
-          className="landing-float"
-          style={{ animationDuration: `${duracaoS}s`, animationDelay: `${-duracaoS / 3}s` }}
-        >
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
   return (
     <Button
       asChild
       size="lg"
-      className="group h-12 gap-2 ic-trigger rounded-full px-6 text-base shadow-[0_10px_30px_-12px_color-mix(in_srgb,var(--primary)_70%,transparent)]"
+      className={cn('glina-rotulo group ic-trigger h-12 gap-2 rounded-full px-7 shadow-none')}
     >
       <Link to={to}>
         {children}
@@ -157,28 +98,31 @@ function BotaoPrincipal({ to, children }: { to: string; children: ReactNode }) {
 
 function Navbar() {
   return (
-    <nav className="fixed inset-x-0 top-0 z-50 pt-3 pb-3 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-      <div className="mx-auto flex max-w-[1038px] items-center justify-between gap-2 px-4 sm:px-6">
-        <a href="#" className={cn(PILL, 'flex items-center px-4')}>
+    <nav className="border-border fixed inset-x-0 top-0 z-50 border-b bg-[#f4f2ed]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-8 px-6">
+        <a href="#" aria-label="ID trust">
           <Logo />
         </a>
-        <div className={cn(PILL, 'hidden items-center px-1.5 lg:flex')}>
+        <div className="ml-auto hidden items-center gap-7 lg:flex">
           {NAV.map(({ rotulo, href }) => (
             <a
               key={href}
               href={href}
-              className="text-muted-foreground rounded-full px-4 py-2 text-sm font-medium transition-colors hover:text-primary"
+              className="glina-rotulo text-foreground transition-colors hover:text-[#a0805a]"
             >
               {rotulo}
             </a>
           ))}
         </div>
-        <div className="flex gap-2">
-          <Button asChild variant="ghost" className={cn(PILL, 'px-4 max-sm:hidden sm:px-5')}>
-            <Link to="/entrar">Entrar</Link>
-          </Button>
-          <Button asChild className="h-11 rounded-full px-4 shadow-sm sm:px-5">
-            <Link to="/cadastro">Criar identidade</Link>
+        <div className="ml-auto flex items-center gap-3 lg:ml-0">
+          <Link
+            to="/entrar"
+            className="glina-rotulo text-foreground px-2 transition-colors hover:text-[#a0805a] max-sm:hidden"
+          >
+            Sign in
+          </Link>
+          <Button asChild className="glina-rotulo h-10 rounded-full px-5 shadow-none">
+            <Link to="/cadastro">Create identity</Link>
           </Button>
         </div>
       </div>
@@ -188,190 +132,69 @@ function Navbar() {
 
 /* ------------------------------------------------------------------ */
 
-const TITULO = 'A identidade do fornecedor,';
-
 function Hero() {
-  const palavras = TITULO.split(' ');
-  const destaqueMs = 80 + palavras.length * 55;
   return (
-    <section className="relative overflow-x-clip pt-32 pb-12 sm:pt-36 lg:pt-40">
-      <div className="mx-auto max-w-[1038px] px-6 text-center">
-        <h1 className="mx-auto mb-5 max-w-3xl text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl">
-          {palavras.map((p, i) => (
-            <span key={i}>
-              <span className="landing-enter inline-block" style={delay(80 + i * 55)}>
-                {p}
-              </span>{' '}
-            </span>
-          ))}
-          <span
-            className="landing-enter relative inline-block whitespace-nowrap text-primary"
-            style={delay(destaqueMs)}
-          >
-            verificada uma vez.
-            <Sublinhado
-              className="landing-draw text-primary/60"
-              style={{ '--draw-delay': `${destaqueMs + 450}ms` } as CSSProperties}
-            />
-          </span>
+    <section className="relative flex min-h-[min(88vh,860px)] items-end overflow-hidden bg-[#2c2924]">
+      {/* Foto em duotone (cinza + barro), como no original; o véu escurece o topo e o rodapé */}
+      <img
+        src={fotoHero}
+        alt=""
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.06)_brightness(0.6)] object-cover [object-position:center_70%]"
+      />
+      <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.82)_0%,rgba(30,26,22,.68)_38%,rgba(30,26,22,.94)_100%)]"
+      />
+
+      <div className="relative mx-auto w-full max-w-[1240px] px-[clamp(22px,5vw,40px)] pt-[clamp(104px,17vw,150px)] pb-[clamp(56px,8vw,76px)]">
+        <h1 className="glina-subir mt-7 max-w-[18ch] text-[clamp(39px,4.5vw,64px)] leading-[1.1] font-normal tracking-[-0.032em] text-balance text-[#f2efe7] [animation-delay:.45s]">
+          Supplier identity, verified once.
         </h1>
-        <p
-          className="landing-enter text-muted-foreground mx-auto mb-8 max-w-xl text-base leading-relaxed sm:text-lg"
-          style={delay(450)}
-        >
-          Empresa, sócio e conta conferidos na origem.
-          <br /> Pague só quem é quem diz ser.
+        <p className="glina-subir mt-[30px] max-w-[50ch] text-lg leading-[1.66] font-normal text-pretty text-[#f2efe7]/90 [animation-delay:.75s]">
+          Company, partner and account checked at the source, so you only pay who they say they are.
         </p>
-        <div
-          className="landing-enter flex flex-col items-center justify-center gap-3 sm:flex-row"
-          style={delay(550)}
-        >
-          <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
-          <Button
-            asChild
-            variant="ghost"
-            size="lg"
-            className={cn(PILL, 'ic-trigger h-12 gap-2 px-6 text-base')}
-          >
-            <a href="#como-funciona">
-              Ver como funciona
-              <IconeSetaBaixo className="size-5" />
-            </a>
-          </Button>
-        </div>
+        <p className="glina-subir mt-11 max-w-[60ch] border-t border-[#f2efe7]/20 pt-6 font-[Newsreader,Georgia,serif] text-[13px] leading-[1.75] tracking-[0.18em] text-[#f2efe7]/65 uppercase [animation-delay:1s]">
+          For suppliers, buyers and finance.
+        </p>
       </div>
-      <PalcoHero />
     </section>
   );
 }
 
 const CAMADAS = [
-  { titulo: 'Empresa ativa na Receita', detalhe: 'CNPJ 11.222.333/0001-81', Icone: IconeEmpresa },
-  { titulo: 'CPF no quadro societário', detalhe: 'ANA SOUZA · ***456789**', Icone: IconeSocios },
-  { titulo: 'Prova de vida', detalhe: 'Biometria facial autorizada', Icone: IconeRosto },
-  { titulo: 'Titularidade da conta', detalhe: 'Chave Pix do próprio CNPJ', Icone: IconeCarteira },
+  {
+    titulo: 'Company active at the Revenue Service',
+    detalhe: 'CNPJ 11.222.333/0001-81',
+    Icone: IconeEmpresa,
+  },
+  { titulo: 'CPF in the partner registry', detalhe: 'ANA SOUZA · ***456789**', Icone: IconeSocios },
+  { titulo: 'Liveness check', detalhe: 'Facial biometrics authorized', Icone: IconeRosto },
+  {
+    titulo: 'Account ownership',
+    detalhe: 'Pix key of the company’s own CNPJ',
+    Icone: IconeCarteira,
+  },
 ];
-// 0 parado, 1–4 uma camada aprovada por passo, 5–7 identidade ativa
-const CICLO_HERO = 8;
-
-function PalcoHero() {
-  const [ref, tick] = useTicker(1100);
-  const passo = tick % CICLO_HERO;
-  const ativa = passo > CAMADAS.length;
-
-  return (
-    <div ref={ref} className="relative mx-auto mt-14 max-w-[1038px] px-6">
-      <div
-        className="landing-pop-in absolute inset-x-6 top-[18%] bottom-0 mx-auto max-w-[880px] rounded-t-[40px] bg-gradient-to-b from-primary/10 via-primary/[0.04] to-transparent sm:rounded-t-[56px]"
-        style={delay(150)}
-      />
-      <div className="landing-breathe pointer-events-none absolute top-1/3 left-1/2 h-72 w-[36rem] max-w-full -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-
-      <div className="landing-pop-in relative mx-auto max-w-md" style={delay(250)}>
-        <div className={cn(FLOAT_CARD, 'overflow-hidden text-left')}>
-          <div className="flex items-center gap-3 border-b px-5 py-4">
-            <span className="bg-primary/10 flex size-10 items-center justify-center rounded-xl">
-              <IconeEmpresa className="size-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">METALURGICA HORIZONTE LTDA</p>
-              <p className="text-muted-foreground text-xs">Identidade do fornecedor</p>
-            </div>
-            <span
-              key={String(ativa)}
-              className={cn(
-                'landing-pop rounded-full px-2.5 py-1 text-xs font-medium',
-                ativa ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700',
-              )}
-            >
-              {ativa ? 'Ativa' : 'Em verificação'}
-            </span>
-          </div>
-          <ul className="divide-y">
-            {CAMADAS.map(({ titulo, detalhe, Icone }, i) => {
-              const ok = passo > i;
-              return (
-                <li key={titulo} className="flex items-center gap-3 px-5 py-3.5">
-                  <Icone className="size-5 shrink-0" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{titulo}</p>
-                    <p className="text-muted-foreground truncate text-xs">{detalhe}</p>
-                  </div>
-                  {ok ? (
-                    <IconeAprovado className="icone-sucesso landing-pop size-6 shrink-0" />
-                  ) : (
-                    <IconeCirculo className="icone-mono size-6 shrink-0 animate-pulse" />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </div>
-
-      <Flutuante entradaMs={700} duracaoS={5} className="top-[8%] left-[2%] max-lg:hidden">
-        <div className={cn(FLOAT_CARD, 'flex items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-sm')}>
-          <span className="bg-primary/10 flex size-8 items-center justify-center rounded-lg">
-            <IconeDigital className="size-5" />
-          </span>
-          Entrou com passkey
-        </div>
-      </Flutuante>
-      <Flutuante entradaMs={950} duracaoS={6} className="top-[46%] right-[1%] max-lg:hidden">
-        <div className={cn(FLOAT_CARD, 'w-[240px] p-3 text-left')}>
-          <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-rose-600">
-            <IconeAlerta className="icone-perigo size-5" />
-            Troca de conta barrada
-          </div>
-          <p className="text-[13px] leading-snug">
-            Itaú 4321 / 98765-4 pertence a <strong>outro CNPJ</strong>. Nenhum pagamento sai.
-          </p>
-        </div>
-      </Flutuante>
-      <Flutuante entradaMs={1150} duracaoS={5.5} className="bottom-[8%] left-[1%] max-lg:hidden">
-        <div
-          className={cn(
-            FLOAT_CARD,
-            'flex w-[230px] items-center gap-2.5 py-2.5 pr-4 pl-2.5 text-left text-sm leading-snug',
-          )}
-        >
-          <span className="bg-primary/10 flex size-8 items-center justify-center rounded-lg">
-            <IconeBanco className="size-5" />
-          </span>
-          <span>
-            <strong>INDÚSTRIA ALFA</strong> vinculou o fornecedor
-          </span>
-        </div>
-      </Flutuante>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 
 const PASSOS = [
   {
-    titulo: 'Comece pelo CNPJ',
-    texto:
-      'O representante informa o CNPJ e os seus dados. Se a empresa já tem identidade, avisamos na hora.',
-    Icone: IconeEmpresa,
+    titulo: 'Start with the CNPJ',
+    texto: 'Enter the CNPJ and your details. We flag existing identities.',
   },
   {
-    titulo: 'Confirme o canal',
-    texto: 'Um código de uso único chega por e-mail ou telefone e prova que o contato é seu.',
-    Icone: IconeEmail,
+    titulo: 'Confirm the channel',
+    texto: 'A one-time code by email or phone proves the contact is yours.',
   },
   {
-    titulo: 'Passe pelas 4 camadas',
-    texto:
-      'Situação na Receita, CPF no QSA, prova de vida e titularidade da conta inicial, cada uma com o seu resultado.',
-    Icone: IconeRosto,
+    titulo: 'Pass the 4 layers',
+    texto: 'Revenue status, partner CPF, liveness check and account owner.',
   },
   {
-    titulo: 'Reuse em toda a rede',
-    texto:
-      'Uma identidade por CNPJ, aceita por qualquer pagador. Sem refazer cadastro a cada cliente.',
-    Icone: IconeBanco,
+    titulo: 'Reuse across the network',
+    texto: 'One identity per CNPJ, accepted by any payer in the network.',
   },
 ];
 
@@ -379,31 +202,31 @@ function ComoFunciona() {
   const cabeca = useVisivel();
   const grade = useVisivel();
   return (
-    <section id="como-funciona" className="border-border/50 scroll-mt-16 border-t py-20">
-      <div className="mx-auto max-w-[1038px] px-6">
-        <div ref={cabeca} className="landing-fade-up mb-12 max-w-2xl">
-          <span className={EYEBROW}>Como funciona</span>
-          <h2 className="text-4xl font-bold tracking-tight">
-            Do CNPJ à identidade ativa, em quatro passos.
+    <section id="como-funciona" className="scroll-mt-16 bg-white">
+      <div className="mx-auto max-w-[1240px] px-[clamp(22px,5vw,40px)] py-[clamp(64px,9vw,104px)]">
+        <div ref={cabeca} className="landing-fade-up">
+          <span className="glina-serifa block text-[#a0805a]">How it works</span>
+          <h2 className="mt-[22px] max-w-[28ch] text-[clamp(28px,2.8vw,38px)] leading-[1.22] font-normal tracking-[-0.028em] text-balance text-[#241f1b]">
+            From CNPJ to active identity, in four steps.
           </h2>
+          <p className="mt-7 max-w-[68ch] text-[16.5px] leading-[1.76] text-pretty text-[#6c6a66]">
+            Everything is checked at the source, once. The result is a single identity that any
+            payer in the network can rely on.
+          </p>
         </div>
-        <div ref={grade} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PASSOS.map(({ titulo, texto, Icone }, i) => (
+        <div
+          ref={grade}
+          className="landing-fade-up mt-[72px] grid border-t border-[#e4dbce] pt-9 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {PASSOS.map(({ titulo, texto }) => (
             <div
               key={titulo}
-              className="landing-fade-up group ic-trigger rounded-3xl border border-primary/5 bg-primary/[0.04] p-6"
-              style={{ transitionDelay: `${i * 90}ms` }}
+              className="border-[#e4dbce] py-4 sm:px-8 sm:first:pl-0 lg:border-l lg:px-11 lg:first:border-l-0 lg:first:pl-0 lg:last:pr-0"
             >
-              <div className="mb-8 flex items-center justify-between">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-white shadow-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-                  <Icone className="size-7" />
-                </span>
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
-              <h3 className="mb-1.5 font-semibold tracking-tight">{titulo}</h3>
-              <p className="text-muted-foreground text-sm leading-relaxed">{texto}</p>
+              <h3 className="mb-2.5 text-[17.5px] leading-[1.38] font-medium tracking-[-0.014em] text-[#a0805a]">
+                {titulo}
+              </h3>
+              <p className="text-[14.5px] leading-[1.74] text-[#6c6a66]">{texto}</p>
             </div>
           ))}
         </div>
@@ -415,20 +238,20 @@ function ComoFunciona() {
 /* ------------------------------------------------------------------ */
 
 const PONTOS = [
-  { rotulo: 'Passkey no lugar de senha', Icone: IconeDigital, tom: '', fundo: 'bg-primary/10' },
+  { rotulo: 'Passkey instead of a password', Icone: IconeDigital, tom: '', fundo: 'bg-primary/10' },
   {
-    rotulo: 'App autenticador (TOTP)',
+    rotulo: 'Authenticator app (TOTP)',
     Icone: IconeCelular,
-    tom: 'icone-aviso',
-    fundo: 'bg-amber-500/10',
+    tom: 'text-[#a0805a]',
+    fundo: 'bg-[#c9a48a]/20',
   },
   {
-    rotulo: 'Reautenticação por ação',
+    rotulo: 'Re-authentication per action',
     Icone: IconeEscudo,
-    tom: 'icone-sucesso',
-    fundo: 'bg-emerald-500/10',
+    tom: 'text-[#8a6a44]',
+    fundo: 'bg-[#8a6a44]/10',
   },
-  { rotulo: 'Trilha de cada evento', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
+  { rotulo: 'Audit trail of every event', Icone: IconeTrilha, tom: '', fundo: 'bg-primary/10' },
 ];
 
 const CODIGO = '482913';
@@ -441,7 +264,7 @@ type Fase = 'digitando' | 'confirmado';
 const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   {
     Icone: IconeEscudo,
-    tom: 'icone-sucesso',
+    tom: 'text-[#8a6a44]',
     pos: 'left-[2%] top-[8%] sm:left-[4%]',
     grande: true,
     fase: 'confirmado',
@@ -449,7 +272,7 @@ const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   { Icone: IconeDigital, pos: 'right-[3%] top-[4%] sm:right-[4%]' },
   {
     Icone: IconeCelular,
-    tom: 'icone-aviso',
+    tom: 'text-[#a0805a]',
     pos: 'right-[1%] top-[36%] sm:right-[2%]',
     grande: true,
     fase: 'digitando',
@@ -457,7 +280,7 @@ const SIMBOLOS: (Simbolo & { fase?: Fase })[] = [
   { Icone: IconeTrilha, pos: 'left-[2%] top-[38%] max-sm:hidden' },
   {
     Icone: IconeAlerta,
-    tom: 'icone-perigo',
+    tom: 'text-[#5e4630]',
     pos: 'left-[2%] top-[66%] sm:left-[4%]',
     grande: true,
   },
@@ -467,16 +290,17 @@ function Seguranca() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
-    <section id="seguranca" className="border-border/50 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+    <section id="seguranca" className="scroll-mt-16 bg-[#f4f2ed] py-24">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up">
-          <span className={EYEBROW}>Segurança</span>
-          <h2 className="max-w-md text-4xl font-bold tracking-tight">
-            Trocar a conta exige provar quem você é.
+          <span className={EYEBROW}>Security</span>
+          <h2 className="max-w-md text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
+            Changing the account requires proving who you are.
           </h2>
           <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
-            Golpe de troca de conta começa com um e-mail convincente. Aqui, toda ação sensível pede
-            a passkey ou o código do autenticador na hora, e a conta nova precisa ser do mesmo CNPJ.
+            Account-swap fraud starts with a convincing email. Here, every sensitive action asks for
+            the passkey or authenticator code on the spot, and the new account must belong to the
+            same CNPJ.
           </p>
           <ul className="mt-8 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             {PONTOS.map(({ rotulo, Icone, tom, fundo }) => (
@@ -659,25 +483,25 @@ function TelaConfirmacao({ passo }: { passo: number }) {
         </div>
         <div className="mt-8 text-center">
           <h3 className="text-[26px] leading-tight font-semibold tracking-tight">
-            Confirme que é você
+            Confirm it’s you
           </h3>
           <p className="text-muted-foreground mt-2 text-sm">
-            Para trocar a conta de recebimento, digite o código do seu app autenticador.
+            To change the receiving account, enter the code from your authenticator app.
           </p>
         </div>
         <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
           <IconeBanco className="size-7 shrink-0" />
           <div className="text-left text-sm">
             <p className="font-medium">Banco do Brasil · 1234 / 56789-0</p>
-            <p className="text-muted-foreground text-xs">Titular: 11.222.333/0001-81</p>
+            <p className="text-muted-foreground text-xs">Holder: 11.222.333/0001-81</p>
           </div>
         </div>
-        <p className="mt-5 mb-1.5 text-sm font-medium">Código do autenticador</p>
+        <p className="mt-5 mb-1.5 text-sm font-medium">Authenticator code</p>
         <div
           className={cn(
             'flex h-11 w-full items-center justify-center rounded-xl border font-mono text-lg tracking-[0.3em]',
             digitando && 'border-primary ring-primary/30 ring-2',
-            confirmado && 'border-emerald-500',
+            confirmado && 'border-[#8a6a44]',
             !digitado && 'text-muted-foreground/50',
           )}
         >
@@ -686,19 +510,16 @@ function TelaConfirmacao({ passo }: { passo: number }) {
         <div
           className={cn(
             'mt-4 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
-            confirmado ? 'bg-emerald-600' : 'bg-primary',
+            confirmado ? 'bg-[#8a6a44]' : 'bg-primary',
           )}
         >
           {confirmado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
-              <IconeAprovado
-                className="size-5"
-                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
-              />
-              Conta trocada
+              <IconeAprovado className="size-5" />
+              Account changed
             </span>
           ) : (
-            'Confirmar'
+            'Confirm'
           )}
         </div>
       </div>
@@ -709,9 +530,9 @@ function TelaConfirmacao({ passo }: { passo: number }) {
 /* ------------------------------------------------------------------ */
 
 const GARANTIAS = [
-  'Empresa, sócio e conta conferidos na origem',
-  'Conta de recebimento sempre no próprio CNPJ',
-  'Pagador avisado se a conta mudar',
+  'Company, partner and account checked at the source',
+  'Receiving account always under the company’s own CNPJ',
+  'Payer notified if the account changes',
 ];
 
 // 0 parado, 1–4 uma camada conferida por passo, 5–8 pagamento liberado
@@ -720,7 +541,7 @@ const CICLO_ID = 9;
 const SIMBOLOS_ID: (Simbolo & { liberado?: boolean })[] = [
   {
     Icone: IconeEscudo,
-    tom: 'icone-sucesso',
+    tom: 'text-[#8a6a44]',
     pos: 'right-[3%] top-[8%] sm:right-[4%]',
     grande: true,
     liberado: true,
@@ -744,28 +565,28 @@ function Identidade() {
   const texto = useVisivel();
   const palco = useVisivel();
   return (
-    <section id="identidade" className="border-border/50 scroll-mt-16 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+    <section id="identidade" className="scroll-mt-16 bg-white py-24">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-6 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div ref={texto} className="landing-fade-up lg:order-2">
-          <span className={EYEBROW}>Identidade da sua empresa</span>
-          <h2 className="max-w-md text-4xl font-bold tracking-tight">
-            Passe mais segurança aos seus pagadores.
+          <span className={EYEBROW}>Your company identity</span>
+          <h2 className="max-w-md text-3xl leading-[1.22] font-normal tracking-[-0.028em] sm:text-4xl">
+            Give your payers more confidence.
           </h2>
           <p className="text-muted-foreground mt-4 max-w-md leading-relaxed">
-            Com a identidade verificada, quem paga a sua empresa vê na hora que o CNPJ, o
-            representante e a conta são reais. Menos conferência manual, menos medo de golpe e
-            pagamento sem atraso.
+            With a verified identity, whoever pays your company sees at once that the CNPJ, the
+            representative and the account are real. Less manual checking, less fear of fraud and no
+            payment delays.
           </p>
           <ul className="mt-8 space-y-3">
             {GARANTIAS.map((g) => (
               <li key={g} className="text-foreground/80 flex items-center gap-3 text-[15px]">
-                <IconeAprovado className="icone-sucesso size-6 shrink-0" />
+                <IconeAprovado className="text-[#8a6a44] size-6 shrink-0" />
                 {g}
               </li>
             ))}
           </ul>
           <div className="mt-9">
-            <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+            <BotaoPrincipal to="/cadastro">Create your company identity</BotaoPrincipal>
           </div>
         </div>
         <div ref={palco} className="landing-fade-up lg:order-1">
@@ -801,7 +622,7 @@ function TelaFornecedor({ passo }: { passo: number }) {
           <Logo className="text-2xl" />
         </div>
         <h3 className="mt-7 text-center text-[26px] leading-tight font-semibold tracking-tight">
-          Fornecedor verificado
+          Verified supplier
         </h3>
         <div className="bg-muted/60 mt-6 flex items-center gap-3 rounded-xl px-4 py-3">
           <IconeEmpresa className="size-7 shrink-0" />
@@ -816,9 +637,9 @@ function TelaFornecedor({ passo }: { passo: number }) {
               <Icone className="size-5 shrink-0" />
               <span className="flex-1 text-sm font-medium">{titulo}</span>
               {passo > i ? (
-                <IconeAprovado className="icone-sucesso landing-pop size-6 shrink-0" />
+                <IconeAprovado className="text-[#8a6a44] landing-pop size-6 shrink-0" />
               ) : (
-                <IconeCirculo className="icone-mono size-6 shrink-0 animate-pulse" />
+                <IconeCirculo className="text-[#aba59a] size-6 shrink-0 animate-pulse" />
               )}
             </li>
           ))}
@@ -826,19 +647,16 @@ function TelaFornecedor({ passo }: { passo: number }) {
         <div
           className={cn(
             'mt-3 flex h-11 items-center justify-center gap-1.5 rounded-xl text-base font-medium text-white transition-colors',
-            liberado ? 'bg-emerald-600' : 'bg-primary',
+            liberado ? 'bg-[#8a6a44]' : 'bg-primary',
           )}
         >
           {liberado ? (
             <span className="landing-pop inline-flex items-center gap-1.5">
-              <IconeAprovado
-                className="size-5"
-                style={{ ...TONS_CLAROS, '--ic-4': '#059669' } as CSSProperties}
-              />
-              Pagamento liberado
+              <IconeAprovado className="size-5" />
+              Payment released
             </span>
           ) : (
-            'Pagar R$ 48.250,00'
+            'Pay R$ 48,250.00'
           )}
         </div>
       </div>
@@ -850,84 +668,71 @@ function TelaFornecedor({ passo }: { passo: number }) {
 
 const DUVIDAS = [
   {
-    p: 'Preciso refazer o cadastro para cada cliente?',
-    r: 'Não. Cada CNPJ tem uma única identidade, verificada uma vez e aceita por qualquer pagador da rede.',
+    t: 'Registration',
+    p: 'Do I have to register again for each customer?',
+    r: 'No. Each CNPJ has one identity, verified once and accepted by any payer.',
   },
   {
-    p: 'Quem pode criar a identidade da empresa?',
-    r: 'Um representante cujo CPF esteja no quadro societário (QSA) da Receita Federal e que passe pela prova de vida.',
+    t: 'Bank account',
+    p: 'How do you confirm the account belongs to the company?',
+    r: 'We check the holder of the account or Pix key. It must be the company’s own CNPJ.',
   },
   {
-    p: 'Como vocês confirmam que a conta bancária é da empresa?',
-    r: 'Consultamos o titular da conta ou da chave Pix. Só é aceita uma conta cujo titular seja o próprio CNPJ.',
-  },
-  {
-    p: 'E se alguém tentar trocar a conta de recebimento?',
-    r: 'A troca é uma ação sensível: exige passkey ou código do autenticador na hora, e a conta nova passa pela mesma verificação de titularidade. Tudo fica registrado na trilha.',
-  },
-  {
-    p: 'Preciso de senha?',
-    r: 'Não. Você entra com uma passkey (biometria ou PIN do dispositivo). Num dispositivo sem passkey, usa um app autenticador com código TOTP.',
+    t: 'Account changes',
+    p: 'What if someone tries to change the receiving account?',
+    r: 'It needs a passkey or authenticator code, and the new account is checked again.',
   },
 ];
 
 function Duvidas() {
-  const cabeca = useVisivel();
+  const foto = useVisivel();
   const lista = useVisivel();
   return (
-    <section id="duvidas" className="border-border/50 border-t py-20">
-      <div className="mx-auto grid max-w-[1038px] gap-10 px-6 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
-        <div ref={cabeca} className="landing-fade-up flex flex-col">
-          <span className={EYEBROW}>Dúvidas</span>
-          <h2 className="mb-8 text-4xl font-bold tracking-tight">Perguntas frequentes</h2>
-          <div>
-            <BotaoPrincipal to="/cadastro">Começar agora</BotaoPrincipal>
-          </div>
-          <a href={`mailto:${EMAIL_CONTATO}`} className="group mt-12 flex items-end lg:mt-auto">
-            <div className="relative size-24 shrink-0 sm:size-28">
-              <div className="from-primary absolute inset-0 rounded-3xl bg-gradient-to-br to-sky-300 shadow-[0_16px_40px_-16px_color-mix(in_srgb,var(--primary)_80%,transparent)]" />
-              {/* Recorta só os lados e a base, para a cabeça passar do quadro */}
-              <div className="absolute inset-0 [clip-path:inset(-45%_0_0_0_round_0_0_1.5rem_1.5rem)]">
-                <img
-                  src={fotoContato}
-                  alt=""
-                  loading="lazy"
-                  draggable={false}
-                  className="absolute bottom-0 left-1/2 w-[125%] max-w-none origin-bottom -translate-x-1/2 transition-transform duration-500 group-hover:scale-[1.04]"
-                />
-              </div>
-            </div>
-            <div className="bg-card relative z-10 mb-3 -ml-10 rounded-2xl px-5 py-3.5 shadow-[0_12px_32px_-12px_rgba(15,23,42,0.35)] transition-transform duration-300 group-hover:translate-x-1">
-              <span className="text-sm font-semibold">Ainda com dúvida? Fale com a gente</span>
-            </div>
-          </a>
+    <section id="duvidas" className="scroll-mt-16 bg-[#fdfbf8]">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-12 px-[clamp(22px,5vw,40px)] py-[clamp(64px,9vw,104px)] lg:grid-cols-[minmax(0,430px)_minmax(0,1fr)] lg:gap-20">
+        <div
+          ref={foto}
+          className="landing-fade-up relative h-[clamp(360px,52vw,640px)] lg:h-auto lg:self-stretch overflow-hidden rounded-[18px] bg-[#2c2924]"
+        >
+          <img
+            src={fotoHero}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full [filter:grayscale(1)_contrast(1.08)_brightness(0.78)] object-cover [object-position:72%_60%]"
+          />
+          <div aria-hidden="true" className="absolute inset-0 bg-[#c9a48a] mix-blend-multiply" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(180deg,rgba(30,26,22,.35)_0%,rgba(30,26,22,.1)_45%,rgba(30,26,22,.55)_100%)]"
+          />
         </div>
-        <div ref={lista}>
-          {DUVIDAS.map(({ p, r }, i) => (
-            <details
-              key={p}
-              open={i === 0}
-              className="landing-fade-up group border-b"
-              style={{ transitionDelay: `${i * 70}ms` }}
-            >
-              <summary className="flex cursor-pointer list-none items-baseline gap-3.5 rounded-md py-6 outline-none focus-visible:ring-2 focus-visible:ring-primary/40 [&::-webkit-details-marker]:hidden">
-                <span className="text-sm font-semibold text-primary tabular-nums">
-                  {String(i + 1).padStart(2, '0')}.
+        <div ref={lista} className="landing-fade-up">
+          <span className="glina-serifa block text-[#a0805a]">FAQ</span>
+          <h2 className="mt-[22px] max-w-[26ch] text-[clamp(28px,2.8vw,38px)] leading-[1.22] font-normal tracking-[-0.028em] text-balance text-[#241f1b]">
+            Questions suppliers and payers ask first.
+          </h2>
+          <div className="mt-9">
+            {DUVIDAS.map(({ t, p, r }, i) => (
+              <div key={p} className="border-t border-[#e4dbce] py-7">
+                <span className="glina-serifa block text-[#a0805a]">
+                  {String(i + 1).padStart(2, '0')} · {t}
                 </span>
-                <span className="flex-1 text-lg font-medium">
+                <h3 className="mt-5 max-w-[34ch] text-[clamp(18px,1.5vw,20px)] leading-[1.5] font-normal tracking-normal text-pretty text-[#241f1b]">
                   {p}
-                </span>
-                <span
-                  className="relative size-4 shrink-0 self-center text-primary"
-                  aria-hidden="true"
-                >
-                  <span className="absolute top-1/2 left-0 h-0.5 w-4 -translate-y-1/2 rounded-full bg-current" />
-                  <span className="absolute top-0 left-1/2 h-4 w-0.5 -translate-x-1/2 rounded-full bg-current transition-transform duration-300 group-open:scale-y-0" />
-                </span>
-              </summary>
-              <p className="text-muted-foreground pr-8 pb-6 pl-8 text-sm leading-relaxed">{r}</p>
-            </details>
-          ))}
+                </h3>
+                <p className="mt-3 max-w-[56ch] text-[15px] leading-[1.74] text-[#6c6a66]">{r}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-[#e4dbce] pt-7">
+            <BotaoPrincipal to="/cadastro">Get started</BotaoPrincipal>
+            <a
+              href={`mailto:${EMAIL_CONTATO}`}
+              className="glina-rotulo text-foreground transition-colors hover:text-[#a0805a]"
+            >
+              Still unsure? Talk to us
+            </a>
+          </div>
         </div>
       </div>
     </section>
@@ -939,32 +744,58 @@ function Duvidas() {
 function Chamada() {
   const ref = useVisivel();
   return (
-    <section className="border-border/50 border-t py-24">
+    <section className="bg-[#c9a48a] py-28">
       <div ref={ref} className="landing-fade-up mx-auto max-w-3xl px-6 text-center">
-        <span className={EYEBROW}>Comece hoje</span>
-        <h2 className="mb-6 text-4xl leading-[1.1] font-bold tracking-tight">
-          Pague fornecedores{' '}
-          <span className="relative inline-block whitespace-nowrap">
-            sem medo
-            <Sublinhado className="landing-underline text-primary" />
-          </span>{' '}
-          de golpe.
+        <span className="glina-serifa mb-5 inline-block text-[#2c2924]/70">Start today</span>
+        <h2 className="mb-6 text-3xl leading-[1.15] font-normal tracking-[-0.028em] text-[#241f1b] sm:text-4xl">
+          Pay suppliers without fear of fraud.
         </h2>
-        <p className="text-muted-foreground mx-auto mb-9 max-w-xl leading-relaxed">
-          Crie a identidade verificada da sua empresa em minutos e use em todos os seus clientes.
+        <p className="mx-auto mb-9 max-w-xl leading-relaxed font-light text-[#2c2924]/80">
+          Create your company’s verified identity in minutes and use it with all your customers.
         </p>
-        <BotaoPrincipal to="/cadastro">Criar a identidade da empresa</BotaoPrincipal>
+        <BotaoPrincipal to="/cadastro">Create your company identity</BotaoPrincipal>
       </div>
     </section>
   );
 }
 
 function Rodape() {
+  const titulo = 'glina-serifa-sm block text-[#aba59a]';
+  const link = 'text-[13px] leading-none text-[#eae6dc] transition-colors hover:text-[#c9a48a]';
   return (
-    <footer className="border-border/40 border-t">
-      <div className="text-muted-foreground mx-auto flex max-w-[1038px] flex-col items-center justify-between gap-3 px-6 py-8 text-sm sm:flex-row">
-        <Logo className="text-foreground text-base" />
-        <span>© {new Date().getFullYear()} ID trust · Identidades verificadas de fornecedores</span>
+    <footer className="bg-[#2c2924]">
+      <div className="mx-auto max-w-[1240px] px-[clamp(22px,5vw,40px)] pt-[clamp(52px,8vw,72px)] pb-[clamp(28px,5vw,40px)]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
+          <div>
+            <Logo className="text-xl text-[#f2efe7]" />
+            <p className="mt-[18px] max-w-[30ch] text-sm leading-[1.68] text-[#aba59a]">
+              Verified supplier identity.
+            </p>
+          </div>
+          <nav className="flex flex-col gap-3">
+            <span className={cn(titulo, 'mb-1.5')}>Site</span>
+            {NAV.map(({ rotulo, href }) => (
+              <a key={href} href={href} className={link}>
+                {rotulo}
+              </a>
+            ))}
+          </nav>
+          <div className="flex flex-col gap-3">
+            <span className={cn(titulo, 'mb-1.5')}>Contact</span>
+            <a href={`mailto:${EMAIL_CONTATO}`} className={link}>
+              {EMAIL_CONTATO}
+            </a>
+            <Link to="/entrar" className={link}>
+              Sign in
+            </Link>
+            <Link to="/cadastro" className={link}>
+              Create identity
+            </Link>
+          </div>
+        </div>
+        <p className="mt-14 border-t border-[#aba59a]/20 pt-6 text-xs leading-[1.76] text-[#aba59a]">
+          © {new Date().getFullYear()} ID trust. All rights reserved.
+        </p>
       </div>
     </footer>
   );
@@ -972,7 +803,7 @@ function Rodape() {
 
 export function PaginaInicial() {
   return (
-    <div className="overflow-x-clip">
+    <div lang="en" className="overflow-x-clip">
       <Navbar />
       <main>
         <Hero />

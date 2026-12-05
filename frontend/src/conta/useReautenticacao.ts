@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { api } from '../compartilhado/api';
 import { usarPasskey, type OpcoesLoginPasskey } from '../compartilhado/webauthn';
 
-export type AcaoSensivel = 'troca_conta' | 'gerenciar_integracoes';
+export type AcaoSensivel = 'troca_conta' | 'gerenciar_integracoes' | 'gerenciar_canais';
 
 export interface Elevacao {
   acao: AcaoSensivel;
