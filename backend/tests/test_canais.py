@@ -149,8 +149,8 @@ def test_perfil_imitador_e_apontado(cliente: TestClient) -> None:
 @pytest.mark.parametrize(
     ("tipo", "valor", "status"),
     [
-        ("site", "idtrust.com.br", 409),
-        ("site", "app.idtrust.com.br", 409),
+        ("site", "idtrust.kaibeapp.com", 409),
+        ("site", "kaibeapp.com", 409),
         ("site", "bit.ly", 422),
         ("site", "192.168.0.1", 422),
         ("carteira", "0x123", 422),

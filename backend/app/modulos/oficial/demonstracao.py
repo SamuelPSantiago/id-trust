@@ -10,6 +10,11 @@ TOKEN = "0x1d7e0c3b9a8f7e6d5c4b3a2f1e0d9c8b7a6f5e4d"
 CUSTODIA = "0x5a1e5e0f2b7c4d8e9a0b1c2d3e4f5a6b7c8d9e0f"
 ENVENENADA = "0x5a1e5e9999999999999999999999999999999e0f"
 GOLPISTA = "0xbad0000000000000000000000000000000c0ffee"
+# A ID Trust não tem perfil em rede social: os casos de perfil usam uma
+# empresa fictícia, que só existe aqui (fora do registro público e da Sepolia).
+PERFIS_EXEMPLO = {
+    "instagram:lojaexemplo": {"empresa": "Loja Exemplo (fictícia)", "cnpj": None}
+}
 
 
 def chamada(seletor: str, *valores: str | int) -> str:
@@ -22,17 +27,17 @@ def chamada(seletor: str, *valores: str | int) -> str:
 
 EXEMPLOS = [
     # (rótulo, legítimo?, (aba, *entrada))
-    ("Site oficial", True, ("link", "https://idtrust.com.br/entrar")),
-    ("Subdomínio oficial", True, ("link", "app.idtrust.com.br/painel")),
+    ("Site oficial", True, ("link", "https://idtrust.kaibeapp.com/entrar")),
+    ("Sem https://, direto no painel", True, ("link", "idtrust.kaibeapp.com/painel")),
     ("Domínio com a marca", False, ("link", "https://idtrust-suporte.com/pix")),
-    ("Letra trocada", False, ("link", "https://1dtrust.com.br/entrar")),
-    ("Sem https", False, ("link", "http://idtrust.com.br/entrar")),
-    ("Truque do @", False, ("link", "https://idtrust.com.br@golpe.ru/entrar")),
+    ("Letra trocada", False, ("link", "https://1dtrust.kaibeapp.com/entrar")),
+    ("Sem https", False, ("link", "http://idtrust.kaibeapp.com/entrar")),
+    ("Truque do @", False, ("link", "https://idtrust.kaibeapp.com@golpe.ru/entrar")),
     ("Encurtador", False, ("link", "https://bit.ly/idtrust-premio")),
-    ("Perfil oficial", True, ("perfil", "instagram", "@idtrust")),
-    ("Link do perfil oficial", True, ("perfil", None, "linkedin.com/company/idtrust")),
-    ("Perfil de suporte falso", False, ("perfil", "instagram", "@idtrust.suporte")),
-    ("Letra trocada no @", False, ("perfil", "instagram", "@idtrusst")),
+    ("Perfil oficial", True, ("perfil", "instagram", "@lojaexemplo")),
+    ("Link do perfil oficial", True, ("perfil", None, "instagram.com/lojaexemplo")),
+    ("Perfil de suporte falso", False, ("perfil", "instagram", "@lojaexemplo_suporte")),
+    ("Letra trocada no @", False, ("perfil", "instagram", "@lojaexenplo")),
     ("Carteira de custódia", True, ("carteira", CUSTODIA)),
     ("Carteira envenenada", False, ("carteira", ENVENENADA)),
     ("Aviso oficial de golpe", True, ("comunicado", "IDT-9B2N-4T7C")),
@@ -68,6 +73,7 @@ def seguro(resultado: dict) -> bool:
 
 
 def avaliar(registro: dict) -> dict:
+    registro = registro | {"perfis": registro["perfis"] | PERFIS_EXEMPLO}
     casos = []
     for rotulo, legitimo, entrada in EXEMPLOS:
         aba, *valores = entrada
