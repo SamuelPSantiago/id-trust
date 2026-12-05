@@ -1,7 +1,8 @@
 # Id Trust
 
-> **Hacklab Glina · Desafio 10:** verificador "isto é oficial?", decodificador de transações,
-> contrato `RegistroOficial` na Sepolia e laboratório de segurança. Veja
+> **Hacklab Glina · Desafio 10:** canais oficiais cadastrados pelas empresas, verificador de
+> link, perfil, carteira e comunicado, decodificador de transações, contrato `RegistroOficial`
+> na Sepolia e laboratório de segurança. Veja
 > [docs/desafio-10](docs/desafio-10/README.md).
 
 ## Backend

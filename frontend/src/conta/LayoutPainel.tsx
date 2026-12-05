@@ -12,7 +12,8 @@ const NAVEGACAO: { para: string; rotulo: string; numero: string; fim?: boolean }
   { para: '/painel/identidade', rotulo: 'Identidade', numero: '02' },
   { para: '/painel/validar', rotulo: 'Validar', numero: '03' },
   { para: '/painel/integracoes', rotulo: 'Integrações', numero: '04' },
-  { para: '/painel/laboratorio', rotulo: 'Laboratório', numero: '05' },
+  { para: '/painel/canais', rotulo: 'Canais oficiais', numero: '05' },
+  { para: '/painel/laboratorio', rotulo: 'Laboratório', numero: '06' },
 ];
 
 // Sidebar em carvão, fixa no desktop e deslizante no celular; menu só em texto, como o do glina.tech.

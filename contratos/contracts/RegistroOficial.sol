@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// @title Registro dos canais oficiais da ID Trust
-/// @notice Guarda só hashes: keccak256("dominio:idtrust.com.br"),
-/// keccak256("carteira:0x..."), keccak256("comunicado:IDT-XXXX-XXXX").
-/// Nenhum dado pessoal vai para a blockchain.
+/// @title Registro dos canais oficiais das empresas verificadas pela ID Trust
+/// @notice Guarda só hashes: keccak256("dominio:empresa.com.br"),
+/// keccak256("perfil:instagram:empresa"), keccak256("carteira:0x..."),
+/// keccak256("comunicado:IDT-XXXX-XXXX"). Nenhum dado pessoal vai para a blockchain.
 contract RegistroOficial {
     enum Tipo {
         Dominio,
         Carteira,
         Contrato,
-        Comunicado
+        Comunicado,
+        Perfil
     }
 
     struct Registro {
@@ -39,6 +40,7 @@ contract RegistroOficial {
         dono = msg.sender;
     }
 
+    /// @notice Também reativa um canal revogado: a empresa pode cadastrá-lo de novo.
     function registrar(bytes32[] calldata ids, Tipo tipo) external somenteDono {
         for (uint256 i = 0; i < ids.length; i++) {
             registros[ids[i]] = Registro(true, tipo, uint64(block.timestamp));
